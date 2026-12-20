@@ -64,7 +64,7 @@ select{appearance:none;border:1px solid var(--line);background:white;border-radi
 select:hover{background:#fafaf7}
 .speed svg{width:15px;position:absolute;right:9px;pointer-events:none}
 #speed{width:81px}
-.score{margin-top:21px;padding:21px 30px 25px}
+.score{isolation:isolate;margin-top:21px;padding:21px 30px 25px}
 .panel-top{gap:12px;margin-bottom:10px;min-height:34px}
 h2{font-size:22px;font-weight:700;letter-spacing:-.65px}
 .readout{font-size:14px;font-weight:500;color:#585851;gap:9px;font-variant-numeric:tabular-nums}
@@ -233,6 +233,77 @@ nav{flex-shrink:0}
 @media(min-height:541px){.player{position:sticky;top:0}}
 @media(max-height:720px){#hands{max-height:32vh}}
 @media(max-height:540px){.player{position:relative}}
+/* Keep the player stationary. Only the notation follows playback. */
+main{display:grid;height:calc(100dvh - 20px);margin:10px auto;gap:10px;grid-template-rows:auto auto minmax(0,1fr);grid-template-columns:minmax(0,1fr)}
+header{margin:0}
+.player{position:relative}
+.score{margin:0;padding-block:10px;display:flex;flex-direction:column;min-height:0}
+.panel-top{flex:none;flex-wrap:nowrap;gap:5px}
+.readout{min-width:0;white-space:nowrap}
+#method{overflow:hidden;text-overflow:ellipsis}
+#tab{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior-y:contain;overflow-anchor:none;margin:0;padding:16px 3px;scrollbar-width:thin}
+.hints{display:none}
+@media(max-width:1040px){
+  nav{display:flex;gap:5px;margin-top:7px}
+  nav a{padding:0 5px;font-size:clamp(10px,2.9vw,13px)}
+  nav svg{display:none}
+  .score{padding-inline:10px}
+}
+@media(max-width:410px),(min-width:800px) and (max-width:949px){
+  .sep,#method{display:none}
+}
+@media(max-width:610px) and (max-height:720px){
+  main{gap:6px;margin:6px auto;height:calc(100dvh - 12px)}
+  .meta{display:none}
+  .visuals,.loop-on,.controls{padding:4px 6px}
+  .score{padding-block:5px}
+  #hands,#neck{max-height:18dvh}
+  #tab{--space:18px}
+  h1{font-size:18px}
+  .credits{margin-top:2px}
+}
+@media(min-width:550px) and (max-height:540px),(min-width:800px),(min-width:611px) and (max-height:930px){
+  main{width:min(97%,1500px);height:calc(100dvh - 16px);margin:8px auto;gap:12px;grid-template:auto minmax(0,1fr) / repeat(2,minmax(0,1fr))}
+  header{grid-column:1/-1;display:flex;gap:6px}
+  .player{align-self:start}
+  .controls{display:grid;grid-template-columns:1fr auto;padding:8px;gap:5px}
+  .progress{grid-row:1;grid-column:1/-1}
+  .buttons,.options{gap:4px}
+  .score{padding-inline:12px}
+}
+@media(min-width:550px) and (max-height:540px){
+  nav{display:grid;grid-template-columns:1fr 1fr;margin:0}
+  nav a{font-size:11px;height:26px}
+  h1{font-size:17px}.meta{display:none}.credits{font-size:11px;margin-top:2px}
+  .controls{padding:5px;gap:3px}
+  .mode button{padding:0 5px;height:28px;font-size:12px}
+  .visuals,.loop-on{padding:4px}.scrub{height:28px}
+  #hands,#neck{max-height:32dvh}
+  .panel-top{flex-direction:column;align-items:flex-start}
+}
+@media(min-width:800px) and (min-height:620px){
+  main{grid-template-rows:auto auto minmax(0,1fr)}
+  .score{grid-column:2;grid-row:2/4}
+  .hints{display:flex;align-self:start;flex-wrap:wrap;margin:4px 8px}
+}
+@media(min-width:611px) and (max-width:949px){
+  .mode button{padding-inline:6px;font-size:12px}
+  .controls,.options,.buttons{gap:3px}
+  .controls{padding-inline:5px}
+  #speed{width:60px;padding-left:6px}
+  #play{width:36px;height:36px}
+  .readout{font-size:12px}
+}
+@media(min-width:611px) and (max-width:799px) and (max-height:930px){
+  .panel-top{flex-direction:column;align-items:flex-start}
+}
+@media(max-width:350px) and (max-height:600px){
+  #hands,#neck{max-height:14dvh}
+  .scrub{height:28px}
+}
+@media(min-width:550px) and (max-height:350px){
+  #hands,#neck{max-height:26dvh}
+}
 </style>
 </head>
 <body>
@@ -818,11 +889,12 @@ function toggleLoop(){
   jump(pos);
 }
 function keepVisible(bar){
-  const panel=document.querySelector('.player');
+  const tab=$('tab');
+  const view=tab.getBoundingClientRect();
   const box=bar.cell.getBoundingClientRect();
-  const top=getComputedStyle(panel).position==='sticky'?panel.offsetHeight:0;
-  const delta=box.top<top+12?box.top-top-24:Math.max(0,box.bottom-innerHeight+20);
-  if(delta)window.scrollBy({top:delta,behavior:'instant'});
+  // Leave room for the bar number and the lowest fret markers.
+  if(box.top<view.top+14 || box.bottom>view.bottom-14)
+    tab.scrollTop+=box.top-view.top-16;
 }
 function render(t){
   syncVideo(t);
@@ -836,7 +908,7 @@ function render(t){
     if(previousBar)previousBar.cell.classList.remove('current');
     bar.cell.classList.add('current');
     bar.staff.append(cursor);
-    if(playing)keepVisible(bar);
+    keepVisible(bar);
     previousBar=bar;
   }
   cursor.style.left=percent(bar,Math.min(scan,bar.slots-.03));
@@ -870,6 +942,7 @@ function render(t){
 }
 function resize(){
   buildTab();buildNeck();wave=surface($('wave'));render(pos);
+  if(previousBar)keepVisible(previousBar);
 }
 $('play').onclick=toggle;
 $('restart').onclick=()=>jump(bounds()[0]);
