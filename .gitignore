@@ -1,4 +1,6 @@
 .work/
 __pycache__/
 tmp/pdfs/
+output/lessons/
+recordings/
 

@@ -1,0 +1,521 @@
+{
+  "version": 1,
+  "id": "Fluorescent-Adolescent",
+  "song": "Fluorescent Adolescent",
+  "artist": "Arctic Monkeys",
+  "bassist": "Nick O’Malley",
+  "performer": "Jack",
+  "video": "~/Desktop/jack-base.MOV",
+  "crop": [
+    150,
+    436,
+    1200,
+    400
+  ],
+  "gain_db": 1,
+  "meter": "4/4",
+  "tuning": "EADG",
+  "sharps": 4,
+  "style": "Slap & pop",
+  "end_ms": 17113.5,
+  "review": [],
+  "bars": [
+    {
+      "start_ms": 1184,
+      "slots": 8,
+      "notes": [
+        {
+          "slot": 0,
+          "play": "E0",
+          "at_ms": 1184,
+          "length_ms": 359,
+          "velocity": 108,
+          "tech": "T",
+          "units": 2
+        },
+        {
+          "slot": 2,
+          "play": "D2",
+          "at_ms": 1674,
+          "length_ms": 339,
+          "velocity": 109,
+          "tech": "P",
+          "units": 2
+        },
+        {
+          "slot": 4,
+          "play": "E0",
+          "at_ms": 2164,
+          "length_ms": 222,
+          "velocity": 93,
+          "tech": "T",
+          "units": 1
+        },
+        {
+          "slot": 5,
+          "play": "E2",
+          "at_ms": 2400,
+          "length_ms": 233,
+          "velocity": 112,
+          "tech": "T",
+          "units": 1
+        },
+        {
+          "slot": 6,
+          "play": "E4",
+          "at_ms": 2654,
+          "length_ms": 211,
+          "velocity": 91,
+          "tech": "T",
+          "units": 1
+        },
+        {
+          "slot": 7,
+          "play": "A2",
+          "at_ms": 2894,
+          "length_ms": 220,
+          "velocity": 94,
+          "tech": "T",
+          "units": 1
+        }
+      ]
+    },
+    {
+      "start_ms": 3130,
+      "slots": 8,
+      "notes": [
+        {
+          "slot": 0,
+          "play": "A4",
+          "at_ms": 3130,
+          "length_ms": 248,
+          "velocity": 102,
+          "tech": "T",
+          "units": 2
+        },
+        {
+          "slot": 2,
+          "play": "G6",
+          "at_ms": 3598,
+          "length_ms": 299,
+          "velocity": 113,
+          "tech": "P",
+          "units": 2
+        },
+        {
+          "slot": 4,
+          "play": "A4",
+          "at_ms": 4088,
+          "length_ms": 236,
+          "velocity": 103,
+          "tech": "T",
+          "units": 1
+        },
+        {
+          "slot": 5,
+          "play": "G6",
+          "at_ms": 4332,
+          "length_ms": 256,
+          "velocity": 99,
+          "tech": "P",
+          "units": 1,
+          "slide_to": 4
+        },
+        {
+          "slot": 6,
+          "play": "A2",
+          "at_ms": 4593,
+          "length_ms": 219,
+          "velocity": 58,
+          "tech": "T",
+          "units": 1
+        },
+        {
+          "slot": 7,
+          "play": "G4",
+          "at_ms": 4830,
+          "length_ms": 207,
+          "velocity": 100,
+          "tech": "P",
+          "units": 1
+        }
+      ]
+    },
+    {
+      "start_ms": 5114,
+      "slots": 8,
+      "notes": [
+        {
+          "slot": 0,
+          "play": "E4",
+          "at_ms": 5114,
+          "length_ms": 262,
+          "velocity": 100,
+          "tech": "T",
+          "units": 2
+        },
+        {
+          "slot": 2,
+          "play": "E2",
+          "at_ms": 5578,
+          "length_ms": 301,
+          "velocity": 110,
+          "tech": "T",
+          "units": 2
+        },
+        {
+          "slot": 4,
+          "play": "E2",
+          "at_ms": 6066,
+          "length_ms": 213,
+          "velocity": 94,
+          "tech": "T",
+          "units": 1
+        },
+        {
+          "slot": 5,
+          "play": "E2",
+          "at_ms": 6302,
+          "length_ms": 213,
+          "velocity": 98,
+          "tech": "T",
+          "units": 1
+        },
+        {
+          "slot": 6,
+          "play": "E2",
+          "at_ms": 6544,
+          "length_ms": 231,
+          "velocity": 111,
+          "tech": "T",
+          "units": 1
+        },
+        {
+          "slot": 7,
+          "play": "A4",
+          "at_ms": 6808,
+          "length_ms": 213,
+          "velocity": 87,
+          "tech": "T",
+          "units": 1
+        }
+      ]
+    },
+    {
+      "start_ms": 7042,
+      "slots": 8,
+      "notes": [
+        {
+          "slot": 0,
+          "play": "A2",
+          "at_ms": 7042,
+          "length_ms": 276,
+          "velocity": 106,
+          "tech": "T",
+          "units": 2
+        },
+        {
+          "slot": 2,
+          "play": "G4",
+          "at_ms": 7508,
+          "length_ms": 273,
+          "velocity": 106,
+          "tech": "P",
+          "units": 2
+        },
+        {
+          "slot": 4,
+          "play": "A2",
+          "at_ms": 8004,
+          "length_ms": 382,
+          "velocity": 102,
+          "tech": "T",
+          "units": 1
+        },
+        {
+          "slot": 5,
+          "play": "G4",
+          "at_ms": 8188,
+          "length_ms": 212,
+          "velocity": 76,
+          "tech": "P",
+          "units": 1
+        },
+        {
+          "slot": 6,
+          "play": "E4",
+          "at_ms": 8468,
+          "length_ms": 229,
+          "velocity": 98,
+          "tech": "T",
+          "units": 1
+        },
+        {
+          "slot": 7,
+          "play": "E2",
+          "at_ms": 8724,
+          "length_ms": 214,
+          "velocity": 99,
+          "tech": "T",
+          "units": 1
+        }
+      ]
+    },
+    {
+      "start_ms": 8966,
+      "slots": 8,
+      "notes": [
+        {
+          "slot": 0,
+          "play": "E0",
+          "at_ms": 8966,
+          "length_ms": 342,
+          "velocity": 108,
+          "tech": "T",
+          "units": 2
+        },
+        {
+          "slot": 2,
+          "play": "D2",
+          "at_ms": 9466,
+          "length_ms": 306,
+          "velocity": 113,
+          "tech": "P",
+          "units": 2
+        },
+        {
+          "slot": 4,
+          "play": "E0",
+          "at_ms": 9922,
+          "length_ms": 227,
+          "velocity": 96,
+          "tech": "T",
+          "units": 1
+        },
+        {
+          "slot": 5,
+          "play": "E2",
+          "at_ms": 10176,
+          "length_ms": 213,
+          "velocity": 102,
+          "tech": "T",
+          "units": 1
+        },
+        {
+          "slot": 6,
+          "play": "E4",
+          "at_ms": 10414,
+          "length_ms": 215,
+          "velocity": 88,
+          "tech": "T",
+          "units": 1
+        },
+        {
+          "slot": 7,
+          "play": "A2",
+          "at_ms": 10654,
+          "length_ms": 219,
+          "velocity": 94,
+          "tech": "T",
+          "units": 1
+        }
+      ]
+    },
+    {
+      "start_ms": 10894,
+      "slots": 8,
+      "notes": [
+        {
+          "slot": 0,
+          "play": "A4",
+          "at_ms": 10894,
+          "length_ms": 289,
+          "velocity": 101,
+          "tech": "T",
+          "units": 2
+        },
+        {
+          "slot": 2,
+          "play": "G6",
+          "at_ms": 11372,
+          "length_ms": 308,
+          "velocity": 112,
+          "tech": "P",
+          "units": 2
+        },
+        {
+          "slot": 4,
+          "play": "A4",
+          "at_ms": 11824,
+          "length_ms": 219,
+          "velocity": 96,
+          "tech": "T",
+          "units": 1
+        },
+        {
+          "slot": 5,
+          "play": "G6",
+          "at_ms": 12070,
+          "length_ms": 233,
+          "velocity": 102,
+          "tech": "P",
+          "units": 1,
+          "slide_to": 4
+        },
+        {
+          "slot": 6,
+          "play": "A2",
+          "at_ms": 12308,
+          "length_ms": 220,
+          "velocity": 89,
+          "tech": "T",
+          "units": 1
+        },
+        {
+          "slot": 7,
+          "play": "G4",
+          "at_ms": 12546,
+          "length_ms": 194,
+          "velocity": 100,
+          "tech": "P",
+          "units": 1
+        }
+      ]
+    },
+    {
+      "start_ms": 12792,
+      "slots": 8,
+      "notes": [
+        {
+          "slot": 0,
+          "play": "E4",
+          "at_ms": 12792,
+          "length_ms": 296,
+          "velocity": 82,
+          "tech": "T",
+          "units": 2
+        },
+        {
+          "slot": 2,
+          "play": "E2",
+          "at_ms": 13290,
+          "length_ms": 261,
+          "velocity": 95,
+          "tech": "T",
+          "units": 2
+        },
+        {
+          "slot": 4,
+          "play": "E2",
+          "at_ms": 13738,
+          "length_ms": 227,
+          "velocity": 106,
+          "tech": "T",
+          "units": 1
+        },
+        {
+          "slot": 5,
+          "play": "E2",
+          "at_ms": 13988,
+          "length_ms": 164,
+          "velocity": 90,
+          "tech": "T",
+          "units": 1
+        },
+        {
+          "slot": 6,
+          "play": "E2",
+          "at_ms": 14224,
+          "length_ms": 217,
+          "velocity": 101,
+          "tech": "T",
+          "units": 1
+        },
+        {
+          "slot": 7,
+          "play": "A4",
+          "at_ms": 14458,
+          "length_ms": 220,
+          "velocity": 98,
+          "tech": "T",
+          "units": 1
+        }
+      ]
+    },
+    {
+      "start_ms": 14706,
+      "slots": 8,
+      "notes": [
+        {
+          "slot": 0,
+          "play": "A2",
+          "at_ms": 14706,
+          "length_ms": 272,
+          "velocity": 102,
+          "tech": "T",
+          "units": 2
+        },
+        {
+          "slot": 2,
+          "play": "G4",
+          "at_ms": 15168,
+          "length_ms": 269,
+          "velocity": 110,
+          "tech": "P",
+          "units": 2
+        },
+        {
+          "slot": 4,
+          "play": "A2",
+          "at_ms": 15636,
+          "length_ms": 369,
+          "velocity": 95,
+          "tech": "T",
+          "units": 1
+        },
+        {
+          "slot": 5,
+          "play": "G4",
+          "at_ms": 15884,
+          "length_ms": 212,
+          "velocity": 105,
+          "tech": "P",
+          "units": 1
+        },
+        {
+          "slot": 6,
+          "play": "E4",
+          "at_ms": 16130,
+          "length_ms": 223,
+          "velocity": 103,
+          "tech": "T",
+          "units": 1
+        },
+        {
+          "slot": 7,
+          "play": "E2",
+          "at_ms": 16394,
+          "length_ms": 215,
+          "velocity": 91,
+          "tech": "T",
+          "units": 1
+        }
+      ]
+    },
+    {
+      "start_ms": 16632,
+      "slots": 2,
+      "notes": [
+        {
+          "slot": 0,
+          "play": "E0",
+          "at_ms": 16632,
+          "length_ms": 401,
+          "velocity": 117,
+          "tech": "T",
+          "units": 2
+        }
+      ]
+    }
+  ]
+}

@@ -1,7 +1,16 @@
-"""Run python src/build.py in .work/venv. An optional MOV path overrides the Desktop recording."""
-from pathlib import Path
+"""Build an offline player, three printable scores and MIDI from one lesson."""
+import argparse
+import array
+import base64
+import html
+import json
+import subprocess
+import tempfile
+import wave
+from bisect import bisect_right
 from io import BytesIO
-import sys, subprocess, base64, json, wave, array
+from pathlib import Path
+
 import imageio_ffmpeg
 from mido import MidiFile, MidiTrack, Message, MetaMessage
 from reportlab.pdfgen.canvas import Canvas
@@ -12,91 +21,62 @@ from reportlab.pdfbase.ttfonts import TTFont
 from reportlab.graphics import renderPDF, renderSVG
 from reportlab.graphics.shapes import Drawing, Group, Ellipse, Line, Path as ShapePath
 
-src = Path(__file__).resolve().parent
-out = src.parent
-title = "Fluorescent Adolescent — Nick O’Malley’s bass line"
-pdf_path = out / "output/pdf/Fluorescent-Adolescent-Bass-Tab.pdf"
-score_path = pdf_path.with_name("Fluorescent-Adolescent-Bass-Sheet-Music.pdf")
-combined_path = pdf_path.with_name("Fluorescent-Adolescent-Bass-Combined.pdf")
-video_path = out / "Fluorescent-Adolescent-Jack-Hands.mp4"
-mid_path = out / "Fluorescent-Adolescent-Bass.mid"
-pdf_path.parent.mkdir(parents=True, exist_ok=True)
+from lesson import EXAMPLE, ROOT, TECH, check, load_lesson, pitch
+from analyse import probe
 
-# Each tuple is the eighth-note slot, string and fret, MOV onset in milliseconds,
-# sounding length in milliseconds and attack velocity. G6 slides down two frets.
-bars = [
-    [(0,"E0",1184,359,108),(2,"D2",1674,339,109),(4,"E0",2164,222,93),
-     (5,"E2",2400,233,112),(6,"E4",2654,211,91),(7,"A2",2894,220,94)],
-    [(0,"A4",3130,248,102),(2,"G6",3598,299,113),(4,"A4",4088,236,103),
-     (5,"G6",4332,256,99),(6,"A2",4593,219,58),(7,"G4",4830,207,100)],
-    [(0,"E4",5114,262,100),(2,"E2",5578,301,110),(4,"E2",6066,213,94),
-     (5,"E2",6302,213,98),(6,"E2",6544,231,111),(7,"A4",6808,213,87)],
-    [(0,"A2",7042,276,106),(2,"G4",7508,273,106),(4,"A2",8004,382,102),
-     (5,"G4",8188,212,76),(6,"E4",8468,229,98),(7,"E2",8724,214,99)],
-    [(0,"E0",8966,342,108),(2,"D2",9466,306,113),(4,"E0",9922,227,96),
-     (5,"E2",10176,213,102),(6,"E4",10414,215,88),(7,"A2",10654,219,94)],
-    [(0,"A4",10894,289,101),(2,"G6",11372,308,112),(4,"A4",11824,219,96),
-     (5,"G6",12070,233,102),(6,"A2",12308,220,89),(7,"G4",12546,194,100)],
-    [(0,"E4",12792,296,82),(2,"E2",13290,261,95),(4,"E2",13738,227,106),
-     (5,"E2",13988,164,90),(6,"E2",14224,217,101),(7,"A4",14458,220,98)],
-    [(0,"A2",14706,272,102),(2,"G4",15168,269,110),(4,"A2",15636,369,95),
-     (5,"G4",15884,212,105),(6,"E4",16130,223,103),(7,"E2",16394,215,91)],
-    [(0,"E0",16632,401,117)]
-]
-t0 = bars[0][0][2]
-times = [b[0][2]-t0 for b in bars]
-ppq = 960
-tuning = dict(E=28,A=33,D=38,G=43)
-def pitch(fret):
-    return tuning[fret[0]] + int(fret[1:])
+PPQ=960
 
-def build_midi():
-    midi = MidiFile(type=0,ticks_per_beat=ppq,charset='utf-8')
-    track = MidiTrack()
+def midi_bytes(d,title):
+    bars=d['bars']
+    starts=[b['start_ms'] for b in bars]+[d['end_ms']]
+    tempos=[round((starts[i+1]-starts[i])*2000/b['slots']) for i,b in enumerate(bars)]
+    def tick(ms):
+        i=min(len(bars)-1,bisect_right(starts,ms)-1)
+        return i*4*PPQ+round((ms-starts[i])*1000*PPQ/tempos[i])
+    midi=MidiFile(type=0,ticks_per_beat=PPQ,charset='utf-8')
+    track=MidiTrack()
     midi.tracks.append(track)
-    events = []
+    events=[]
     def add(t,kind,**kw):
-        ev = MetaMessage if kind in ("track_name","set_tempo","time_signature","marker","end_of_track") else Message
-        events.append((t,ev(kind,**kw)))
+        cls=MetaMessage if kind in ('track_name','set_tempo','time_signature','marker','end_of_track','key_signature') else Message
+        events.append((t,cls(kind,**kw)))
     add(0,'track_name',name=title)
     add(0,'time_signature',numerator=4,denominator=4)
-    add(0,'program_change',program=36)
-    # Set pitch bend range via RPN 0, then deselect.
-    for cc,value in [(101,0),(100,0),(6,2),(38,0),(101,127),(100,127)]:
-        add(0,'control_change',control=cc,value=value)
-    for n,bar in enumerate(bars):
-        start = 4*ppq*n
-        if n<8:
-            bpm_us = (times[n+1]-times[n])*250
-            add(start,'set_tempo',tempo=bpm_us)
-        if n in (0,4,8):
-            add(start,'marker',text={0:'First pass',4:'Second pass',8:'Final E'}[n])
-        def tick(t):
-            return start+round((t-bar[0][2])*1000*ppq/bpm_us)
-        for slot,fret,ms,length,velocity in bar:
-            key = pitch(fret)
-            add(tick(ms),'note_on',note=key,velocity=velocity)
-            if slot==5 and fret=='G6':
-                # The upper B is the end of the slide. No new attack on that string.
-                landing = ms+length-13
-                for i in range(17):
-                    add(tick(landing-96+i*6),'pitchwheel',pitch=-512*i)
-                # End the sliding voice before striking the A string on the same channel.
-                add(tick(ms+length+1),'pitchwheel',pitch=0)
-            add(tick(ms+length),'note_off',note=key,velocity=0)
-    add(ppq*33,'end_of_track')
+    techniques={n['tech'] for b in bars for n in b['notes']}
+    add(0,'program_change',program=36 if techniques&{'T','P'} else 34 if 'K' in techniques else 33)
+    for cc,v in [(101,0),(100,0),(6,2),(38,0),(101,127),(100,127)]:
+        add(0,'control_change',control=cc,value=v)
+    for i,b in enumerate(bars):
+        add(i*4*PPQ,'set_tempo',tempo=tempos[i])
+        add(i*4*PPQ,'marker',text=f'Bar {i+1}')
+        for n in b['notes']:
+            key=pitch(n['play'])
+            ms=n['at_ms']
+            stop=ms+n['length_ms']
+            add(tick(ms),'note_on',note=key,velocity=n['velocity'])
+            if 'slide_to' in n:
+                shift=n['slide_to']-int(n['play'][1:])
+                for step in range(17):
+                    add(tick(stop-109+step*6),'pitchwheel',pitch=min(8191,shift*256*step))
+                add(tick(stop+1),'pitchwheel',pitch=0)
+            add(tick(stop),'note_off',note=key,velocity=0)
+    add(tick(starts[-1]),'end_of_track')
     last=0
     for at,event in sorted(events,key=lambda e:e[0]):
         track.append(event.copy(time=at-last))
         last=at
-    midi.save(mid_path)
+    stream=BytesIO()
+    midi.save(file=stream)
+    return stream.getvalue()
 
-staff_y={28:50,30:45,32:40,35:30,37:25,40:15,47:-5,49:-10}
+def staff_y(key):
+    # Written an octave higher. Spell chromatic notes with sharps.
+    return 15-5*((key//12-3)*7+[0,0,1,1,2,3,3,4,4,5,5,6][key%12]-2)
 
-def engraving(index):
-    """Shared vector artwork. Staff steps are measured from A3 downwards."""
-    header = index < 0
-    width = (96 if index == -1 else 76) if header else (52 if index == 8 else 208)
+def engraving(d,index):
+    bars=d['bars']
+    header=index<0
+    width=(96 if index==-1 else 76) if header else 26*bars[index]['slots']
     drawing = Drawing(width, 104)
     ink = HexColor('#20211e')
     def line(x,y,u,v,weight=1):
@@ -116,6 +96,9 @@ def engraving(index):
         drawing.add(group)
     for y in range(0,41,10):
         line(0,y,width,y,.85)
+    def sharp(x,y):
+        for dx in (-2,2):line(x+dx,y-11-dx*.24,x+dx,y+11-dx*.24,.95)
+        for dy in (-4,4):line(x-4.2,y+dy+1.3,x+4.2,y+dy-1.3,2.5)
     if header:
         line(0,0,0,40,1.2)
         # Bass clef, then F sharp, C sharp, G sharp and D sharp.
@@ -123,232 +106,255 @@ def engraving(index):
                (16,26,22,19,22,10),(22,-1,10,-2,8,9)])
         oval(10,10,4,4)
         for y in (5,15): oval(33,y,1.8,1.8)
-        for j,y in enumerate([10,25,5,20]):
-            x=42+j*9
-            for dx in (-2,2):line(x+dx,y-11-dx*.24,x+dx,y+11-dx*.24,.95)
-            for dy in (-4,4):line(x-4.2,y+dy+1.3,x+4.2,y+dy-1.3,2.5)
+        for j,y in enumerate([10,25,5,20][:d['sharps']]):
+            sharp(42+j*9,y)
         if index==-1:
             for y in (1,21):
                 shape([(79,y+12),(86,y),(90,y),(80.5,y+12),(92,y+12),(92,y+14),(79,y+14)])
                 shape([(86,y+8),(90,y+4),(90,y+18),(86,y+18)])
         return drawing
     line(width-.55,0,width-.55,40,1.1)
-    if index==8:
+    if index==len(bars)-1:
         line(width-2,0,width-2,40,4)
         line(width-8,0,width-8,40)
-    points=[(13+slot*26,staff_y[pitch(fret)]) for slot,fret,*_ in bars[index]]
-    for x,y in points:
-        if y in (-10,50):line(x-9,y,x+9,y,1.35)
-        oval(x,y,6.4,4.45,21)
-    # Two quarters followed by four beamed eighths. The ending is one beat.
-    for x,y in points[:2]:
-        d=1 if y>=20 else -1
-        line(x+d*5.55,y-d,x+d*5.55,y-d*34,1.25)
-    if index==8:return drawing
-    for first,second in [(2,3),(4,5)]:
-        pair=points[first:second+1]
-        down=min(y for x,y in pair)<10
-        d=-1 if down else 1
-        beam=(max(y for x,y in pair)+30 if down else min(y for x,y in pair)-30)
-        for x,y in pair:
-            line(x+d*5.55,y-d,x+d*5.55,beam,1.25)
-        line(pair[0][0]+d*5.55-.6,beam,pair[1][0]+d*5.55+.6,beam,4.6)
-    if index in (1,5):
-        # The smaller head is a slide destination, not an extra attack.
-        x,y=points[3]
-        line(x+8,y+1,x+20,y+4,1.4)
-        oval(x+26,y+5,4.6,3.3,21)
+    bar=bars[index]
+    notes={n['slot']:n for n in bar['notes']}
+    signature=[10,25,5,20][:d['sharps']]
+    altered={}
+    stems={}
+    def head(x,key,size=1,whole=False):
+        y=staff_y(key)
+        for ly in (range(-10,y-1,-10) if y<0 else range(50,y+1,10)):
+            line(x-9,ly,x+9,ly,1.15)
+        raised=key%12 in (1,3,6,8,10)
+        if raised!=altered.get(y,any((y-v)%35==0 for v in signature)):
+            if raised:sharp(x-10,y)
+            else:
+                line(x-12,y-10,x-12,y+4)
+                line(x-8,y-4,x-8,y+10)
+                for delta in (-3,3):line(x-12,y+delta+1,x-8,y+delta-1,1.8)
+        altered[y]=raised
+        oval(x,y,6.4*size,4.45*size,21)
+        if whole:
+            drawing.add(Ellipse(x,74-y,4.4,2.3,fillColor=HexColor('#ffffff'),strokeColor=None))
+    occupied=set()
+    for slot,n in notes.items():
+        x=13+26*slot
+        key=pitch(n['play'])
+        y=staff_y(key)
+        head(x,key,whole=n['units']>=4)
+        occupied.update(range(slot,slot+n['units']))
+        if n['units']<8:stems[slot]=(x,y)
+        if 'slide_to' in n:
+            dest=key+n['slide_to']-int(n['play'][1:])
+            target_y=staff_y(dest)
+            line(x+8,y+(.8 if target_y>=y else -.8),x+20,target_y,1.3)
+            head(x+26,dest,.67)
+    for slot in range(bar['slots']):
+        x=13+26*slot
+        if slot not in occupied:
+            oval(x-2,16,2.5,2.5)
+            line(x-2,18,x+4,15,1.3)
+            line(x+4,14,x-1,30,1.5)
+        if slot not in stems:continue
+        _,y=stems.pop(slot)
+        eighth=notes[slot]['units']==1
+        if eighth and slot%2==0 and slot+1 in stems and notes[slot+1]['units']==1:
+            u,v=stems.pop(slot+1)
+            down=(y+v)<=40
+            sign=-1 if down else 1
+            beam=max(y,v)+30 if down else min(y,v)-30
+            for px,py in [(x,y),(u,v)]:line(px+sign*5.55,py-sign,px+sign*5.55,beam,1.25)
+            line(x+sign*5.55-.6,beam,u+sign*5.55+.6,beam,4.6)
+        else:
+            sign=1 if y>20 else -1
+            sx=x+sign*5.55
+            tip=y-sign*34
+            line(sx,y-sign,sx,tip,1.25)
+            if eighth:
+                shape([(sx,tip),(sx+2,tip+sign*7,sx+14,tip+sign*9,sx+6,tip+sign*23),
+                       (sx+9,tip+sign*12,sx+3,tip+sign*9,sx,tip+sign*7)])
     return drawing
 
-def score_pdf(c,txt,line,w,h,ink,gray,accent,rule):
-    for row,y in enumerate([202,326,480,604]):
-        if row in (0,2):
-            txt(39,y-45,'FIRST PASS' if row==0 else 'SECOND PASS',9.5,'Bold',accent)
-            line(116,y-48,w-39,y-48,rule,.65)
-        parts=[-1 if not row else -2,2*row,2*row+1]+([8] if row==3 else [])
-        scale=(w-78)/sum(art[i].width for i in parts)
-        x=39
-        for i in parts:
-            c.saveState()
-            c.translate(x,h-y-74*scale)
-            c.scale(scale,scale)
-            renderPDF.draw(art[i],c,0,0)
-            c.restoreState()
-            if i>=0:
-                txt(x+4,y-23,'END' if i==8 else f'{i+1:02}',9,'Bold',accent)
-                for step,fret,*_ in bars[i]:
-                    txt(x+(13+26*step)*scale,y+76,'P' if fret[0] in 'GD' else 'T',9,'Bold',accent,'mid')
-            x+=art[i].width*scale
-    line(39,708,w-39,708,ink,1.15)
-    txt(39,733,'T   Thumb slap                 P   Pop                 E major                 4/4 time',10,'Bold')
-    txt(39,759,'Electric bass sounds one octave below the written notes. In bars 2 and 6, the small B marks',10.3)
-    txt(39,775,'the end of the slide from C sharp. Pop the high B again on the last eighth note of the bar.',10.3)
-    line(39,793,w-39,793,rule)
-    txt(39,810,'Fluorescent Adolescent    /    Electric bass',9,'Text',gray)
-    txt(w-39,810,'1 / 1',9,'Bold',gray,'right')
-    c.showPage();c.save()
+def systems(bars):
+    rows=[list(range(i,min(i+2,len(bars)))) for i in range(0,len(bars),2)]
+    if len(rows)>1 and len(rows[-1])==1 and bars[-1]['slots']<=4:
+        rows[-2].extend(rows.pop())
+    return rows
 
-def combined_pdf(c,txt,line,w,h,ink,gray,accent,rule):
-    for row in range(4):
-        parts=[-1 if not row else -2,2*row,2*row+1]+([8] if row==3 else [])
-        scale=(w-78)/sum(art[i].width for i in parts)
-        x,y=39,163+row*154
-        tab=y+72
-        start=x+art[parts[0]].width*scale
-        for j,s in enumerate('GDAE'):
-            txt(start-11,tab+j*11+3,s,8,'Bold',gray,'mid')
-            line(start,tab+j*11,w-39,tab+j*11,gray,.55)
-        txt(39,y-18,'PASS 1' if row<2 else 'PASS 2',8,'Bold',gray)
-        for i in parts:
-            c.saveState()
-            c.translate(x,h-y-74*scale)
-            c.scale(scale,scale)
-            renderPDF.draw(art[i],c,0,0)
-            c.restoreState()
-            if i>=0:
-                txt(x+3,y-18,'END' if i==8 else f'{i+1:02}',9,'Bold',accent)
-                line(x,tab,x,tab+33,ink,1)
-                def digit(cx,cy,num):
-                    c.setFillColor(HexColor('#ffffff'))
-                    c.rect(cx-5,h-cy-5,10,10,fill=1,stroke=0)
-                    txt(cx,cy+3.5,str(num),12,'Mono',ink,'mid')
-                for step,fret,*_ in bars[i]:
-                    cx=x+(13+26*step)*scale
-                    digit(cx,tab+11*'GDAE'.index(fret[0]),fret[1:])
-                    txt(cx,y+120,'P' if fret[0] in 'GD' else 'T',8,'Bold',accent,'mid')
-                    if step==5 and fret=='G6':
-                        digit(cx+26*scale,tab,4)
-                        line(cx+6,tab-3,cx+26*scale-6,tab+3,accent,1)
-            x+=art[i].width*scale
-        line(x,tab,x,tab+33,ink,2 if row==3 else 1)
-        if row==3:line(x-4,tab,x-4,tab+33,ink,1)
-    line(39,762,w-39,762,rule)
-    txt(39,782,'T   Thumb slap          P   Pop          0   Open string          \\   Slide down',10,'Bold')
-    txt(39,804,'Electric bass sounds one octave below the written notes.',9,'Text',gray)
-    txt(w-39,804,'1 / 1',9,'Bold',gray,'right')
-    c.showPage();c.save()
-
-def build_pdf(sheet=False, combined=False):
-    for label,font in [('Text','segoeui'),('Bold','segoeuib'),('Strong','seguibl'),('Mono','consolab')]:
-        pdfmetrics.registerFont(TTFont(label,'C:/Windows/Fonts/'+font+'.ttf'))
+def pdf_bytes(d,title,art,kind,bpm):
+    stream=BytesIO()
     w,h=A4
-    c=Canvas(str(combined_path if combined else score_path if sheet else pdf_path),pagesize=A4, pageCompression=1)
+    c=Canvas(stream,pagesize=A4,pageCompression=1)
     c.setTitle(title)
-    c.setAuthor("Arctic Monkeys")
-    c.setSubject("Original bass by Nick O’Malley. Transcribed from Jack’s video performance.")
+    c.setAuthor(d['artist'] or d['performer'])
+    c.setSubject(f"Electric bass • {kind} • Video performance by {d['performer']}")
     ink='#1B1D21'; gray='#59626A'; rule='#D4D7D7'; accent='#C74019'
-    x0=39; x1=w-39; left=x0+25
-    def txt(x,y,s,sz=10,f='Text',color=ink,align='left'):
+    def txt(x,y,s,sz=10,f='Text',color=ink,align='left',limit=515):
         c.setFillColor(HexColor(color))
-        c.setFont(f,sz)
+        c.setFont(f,min(sz,limit/max(.01,pdfmetrics.stringWidth(s,f,1))))
         {'left':c.drawString,'mid':c.drawCentredString,'right':c.drawRightString}[align](x,h-y,s)
     def line(x,y,u,v,col=ink,weight=.7):
         c.setStrokeColor(HexColor(col));c.setLineWidth(weight)
         c.line(x,h-y,u,h-v)
-    def white(x,y):
-        c.setFillColor(HexColor('#ffffff'));c.rect(x-7,h-y-6,14,12,stroke=0,fill=1)
-    def mark(x,y):
-        c.setLineCap(1)
+    bars=d['bars']
+    rows=systems(bars)
+    used={n['tech'] for b in bars for n in b['notes']}
+    legend='      '.join(f'{code}  {name}' for code,name in TECH.items() if code in used)
+    for page in range(0,len(rows),4):
         for j,a in enumerate([3,6,10,5,8,3]):
-            line(x+j*4,y+a,x+j*4,y-a,accent,2.7)
-        c.setLineCap(0)
-    mark(x0+2,42)
-    txt(x0+34,45,'ARCTIC MONKEYS    /    '+('SHEET MUSIC + TAB' if combined else 'SHEET MUSIC' if sheet else 'BASS TAB'),10,'Bold',accent)
-    txt(x1,45,'SLAP & POP',10,'Bold',gray,'right')
-    txt(x0-1,84,title,min(22,(x1-x0)/pdfmetrics.stringWidth(title,'Strong',1)),'Strong')
-    txt(x1,113,'4/4     •     ≈ 124 BPM',10.5,'Bold',ink,'right')
-    txt(x0,113,'Standard tuning   E A D G',10.5,'Bold',gray)
-    txt(w/2+12,113,'Video performance by Jack',10.5,'Text',gray,'mid')
-    line(x0,129,x1,129,ink,1.3)
-    if combined:
-        return combined_pdf(c,txt,line,w,h,ink,gray,accent,rule)
-    if sheet:
-        return score_pdf(c,txt,line,w,h,ink,gray,accent,rule)
-    for row,y in enumerate([193,319,471,597]):
-        if row in [0,2]:
-            txt(x0,y-38,'FIRST PASS' if row==0 else 'SECOND PASS',9.5,'Bold',accent)
-            line(x0+77,y-41,x1,y-41,rule,.65)
-        for i,s in enumerate('GDAE'):
-            txt(x0+7,y+i*14+3.3,s,10,'Bold',gray,'mid')
-            line(left,y+14*i,x1,y+i*14,'#666D72',.65)
-        unit=(x1-left)/(18 if row==3 else 16)
-        starts=[0,8,16] if row==3 else [0,8]
-        for k,offset in enumerate(starts):
-            index=row*2+k
-            x=left+offset*unit
-            last=index==8
-            line(x,y,x,y+42,ink,.95)
-            txt(x,y-13,'END' if last else f'{index+1:02}',9,'Bold',accent)
-            for step in range(2 if last else 8):
-                pos=x+(step+.5)*unit
-                txt(pos,y+76,str(step//2+1) if step%2==0 else '&',9.5,'Bold' if step%2==0 else 'Text',gray,'mid')
-                if step%2==0 and step>0:
-                    c.setDash(1.25,2.5)
-                    line(pos-unit*.5,y+2,pos-unit*.5,y+40,'#C5CACE',.55)
-                    c.setDash()
-            for step,fret,*_ in bars[index]:
-                pos=x+(step+.5)*unit
-                base=y+14*'GDAE'.index(fret[0])
-                white(pos,base)
-                txt(pos,base+4.1,fret[1:],14,'Mono',ink,'mid')
-                txt(pos,y+61,'P' if fret[0] in 'DG' else 'T',8.7,'Bold',accent,'mid')
-                if step==5 and fret=='G6':
-                    white(pos+unit,base)
-                    line(pos+6,base-4,pos+unit-6,base+4,accent,1.3)
-                    txt(pos+unit,base+4.1,'4',14,'Mono',ink,'mid')
-        line(x1,y,x1,y+42,ink,2.5 if row==3 else .95)
-        if row==3:line(x1-4,y,x1-4,y+42,ink,.9)
-    line(x0,708,x1,708,ink,1.15)
-    for at,code,word in [(0,'0','Open string'),(121,'T','Thumb slap'),(249,'P','Pop'),(342,'\\','Slide down')]:
-        txt(x0+at,733,code,12,'Mono',accent)
-        txt(x0+15+at,733,word,10,'Bold')
-    txt(x0,760,'Count eighth notes along the bottom of each line. In bars 2 and 6, slide from fret 6 to 4',10.4)
-    txt(x0,776,'on the G string as you move to fret 2 on the A string. Pop the G string again on the “&” of 4.',10.4)
-    line(x0,793,x1,793,rule)
-    txt(x0,810,'Fluorescent Adolescent    /    Four-string bass',9,'Text',gray)
-    txt(x1,810,'1 / 1',9,'Bold',gray,'right')
-    c.showPage();c.save()
+            line(41+j*4,42+a,41+j*4,42-a,accent,2.7)
+        txt(73,45,'    /    '.join(filter(None,[d['artist'].upper(),kind.upper()])),10,'Bold',accent,limit=320)
+        txt(w-39,45,d['style'].upper(),10,'Bold',gray,'right',150)
+        txt(38,84,title,22,'Strong')
+        txt(w-39,113,f'4/4     •     ≈ {bpm} BPM',10.5,'Bold',ink,'right')
+        txt(39,113,'Standard tuning   E A D G',10.5,'Bold',gray)
+        txt(w/2+12,113,'Video performance by '+d['performer'],10.5,'Text',gray,'mid',190)
+        line(39,129,w-39,129,ink,1.3)
+        for row,group in enumerate(rows[page:page+4]):
+            y=168+row*153
+            show_staff=kind!='Bass tab'
+            show_tab=kind!='Sheet music'
+            prefix=(-1 if group[0]==0 else -2)
+            lead=art[prefix].width if show_staff else 26
+            scale=min(1.15,(w-78)/(lead+sum(art[i].width for i in group)))
+            x=39
+            def draw_art(i):
+                c.saveState()
+                c.translate(x,h-y-74*scale)
+                c.scale(scale,scale)
+                renderPDF.draw(art[i],c,0,0)
+                c.restoreState()
+            if show_staff:draw_art(prefix)
+            x+=lead*scale
+            tab=y+(71 if show_staff else 10)
+            gap=11 if show_staff else 15
+            if show_tab:
+                for j,s in enumerate('GDAE'):
+                    txt(x-12,tab+j*gap+3,s,9,'Bold',gray,'mid')
+            for i in group:
+                width=art[i].width*scale
+                txt(x+3,y-23,str(i+1).zfill(2),9,'Bold',accent)
+                if show_staff:draw_art(i)
+                if show_tab:
+                    for j in range(4):line(x,tab+j*gap,x+width,tab+j*gap,gray,.55)
+                    line(x,tab,x,tab+gap*3,ink,1)
+                def digit(cx,cy,num):
+                    c.setFillColor(HexColor('#ffffff'))
+                    c.rect(cx-7,h-cy-5,14,10,fill=1,stroke=0)
+                    txt(cx,cy+3.5,str(num),11,'Mono',ink,'mid')
+                for n in bars[i]['notes']:
+                    cx=x+(13+26*n['slot'])*scale
+                    play=n['play']
+                    if show_tab:
+                        cy=tab+gap*'GDAE'.index(play[0])
+                        digit(cx,cy,play[1:])
+                        if 'slide_to' in n:
+                            digit(cx+26*scale,cy,n['slide_to'])
+                            slope=3 if n['slide_to']<int(play[1:]) else -3
+                            line(cx+7,cy-slope,cx+26*scale-7,cy+slope,accent,1)
+                    txt(cx,y+(117 if show_staff and show_tab else 82),n['tech'],8,'Bold',accent,'mid')
+                if not show_staff:
+                    for k in range(bars[i]['slots']):
+                        txt(x+(13+26*k)*scale,y+100,'&' if k%2 else str(1+k//2),9,'Text',gray,'mid')
+                x+=width
+            if show_tab:
+                line(x,tab,x,tab+gap*3,ink,2 if group[-1]==len(bars)-1 else 1)
+                if group[-1]==len(bars)-1:line(x-4,tab,x-4,tab+gap*3,ink,1)
+        line(39,762,w-39,762,rule)
+        txt(39,782,legend,10,'Bold')
+        txt(39,804,'Electric bass sounds one octave below the written notes.' if show_staff else '0   Open string      /   Slide up      \\   Slide down',9,'Text',gray)
+        txt(w-39,804,f'{page//4+1} / {(len(rows)+3)//4}',9,'Bold',gray,'right')
+        c.showPage()
+    c.save()
+    return stream.getvalue()
 
-def extract_audio(movie):
-    rate=24000
-    # Preserve the first pluck and raise the take by 1 dB, reserving peak headroom.
-    raw=subprocess.check_output([imageio_ffmpeg.get_ffmpeg_exe(),'-v','error','-i',movie,
-        '-map','0:a:0','-ss',str((t0-10)/1000),'-t',str((times[-1]+481.5)/1000),'-vn',
-        '-ac','1','-ar',str(rate),'-f','s16le','-'])
+def media(d,movie):
+    ff=imageio_ffmpeg.get_ffmpeg_exe()
+    first=d['bars'][0]['start_ms']
+    start=max(first-10,0)
+    length=(d['end_ms']-first)/1000
+    source=[ff,'-v','error','-ss',str(start/1000),'-i',str(movie),'-t',str(length)]
+    raw=subprocess.check_output(source+['-map','0:a:0','-vn','-ac','1','-ar','24000','-f','s16le','-'])
     samples=array.array('h',raw)
-    gain=min(10**(1/20), 32000/max(1,max(map(abs,samples))))
+    check(abs(len(samples)-length*24000)<1200,'Audio ends before the selected interval')
+    peak=max(map(abs,samples))
+    check(peak>0,'Empty audio')
+    gain=min(10**(d['gain_db']/20),32000/peak)
     samples=array.array('h',(round(v*gain) for v in samples))
     buf=BytesIO()
     with wave.open(buf,'wb') as wav:
-        wav.setparams((1,2,rate,0,'NONE','not compressed'))
+        wav.setparams((1,2,24000,0,'NONE','not compressed'))
         wav.writeframes(samples.tobytes())
     peaks=[]
     for i in range(200):
         part=samples[len(samples)*i//200:len(samples)*(i+1)//200]
         peaks.append(round((sum(v*v for v in part)/len(part))**.36))
-    return buf.getvalue(),peaks
+    x,y,w,h=d['crop']
+    with tempfile.TemporaryDirectory() as folder:
+        clip=Path(folder)/'hands.mp4'
+        subprocess.run(source+['-map','0:v:0','-an','-vf',f'crop={w}:{h}:{x}:{y},setsar=1',
+                              '-map_metadata','-1','-c:v','libx264','-crf','18','-pix_fmt','yuv420p',
+                              '-g','30','-movflags','+faststart',clip],check=True)
+        return buf.getvalue(),peaks,clip.read_bytes()
 
-def build_page(movie):
-    raw,peaks=extract_audio(movie)
-    subprocess.run([imageio_ffmpeg.get_ffmpeg_exe(),'-v','error','-y','-ss',str((t0-10)/1000),
-        '-i',movie,'-t',str((times[-1]+481.5)/1000),'-map','0:v:0','-map','0:a:0',
-        '-vf','crop=1200:400:150:436','-map_metadata','-1','-c:v','libx264','-crf','18',
-        '-pix_fmt','yuv420p','-g','30','-c:a','aac','-b:a','192k','-movflags','+faststart',video_path],check=True)
-    template = (src/'player.html.in').read_text('utf-8')
-    template=template.replace('@VIDEO@',base64.b64encode(video_path.read_bytes()).decode())
-    template=template.replace('@COMBINED@',base64.b64encode(combined_path.read_bytes()).decode())
-    svgs={i:base64.b64encode(renderSVG.drawToString(image).encode()).decode() for i,image in art.items()}
-    template=template.replace('@ART@',json.dumps(svgs)).replace('@STAFF_Y@',json.dumps(staff_y))
-    for key,data in [('MID',mid_path.read_bytes()),('PDF',pdf_path.read_bytes()),('SCORE',score_path.read_bytes()),('WAV',raw)]:
-        template=template.replace('@'+key+'@',base64.b64encode(data).decode())
-    template=template.replace('@WAVEFORM@',json.dumps(peaks))
-    (out/'index.html').write_text(template,encoding='utf-8')
+def encode(data):
+    return base64.b64encode(data).decode('ascii')
+
+def build(d,movie,out,assets_only):
+    bars=d['bars']
+    first=bars[0]['start_ms']
+    bpm=round(30000*sum(b['slots'] for b in bars)/(d['end_ms']-first))
+    title=d['song']+' — '+(d['bassist']+'’s bass line' if d['bassist'] else 'Bass line')
+    for label,font in [('Text','segoeui'),('Bold','segoeuib'),('Strong','seguibl'),('Mono','consolab')]:
+        pdfmetrics.registerFont(TTFont(label,'C:/Windows/Fonts/'+font+'.ttf'))
+    art={i:engraving(d,i) for i in range(-2,len(bars))}
+    files={'MID':midi_bytes(d,title)}
+    for code,kind in [('PDF','Bass tab'),('SCORE','Sheet music'),('COMBINED','Sheet music + tab')]:
+        files[code]=pdf_bytes(d,title,art,kind,bpm)
+    names={key:d['id']+'-Bass'+suffix for key,suffix in
+           [('MID','.mid'),('PDF','-Tab.pdf'),('SCORE','-Sheet-Music.pdf'),('COMBINED','-Combined.pdf')]}
+    if not assets_only:
+        wav,peaks,video=media(d,movie)
+        public=[dict(start=(b['start_ms']-first)/1000, slots=b['slots'],
+                     notes=[[n['slot'],n['play'],TECH[n['tech']],n['units']] for n in b['notes']]) for b in bars]
+        values={'TITLE':html.escape(title),'ARTIST':html.escape(d['artist']+' · ' if d['artist'] else ''),
+                'PLAYER':html.escape(d['performer']),'BPM':str(bpm),'LESSON':json.dumps(public),
+                'ART':json.dumps({i:encode(renderSVG.drawToString(img).encode()) for i,img in art.items()}),
+                'STAFF_Y':json.dumps({i:staff_y(i) for i in range(28,56)}),
+                'VIDEO':encode(video),'WAV':encode(wav),'WAVEFORM':json.dumps(peaks)}
+        values.update({k:encode(v) for k,v in files.items()})
+        values.update({k+'_NAME':v for k,v in names.items()})
+        template=(ROOT/'src/player.html.in').read_text('utf8')
+        import re
+        page=re.sub(r'@([A-Z_]+)@',lambda m:values[m[1]],template)
+    out.mkdir(exist_ok=True,parents=True)
+    for key,data in files.items():
+        (out/names[key]).write_bytes(data)
+    if not assets_only:
+        (out/'index.html').write_text(page,'utf8')
+    print('Built',out)
+
+def main():
+    parser=argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('lesson',nargs='?',type=Path,default=EXAMPLE)
+    parser.add_argument('--video',type=Path,help='Local source override')
+    parser.add_argument('--check',action='store_true',help='Validate only')
+    parser.add_argument('--assets-only',action='store_true',help='MIDI and PDF only. No movie required.')
+    args=parser.parse_args()
+    d=load_lesson(args.lesson)
+    movie=(args.video or args.lesson.parent/Path(d['video']).expanduser()).expanduser().resolve()
+    if not args.assets_only:
+        width,height,length=probe(movie)
+        x,y,w,h=d['crop']
+        check(x+w<=width and y+h<=height,f'Crop outside displayed {width}x{height}')
+        check(d['end_ms']<=length+10,'Lesson ends after video')
+    print(d['song'],len(d['bars']),'bars including any partial ending,',sum(len(b['notes']) for b in d['bars']),'attacks')
+    if not args.check:
+        build(d,movie,ROOT/'output'/'lessons'/d['id'],args.assets_only)
 
 if __name__=='__main__':
-    art={i:engraving(i) for i in range(-2,9)}
-    build_midi()
-    build_pdf()
-    build_pdf(True)
-    build_pdf(combined=True)
-    build_page(sys.argv[1] if len(sys.argv)>1 else Path.home()/'Desktop'/'jack-base.MOV')
+    try:main()
+    except (ValueError,OSError,subprocess.CalledProcessError) as exc:
+        raise SystemExit(f'Lesson error: {exc}') from exc
 
