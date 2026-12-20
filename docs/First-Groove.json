@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "id": "First-Groove",
+  "song": "First Groove",
+  "artist": "",
+  "bassist": "",
+  "performer": "Jack",
+  "video": "../recordings/First-Groove.mov",
+  "crop": [160, 360, 1600, 540],
+  "gain_db": 1,
+  "meter": "4/4",
+  "tuning": "EADG",
+  "sharps": 0,
+  "style": "Fingerstyle",
+  "review": [],
+  "end_ms": 3000,
+  "bars": [
+    {
+      "start_ms": 1000,
+      "notes": [
+        {"slot": 0, "play": "E0", "at_ms": 1000, "length_ms": 430, "units": 2, "tech": "F", "velocity": 100},
+        {"slot": 2, "play": "E3", "at_ms": 1508, "length_ms": 415, "units": 2},
+        {"slot": 4, "play": "A0", "at_ms": 2000, "length_ms": 205, "units": 1},
+        {"slot": 5, "play": "A2", "at_ms": 2245, "length_ms": 222, "units": 1},
+        {"slot": 6, "play": "A3", "at_ms": 2502, "length_ms": 448, "units": 2}
+      ]
+    }
+  ]
+}
