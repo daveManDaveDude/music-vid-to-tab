@@ -2,7 +2,7 @@
 
 A lesson needs an original recording and one reviewed JSON file. The ID determines the output directory, so use a new ID for each performance you want to keep. For example, use `First-Groove` and `First-Groove-Take-02` for two takes of the same piece.
 
-The steps below cover four-string bass. For other instruments, follow [the piano guide](adding-piano.md), [the euphonium guide](adding-euphonium.md) or [the trombone guide](adding-trombone.md).
+The steps below cover four-string bass. For other instruments, follow [the piano guide](adding-piano.md), [the euphonium guide](adding-euphonium.md), [the trombone guide](adding-trombone.md) or [the tuba guide](adding-tuba.md).
 
 ## 1. Record the take
 

@@ -3,6 +3,6 @@
 <div class="next">Next <span id="upcoming"></span></div>
 <!-- score controls -->
 <div class="mode" role="group" aria-label="Notation">
-  <button id="treble">B♭ treble</button>
+  <button id="treble">@TREBLE_LABEL@</button>
   <button id="bass">Concert bass</button>
 </div>

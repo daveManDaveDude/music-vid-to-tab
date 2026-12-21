@@ -5,8 +5,9 @@ import re
 from pathlib import Path
 import euphonium
 import trombone
+import tuba
 import piano
-from brass import PROGRAMS, number as concert_key, part
+from brass import PROGRAMS, ALL_PITCHES, number as concert_key, part
 
 TUNING = dict(E=28, A=33, D=38, G=43)
 MAX_FRET = 24
@@ -19,7 +20,9 @@ def pitch(play):
     return TUNING[play[0]] + int(play[1:])
 
 def note_key(n):
-    return concert_key(n['pitch']) if 'pitch' in n else pitch(n['play'])
+    if 'pitch' not in n:return pitch(n['play'])
+    # The instrument-specific validator has already checked the narrower range.
+    return concert_key(n['pitch'],ALL_PITCHES)
 
 def lesson_title(d,default_note=''):
     """Keep the song name separate from the description of this performance."""
@@ -78,7 +81,8 @@ def load_lesson(path):
     instrument=d.setdefault('instrument','bass')
     check(instrument in ('bass','piano',*PROGRAMS),'Unknown instrument')
     brass=instrument in PROGRAMS
-    extra={'bass':'','piano':'','euphonium':' valve_count notation','trombone':' notation'}
+    extra={'bass':'','piano':'','euphonium':' valve_count notation','trombone':' notation',
+           'tuba':' valve_count notation tuba_key'}
     fields(d,'version instrument id song artist performer video crop meter end_ms bars'+(' bassist tuning' if instrument=='bass' else ''),
            'gain_db style sharps flats review download_stem previous_id title_note'+extra[instrument],'lesson')
     check(d['version']==1,'Unknown lesson version')
@@ -86,7 +90,9 @@ def load_lesson(path):
         check(d['meter'] in ('2/4','3/4','4/4'),'Choose 2/4, 3/4 or 4/4')
     if brass:
         check(d.setdefault('notation','treble') in ('treble','bass'),'Choose treble or bass notation')
-        if instrument=='euphonium':
+        if instrument=='tuba':
+            check(isinstance(d.get('tuba_key'),str) and d['tuba_key'] in tuba.FUNDAMENTALS,'Choose tuba_key Eb or Bb')
+        if instrument in ('euphonium','tuba'):
             check(d.setdefault('valve_count',4) in (3,4) and type(d['valve_count']) is int,'Choose 3 or 4 valves')
     elif instrument=='bass':
         check(d['meter']=='4/4' and d['tuning']=='EADG','Bass requires 4/4 and four-string EADG tuning')
@@ -115,13 +121,16 @@ def load_lesson(path):
     bars=d['bars']
     check(isinstance(bars,list) and len(bars)>0,'Provide bars')
     for i,b in enumerate(bars):
-        fields(b,'start_ms notes','slots',f'bar {i+1}')
+        fields(b,'start_ms notes','slots cadenza' if instrument=='tuba' else 'slots',f'bar {i+1}')
+        if 'cadenza' in b:
+            check(type(b['cadenza']) is bool,f'bar {i+1} invalid cadenza flag')
         check(number(b['start_ms']) and b['start_ms']>=0, f'Invalid bar {i+1} start_ms')
         slots=b.setdefault('slots',full_slots)
         partial=(instrument!='bass' and i==0) or i==len(bars)-1
         check(type(slots) is int and (slots==full_slots or (partial and 0<slots<full_slots and (instrument!='bass' or slots%2==0))),
               f'bar {i+1} invalid length for {d["meter"]}')
         check(isinstance(b['notes'],list),f'bar {i+1} needs a notes array')
+    check(sum(b.get('cadenza',False) for b in bars)<=1,'Choose one starting bar for the ending cadenza')
     check(number(d['end_ms']),'end_ms is required in milliseconds')
     active={}
     last=-1
@@ -140,7 +149,9 @@ def load_lesson(path):
             ref=f'{loc} note {j+1}'
             if brass:
                 controls='position trigger' if instrument=='trombone' else 'valves'
+                if instrument=='tuba':controls+=' staccato'
                 fields(n,'slot pitch at_ms length_ms units','velocity tie_units '+controls,ref)
+                check(type(n.get('staccato',False)) is bool,ref+' invalid staccato')
             else:
                 fields(n,'slot play at_ms length_ms units','tech velocity slide_to tie_units fall_ms',ref)
                 n.setdefault('tech','F')
@@ -161,8 +172,9 @@ def load_lesson(path):
                 check(type(slot) is int,ref+' expected whole slot')
             next_slot=slot+n['units']
             if brass:
-                key=(trombone.validate_note(n,ref) if instrument=='trombone'
-                     else euphonium.validate_note(n,d['valve_count'],ref))
+                if instrument=='trombone':key=trombone.validate_note(n,ref)
+                elif instrument=='tuba':key=tuba.validate_note(n,d['tuba_key'],d['valve_count'],ref)
+                else:key=euphonium.validate_note(n,d['valve_count'],ref)
                 voice='brass'
             else:
                 play=n['play']

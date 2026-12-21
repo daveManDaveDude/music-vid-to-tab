@@ -1,0 +1,153 @@
+{
+  "version": 1,
+  "id": "Troika",
+  "instrument": "tuba",
+  "tuba_key": "Eb",
+  "valve_count": 4,
+  "song": "Troika",
+  "artist": "",
+  "performer": "Ceirion",
+  "style": "Pedal-note cadenza",
+  "video": "../unproc-video/tuba-troika.MP4",
+  "crop": [
+    0,
+    0,
+    480,
+    854
+  ],
+  "gain_db": 0,
+  "meter": "4/4",
+  "flats": 2,
+  "notation": "treble",
+  "end_ms": 22405,
+  "review": [],
+  "bars": [
+    {
+      "start_ms": 490,
+      "slots": 2,
+      "notes": [
+        {"slot": 0, "pitch": "Bb2", "valves": [], "units": 2, "at_ms": 490, "length_ms": 356, "velocity": 99}
+      ]
+    },
+    {
+      "start_ms": 925,
+      "notes": [
+        {"slot": 0, "pitch": "Bb2", "valves": [], "units": 1, "at_ms": 925, "length_ms": 150, "velocity": 100},
+        {"slot": 1, "pitch": "A2", "valves": [2], "units": 1, "at_ms": 1090, "length_ms": 153, "velocity": 88},
+        {"slot": 2, "pitch": "G2", "valves": [1,2], "units": 1, "at_ms": 1260, "length_ms": 172, "velocity": 88},
+        {"slot": 3, "pitch": "A2", "valves": [2], "units": 1, "at_ms": 1470, "length_ms": 203, "velocity": 91},
+        {"slot": 4, "pitch": "Bb2", "valves": [], "units": 2, "at_ms": 1695, "length_ms": 319, "velocity": 103},
+        {"slot": 6, "pitch": "G2", "valves": [1,2], "units": 2, "at_ms": 2098, "length_ms": 292, "velocity": 90}
+      ]
+    },
+    {
+      "start_ms": 2505,
+      "notes": [
+        {"slot": 0, "pitch": "F2", "valves": [4], "units": 2, "at_ms": 2505, "length_ms": 276, "velocity": 93},
+        {"slot": 2, "pitch": "G2", "valves": [1,2], "units": 2, "at_ms": 2865, "length_ms": 306, "velocity": 89},
+        {"slot": 4, "pitch": "D2", "valves": [2], "units": 2, "at_ms": 3260, "length_ms": 290, "velocity": 85},
+        {"slot": 6, "pitch": "F2", "valves": [4], "units": 2, "at_ms": 3652, "length_ms": 284, "velocity": 92}
+      ]
+    },
+    {
+      "start_ms": 4020,
+      "notes": [
+        {"slot": 0, "pitch": "G2", "valves": [1,2], "units": 1, "at_ms": 4020, "length_ms": 157, "velocity": 88},
+        {"slot": 1, "pitch": "F2", "valves": [4], "units": 1, "at_ms": 4202, "length_ms": 175, "velocity": 86},
+        {"slot": 2, "pitch": "Eb2", "valves": [], "units": 2, "at_ms": 4394, "length_ms": 341, "velocity": 94},
+        {"slot": 4, "pitch": "Bb2", "valves": [], "units": 2, "at_ms": 4810, "length_ms": 325, "velocity": 101},
+        {"slot": 6, "pitch": "A2", "valves": [2], "units": 1, "at_ms": 5200, "length_ms": 162, "velocity": 86},
+        {"slot": 7, "pitch": "Bb2", "valves": [], "units": 1, "at_ms": 5398, "length_ms": 178, "velocity": 99}
+      ]
+    },
+    {
+      "start_ms": 5605,
+      "notes": [
+        {"slot": 0, "pitch": "F2", "valves": [4], "units": 4, "at_ms": 5605, "length_ms": 575, "velocity": 94},
+        {"slot": 6, "pitch": "Bb2", "valves": [], "units": 1, "at_ms": 6640, "length_ms": 194, "velocity": 98},
+        {"slot": 7, "pitch": "F2", "valves": [4], "units": 1, "at_ms": 6840, "length_ms": 140, "velocity": 86}
+      ]
+    },
+    {
+      "start_ms": 7038,
+      "notes": [
+        {"slot": 0, "pitch": "C2", "valves": [1,2], "units": 2, "at_ms": 7038, "length_ms": 342, "velocity": 86},
+        {"slot": 2, "pitch": "G2", "valves": [1,2], "units": 2, "at_ms": 7478, "length_ms": 258, "velocity": 89},
+        {"slot": 4, "pitch": "F2", "valves": [4], "units": 2, "at_ms": 7848, "length_ms": 319, "velocity": 93},
+        {"slot": 6, "pitch": "Eb2", "valves": [], "units": 2, "at_ms": 8250, "length_ms": 328, "velocity": 95}
+      ]
+    },
+    {
+      "start_ms": 8630,
+      "notes": [
+        {"slot": 0, "pitch": "F2", "valves": [4], "units": 2, "at_ms": 8630, "length_ms": 253, "velocity": 94},
+        {"slot": 2, "pitch": "D2", "valves": [2], "units": 1, "at_ms": 8988, "length_ms": 230, "velocity": 85},
+        {"slot": 3, "pitch": "Eb2", "valves": [], "units": 1, "at_ms": 9244, "length_ms": 196, "velocity": 92},
+        {"slot": 4, "pitch": "F2", "valves": [4], "units": 2, "at_ms": 9460, "length_ms": 314, "velocity": 93},
+        {"slot": 6, "pitch": "Bb2", "valves": [], "units": 1, "at_ms": 9845, "length_ms": 182, "velocity": 96},
+        {"slot": 7, "pitch": "G2", "valves": [1,2], "units": 1, "at_ms": 10046, "length_ms": 173, "velocity": 84}
+      ]
+    },
+    {
+      "start_ms": 10267,
+      "notes": [
+        {"slot": 0, "pitch": "Eb2", "valves": [], "units": 2, "at_ms": 10267, "length_ms": 317, "velocity": 95},
+        {"slot": 2, "pitch": "D2", "valves": [2], "units": 1, "at_ms": 10640, "length_ms": 182, "velocity": 87},
+        {"slot": 3, "pitch": "Eb2", "valves": [], "units": 1, "at_ms": 10835, "length_ms": 211, "velocity": 94},
+        {"slot": 4, "pitch": "F2", "valves": [4], "units": 2, "at_ms": 11059, "length_ms": 324, "velocity": 90},
+        {"slot": 6, "pitch": "F2", "valves": [4], "units": 2, "at_ms": 11503, "length_ms": 302, "velocity": 91}
+      ]
+    },
+    {
+      "start_ms": 11925,
+      "notes": [
+        {"slot": 0, "pitch": "Bb2", "valves": [], "units": 4, "at_ms": 11925, "length_ms": 885, "velocity": 109}
+      ]
+    },
+    {
+      "start_ms": 14112,
+      "cadenza": true,
+      "notes": [
+        {"slot": 0, "pitch": "Bb2", "valves": [], "units": 2, "at_ms": 14112, "length_ms": 453, "velocity": 100}
+      ]
+    },
+    {
+      "start_ms": 15438,
+      "notes": [
+        {"slot": 0, "pitch": "Bb2", "valves": [], "units": 1, "at_ms": 15438, "length_ms": 279, "velocity": 97},
+        {"slot": 1, "pitch": "F2", "valves": [4], "units": 1, "at_ms": 15727, "length_ms": 187, "velocity": 80},
+        {"slot": 2, "pitch": "D2", "valves": [2], "units": 1, "at_ms": 15935, "length_ms": 234, "velocity": 87},
+        {"slot": 3, "pitch": "Bb1", "valves": [4], "units": 1, "at_ms": 16205, "length_ms": 210, "velocity": 83},
+        {"slot": 4, "pitch": "D2", "valves": [2], "units": 1, "at_ms": 16431, "length_ms": 191, "velocity": 86},
+        {"slot": 5, "pitch": "F2", "valves": [4], "units": 1, "at_ms": 16650, "length_ms": 190, "velocity": 86},
+        {"slot": 6, "pitch": "Bb2", "valves": [], "units": 1, "at_ms": 16853, "length_ms": 206, "velocity": 99},
+        {"slot": 7, "pitch": "D3", "valves": [2], "units": 1, "at_ms": 17083, "length_ms": 162, "velocity": 77}
+      ]
+    },
+    {
+      "start_ms": 17270,
+      "notes": [
+        {"slot": 0, "pitch": "F3", "valves": [1], "units": 1, "at_ms": 17270, "length_ms": 185, "velocity": 93},
+        {"slot": 1, "pitch": "Bb3", "valves": [], "units": 1, "at_ms": 17474, "length_ms": 200, "velocity": 110},
+        {"slot": 2, "pitch": "F3", "valves": [1], "units": 1, "at_ms": 17700, "length_ms": 170, "velocity": 81},
+        {"slot": 3, "pitch": "D3", "valves": [2], "units": 1, "at_ms": 17908, "length_ms": 153, "velocity": 65},
+        {"slot": 4, "pitch": "Bb2", "valves": [], "units": 2, "at_ms": 18090, "length_ms": 239, "velocity": 82}
+      ]
+    },
+    {
+      "start_ms": 18948,
+      "notes": [
+        {"slot": 0, "pitch": "Bb2", "valves": [], "units": 2, "staccato": true, "at_ms": 18948, "length_ms": 262, "velocity": 80},
+        {"slot": 2, "pitch": "Bb1", "valves": [4], "units": 2, "staccato": true, "at_ms": 19362, "length_ms": 237, "velocity": 70},
+        {"slot": 4, "pitch": "Bb1", "valves": [4], "units": 2, "staccato": true, "at_ms": 19915, "length_ms": 277, "velocity": 77}
+      ]
+    },
+    {
+      "start_ms": 20728,
+      "notes": [
+        {"slot": 0, "pitch": "Bb0", "valves": [4], "units": 2, "staccato": true, "at_ms": 20728, "length_ms": 185, "velocity": 77},
+        {"slot": 4, "pitch": "Bb0", "valves": [4], "units": 4, "at_ms": 21694, "length_ms": 578, "velocity": 87}
+      ]
+    }
+  ]
+}

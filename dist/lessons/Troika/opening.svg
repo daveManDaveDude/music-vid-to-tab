@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE svg
+  PUBLIC '-//W3C//DTD SVG 1.0//EN'
+  'http://www.w3.org/TR/2001/REC-SVG-20010904/DTD/svg10.dtd'>
+<svg width="356" height="120" preserveAspectRatio="xMinYMin meet" viewBox="0 0 356 120" xmlns="http://www.w3.org/2000/svg" version="1.0" fill-rule="evenodd" xmlns:xlink="http://www.w3.org/1999/xlink">
+	<title>...</title>
+	<desc>...</desc>
+	<clipPath id="clip">
+		<rect x="0" y="0" width="356" height="120"/>
+	</clipPath>
+	<g id="group" transform="scale(1,-1) translate(0,-120)" style="clip-path: url(#clip)">
+		<g transform="">
+			<g transform="">
+				<path d="M 0,90 L 96,90 Z" style="stroke: rgb(12%,12%,11%); stroke-linecap: butt; stroke-width: 0.85;"/>
+				<path d="M 0,80 L 96,80 Z" style="stroke: rgb(12%,12%,11%); stroke-linecap: butt; stroke-width: 0.85;"/>
+				<path d="M 0,70 L 96,70 Z" style="stroke: rgb(12%,12%,11%); stroke-linecap: butt; stroke-width: 0.85;"/>
+				<path d="M 0,60 L 96,60 Z" style="stroke: rgb(12%,12%,11%); stroke-linecap: butt; stroke-width: 0.85;"/>
+				<path d="M 0,50 L 96,50 Z" style="stroke: rgb(12%,12%,11%); stroke-linecap: butt; stroke-width: 0.85;"/>
+				<path d="M 0,90 L 0,50 Z" style="stroke: rgb(12%,12%,11%); stroke-linecap: butt; stroke-width: 1.2;"/>
+				<path d="M 18 55 C 7 60 12 71 21 71 C 37 71 37 48 20 48 C 7 48 0 61 8 73 C 13 81 28 90 25 100 C 23 103 15 95 17 85 L 26 40 C 29 26 11 24 10 34 L 11 34 C 13 26 27 28 24 40 L 15 86 C 13 96 17 106 23 108 C 34 90 18 81 12 71 C 2 58 12 50 20 50 C 32 50 31 67 21 67 C 15 67 12 59 18 55 Z " style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(12%,12%,11%); fill-rule: evenodd;"/>
+				<g transform=" matrix(1,0,0,1,14,34)">
+					<ellipse cx="0.0" cy="0.0" rx="4.0" ry="4.0" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(12%,12%,11%); fill-rule: evenodd;"/>
+				</g>
+				<path d="M 40,100.52 L 40,78.52 Z" style="stroke: rgb(12%,12%,11%); stroke-linecap: butt; stroke-width: 0.95;"/>
+				<path d="M 44,101.48 L 44,79.48 Z" style="stroke: rgb(12%,12%,11%); stroke-linecap: butt; stroke-width: 0.95;"/>
+				<path d="M 37.8,92.7 L 46.2,95.3 Z" style="stroke: rgb(12%,12%,11%); stroke-linecap: butt; stroke-width: 2.5;"/>
+				<path d="M 37.8,84.7 L 46.2,87.3 Z" style="stroke: rgb(12%,12%,11%); stroke-linecap: butt; stroke-width: 2.5;"/>
+				<path d="M 79 77 L 86 89 L 90 89 L 80.5 77 L 92 77 L 92 75 L 79 75 Z " style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(12%,12%,11%); fill-rule: evenodd;"/>
+				<path d="M 86 81 L 90 85 L 90 71 L 86 71 Z " style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(12%,12%,11%); fill-rule: evenodd;"/>
+				<path d="M 79 57 L 86 69 L 90 69 L 80.5 57 L 92 57 L 92 55 L 79 55 Z " style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(12%,12%,11%); fill-rule: evenodd;"/>
+				<path d="M 86 61 L 90 65 L 90 51 L 86 51 Z " style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(12%,12%,11%); fill-rule: evenodd;"/>
+			</g>
+			<g transform=" matrix(1,0,0,1,96,0)">
+				<path d="M 0,90 L 52,90 Z" style="stroke: rgb(12%,12%,11%); stroke-linecap: butt; stroke-width: 0.85;"/>
+				<path d="M 0,80 L 52,80 Z" style="stroke: rgb(12%,12%,11%); stroke-linecap: butt; stroke-width: 0.85;"/>
+				<path d="M 0,70 L 52,70 Z" style="stroke: rgb(12%,12%,11%); stroke-linecap: butt; stroke-width: 0.85;"/>
+				<path d="M 0,60 L 52,60 Z" style="stroke: rgb(12%,12%,11%); stroke-linecap: butt; stroke-width: 0.85;"/>
+				<path d="M 0,50 L 52,50 Z" style="stroke: rgb(12%,12%,11%); stroke-linecap: butt; stroke-width: 0.85;"/>
+				<path d="M 51.45,90 L 51.45,50 Z" style="stroke: rgb(12%,12%,11%); stroke-linecap: butt; stroke-width: 1.1;"/>
+				<g transform=" matrix(0.93358,0.358368,-0.358368,0.93358,13,60)">
+					<ellipse cx="0.0" cy="0.0" rx="6.4" ry="4.45" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(12%,12%,11%); fill-rule: evenodd;"/>
+				</g>
+				<path d="M 18.55,61 L 18.55,94 Z" style="stroke: rgb(12%,12%,11%); stroke-linecap: butt; stroke-width: 1.25;"/>
+			</g>
+			<g transform=" matrix(1,0,0,1,148,0)">
+				<path d="M 0,90 L 208,90 Z" style="stroke: rgb(12%,12%,11%); stroke-linecap: butt; stroke-width: 0.85;"/>
+				<path d="M 0,80 L 208,80 Z" style="stroke: rgb(12%,12%,11%); stroke-linecap: butt; stroke-width: 0.85;"/>
+				<path d="M 0,70 L 208,70 Z" style="stroke: rgb(12%,12%,11%); stroke-linecap: butt; stroke-width: 0.85;"/>
+				<path d="M 0,60 L 208,60 Z" style="stroke: rgb(12%,12%,11%); stroke-linecap: butt; stroke-width: 0.85;"/>
+				<path d="M 0,50 L 208,50 Z" style="stroke: rgb(12%,12%,11%); stroke-linecap: butt; stroke-width: 0.85;"/>
+				<path d="M 207.45,90 L 207.45,50 Z" style="stroke: rgb(12%,12%,11%); stroke-linecap: butt; stroke-width: 1.1;"/>
+				<g transform=" matrix(0.93358,0.358368,-0.358368,0.93358,13,60)">
+					<ellipse cx="0.0" cy="0.0" rx="6.4" ry="4.45" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(12%,12%,11%); fill-rule: evenodd;"/>
+				</g>
+				<g transform=" matrix(0.93358,0.358368,-0.358368,0.93358,39,55)">
+					<ellipse cx="0.0" cy="0.0" rx="6.4" ry="4.45" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(12%,12%,11%); fill-rule: evenodd;"/>
+				</g>
+				<g transform=" matrix(0.93358,0.358368,-0.358368,0.93358,65,50)">
+					<ellipse cx="0.0" cy="0.0" rx="6.4" ry="4.45" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(12%,12%,11%); fill-rule: evenodd;"/>
+				</g>
+				<g transform=" matrix(0.93358,0.358368,-0.358368,0.93358,91,55)">
+					<ellipse cx="0.0" cy="0.0" rx="6.4" ry="4.45" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(12%,12%,11%); fill-rule: evenodd;"/>
+				</g>
+				<g transform=" matrix(0.93358,0.358368,-0.358368,0.93358,117,60)">
+					<ellipse cx="0.0" cy="0.0" rx="6.4" ry="4.45" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(12%,12%,11%); fill-rule: evenodd;"/>
+				</g>
+				<g transform=" matrix(0.93358,0.358368,-0.358368,0.93358,169,50)">
+					<ellipse cx="0.0" cy="0.0" rx="6.4" ry="4.45" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(12%,12%,11%); fill-rule: evenodd;"/>
+				</g>
+				<path d="M 18.55,61 L 18.55,90 Z" style="stroke: rgb(12%,12%,11%); stroke-linecap: butt; stroke-width: 1.25;"/>
+				<path d="M 44.55,56 L 44.55,90 Z" style="stroke: rgb(12%,12%,11%); stroke-linecap: butt; stroke-width: 1.25;"/>
+				<path d="M 17.95,90 L 45.15,90 Z" style="stroke: rgb(12%,12%,11%); stroke-linecap: butt; stroke-width: 4.6;"/>
+				<path d="M 70.55,51 L 70.55,85 Z" style="stroke: rgb(12%,12%,11%); stroke-linecap: butt; stroke-width: 1.25;"/>
+				<path d="M 96.55,56 L 96.55,85 Z" style="stroke: rgb(12%,12%,11%); stroke-linecap: butt; stroke-width: 1.25;"/>
+				<path d="M 69.95,85 L 97.15,85 Z" style="stroke: rgb(12%,12%,11%); stroke-linecap: butt; stroke-width: 4.6;"/>
+				<path d="M 122.55,61 L 122.55,94 Z" style="stroke: rgb(12%,12%,11%); stroke-linecap: butt; stroke-width: 1.25;"/>
+				<path d="M 174.55,51 L 174.55,84 Z" style="stroke: rgb(12%,12%,11%); stroke-linecap: butt; stroke-width: 1.25;"/>
+			</g>
+		</g>
+	</g>
+</svg>

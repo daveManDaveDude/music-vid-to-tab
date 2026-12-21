@@ -1,4 +1,4 @@
-<svg id="valves" viewBox="0 0 306 241" role="img" aria-label="Euphonium valves" xmlns="http://www.w3.org/2000/svg">
+<svg id="valves" viewBox="0 0 306 241" role="img" aria-label="@INSTRUMENT@ valves" xmlns="http://www.w3.org/2000/svg">
   <defs>
     <linearGradient id="silver">
       <stop stop-color="#585957"/><stop offset=".07" stop-color="#abadaa"/><stop offset=".15" stop-color="#686866"/>

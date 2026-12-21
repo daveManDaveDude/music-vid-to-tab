@@ -36,7 +36,7 @@ function makeSample(key){
   const sr=24000,hz=440*2**((key-69)/12),tau=2*Math.PI;
   const pcm=new Int16Array(recordingBytes.buffer,44);
   const mid=Math.floor((note.start+note.stop)*sr/2);
-  const size=Math.min(2048,Math.floor((note.stop-note.start)*sr*.65));
+  const size=Math.min(hz<65?4096:2048,Math.floor((note.stop-note.start)*sr*.65));
   const start=mid-Math.floor(size/2);
   let best=-1,period=sr/hz;
   for(let lag=Math.floor(.951*sr/hz);lag<=Math.ceil(1.049*sr/hz);lag++){
@@ -58,7 +58,17 @@ function makeSample(key){
       tone[i]+=re*Math.cos(phase)+im*Math.sin(phase);
     }
   }
-  const peak=Math.max(1,...tone.map(Math.abs));
+  let peak=Math.max(1,...tone.map(Math.abs));
+  // Phone microphones can lose the lowest tuba harmonics. Restore some bass
+  // in the practice sound while retaining the take's distinctive overtones.
+  if(hz<78){
+    const low=peak*clamp((78-hz)/45);
+    for(let i=0;i<tone.length;i++){
+      const a=tau*i/tone.length;
+      tone[i]+=low*(.32*Math.sin(a)+.17*Math.sin(2*a)+.09*Math.sin(3*a));
+    }
+    peak=Math.max(1,...tone.map(Math.abs));
+  }
   const buf=ctx.createBuffer(1,Math.ceil(sr*(2*(note.stop-note.start)+.08)),sr);
   const result=buf.getChannelData(0);
   let phase=0;
@@ -93,7 +103,7 @@ function artwork(row,id,width,cls){
   const cell=element(row,'div',cls);
   cell.style.flex=width+' 1 0%';
   const img=element(cell,'img');
-  img.alt='';img.width=width;img.height=104;
+  img.alt='';img.width=width;img.height=part.height;
   img.src='data:image/svg+xml;base64,'+part.art[id];
   return cell;
 }
@@ -107,7 +117,7 @@ function buildSheet(){
   let width=0;
   for(const bar of bars){
     const barWidth=26*bar.columns.length;
-    if(!groups.length||width+barWidth>Math.max(420,score.clientWidth*1.08)){
+    if(!groups.length||bar.cadenza||width+barWidth>Math.max(420,score.clientWidth*1.08)){
       groups.push([]);width=bar.index===0?96:76;
     }
     groups.at(-1).push(bar);width+=barWidth;
@@ -118,18 +128,20 @@ function buildSheet(){
     const first=group[0].index===0;
     const system=element(score,'div','system');
     const total=group.reduce((s,b)=>s+b.columns.length*26,first?96:76);
-    system.style.maxWidth=Math.max(40,Math.min(1.45,(score.clientHeight-40)/104)*total)+'px';
+    system.style.maxWidth=Math.max(40,Math.min(1.45,(score.clientHeight-40)/part.height)*total)+'px';
     artwork(system,part.prefix-(first?0:1),first?96:76,'clef');
     for(const b of group){
       b.system=system;
       const cell=b.cell=artwork(system,b.index,b.columns.length*26,'measure');
       if(!b.number)cell.classList.add('pickup');
-      element(cell,'span','label',b.number?String(b.number).padStart(2,'0'):'Pickup');
+      const label=b.number?String(b.number).padStart(2,'0'):'Pickup';
+      element(cell,'span','label',label+(b.cadenza?' · Cadenza':''));
       cell.onclick=()=>jump(b.start);
       for(const n of b.notes){
         const hit=n.el=element(cell,'button','note');
         hit.style.left=percent(b,n.slot);
-        hit.style.top=(30+part.positions[n.key][1])*100/104+'%';
+        const lift=part.octave[b.index].includes(n.slot)?35:0;
+        hit.style.top=(30+part.positions[n.key][1]-lift)*100/part.height+'%';
         hit.title=b.label+' · '+nameOf(n)+' · '+fingering(n);
         hit.setAttribute('aria-label',hit.title);
         hit.onclick=e=>{e.stopPropagation();jump(n.start)};

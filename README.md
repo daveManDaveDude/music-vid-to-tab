@@ -1,8 +1,8 @@
 # Music Practice
 
-Turn recorded bass guitar, piano, euphonium and trombone performances into offline practice players, MIDI and printable scores. Each tune lives in a JSON file under [lessons/](lessons/). Add a new performance by writing its metadata and building it.
+Turn recorded bass guitar, piano, euphonium, trombone and tuba performances into offline practice players, MIDI and printable scores. Each tune lives in a JSON file under [lessons/](lessons/). Add a new performance by writing its metadata and building it.
 
-**[Add a bass tune](docs/adding-tunes.md)** · **[Add a piano tune](docs/adding-piano.md)** · **[Add a euphonium tune](docs/adding-euphonium.md)** · **[Add a trombone tune](docs/adding-trombone.md)** · [Instructions for Astra](ASTRA.md)
+**[Add a bass tune](docs/adding-tunes.md)** · **[Add a piano tune](docs/adding-piano.md)** · **[Add a euphonium tune](docs/adding-euphonium.md)** · **[Add a trombone tune](docs/adding-trombone.md)** · **[Add a tuba tune](docs/adding-tuba.md)** · [Instructions for Astra](ASTRA.md)
 
 ## Try the player
 
@@ -15,8 +15,9 @@ Brychan plays [Silent Night](lessons/Silent-Night.json) on trombone. Janet plays
 - For bass, watch the hands or animated fretboard. Read standard notation above matching fret numbers, or use either view alone.
 - For euphonium, follow the animated valves beside the portrait video.
 - For trombone, match the moving hand brace to the numbered positions. Follow the partial and F trigger, then look ahead to the next note and position.
+- For tuba, follow the valves and watch the partial change. In [Ceirion’s Troika](lessons/Troika.json), choose **Cadenza** to loop the ending down to pedal B♭.
 - Click a note to jump to it, slow the recording down or loop selected bars.
-- Download the MIDI and the score. Both brass instruments offer B-flat treble and concert bass clef. The PDF follows the selected clef. Bass guitar also offers tab and combined PDFs.
+- Download the MIDI and the score. Brass players can switch between transposed treble and concert bass clef. The PDF follows the selected clef. Bass guitar also offers tab and combined PDFs.
 
 Space plays or pauses, the arrow keys move between bars, and L toggles looping.
 
@@ -53,6 +54,7 @@ The MIDI follows measured attacks and changing bar lengths. Bass and brass use s
 | Piano | Grand staff, 2/4, 3/4 or 4/4, simultaneous chords, short articulations and dotted eighths. See the [notation limits](docs/adding-piano.md#notation-limits). |
 | Euphonium | Three valves or three plus a side valve, concert E2–F4, 2/4, 3/4 or 4/4, optional pickup and partial ending. |
 | Tenor trombone | B-flat, positions 1–7, optional F trigger, concert E2–F4, 2/4, 3/4 or 4/4, optional pickup and partial ending. |
+| Tuba | E♭ or B♭, three or four valves, concert B♭0–B♭3, 2/4, 3/4 or 4/4, pedal notes, octave brackets and an optional ending cadenza. |
 
 [Janet’s Smooth Operator lesson](lessons/Smooth-Operator.json) follows the opening groove into the high melody. [Sade’s original recording](https://www.youtube.com/watch?v=4TYv2PhG89A) features Paul Spencer Denman on bass. To rebuild it locally, run `& $python src/build.py lessons/Smooth-Operator.json` with the matching recording under `unproc-video/`. Open `output/lessons/Smooth-Operator/index.html` to play the lesson. Add `--assets-only` to generate just the MIDI and PDFs without the recording.
 
@@ -70,6 +72,7 @@ The MIDI follows measured attacks and changing bar lengths. Bass and brass use s
 | [src/brass.py](src/brass.py), [src/brass.html.in](src/brass.html.in) and [src/brass.js.in](src/brass.js.in) | Shared transposition, score, clef controls and brass synthesis. |
 | [src/euphonium.py](src/euphonium.py), [src/euphonium.js.in](src/euphonium.js.in) and [src/valves.svg](src/valves.svg) | Fingering checks and moving valves. |
 | [src/trombone.py](src/trombone.py), [src/trombone.js.in](src/trombone.js.in) and [src/slide.svg](src/slide.svg) | Positions, partials and the moving slide and trigger. |
+| [src/tuba.py](src/tuba.py), [src/tuba.js.in](src/tuba.js.in) and [src/valves.js.in](src/valves.js.in) | Tuba fingerings, partials, pedal display, cadenza loop and shared piston animation. |
 | [src/library.py](src/library.py) and [src/library.html.in](src/library.html.in) | Discover lessons and render the searchable library. |
 | [tests/test_lessons.py](tests/test_lessons.py) | Checks example timing, a second score and invalid inputs. |
 

@@ -1,0 +1,60 @@
+drawValves(true);
+const partialName=p=>p===1?'Pedal':'Partial '+p;
+const fingering=n=>valveLabel(n.control.valves)+' · '+partialName(n.control.partial);
+const tuningStrip=element(document.querySelector('.guide'),'div','tuning-strip');
+$('valves').after(tuningStrip);
+const ladder=element(tuningStrip,'span','ladder');
+ladder.setAttribute('aria-hidden','true');
+const rungs=Array.from({length:Math.max(6,...notes.map(n=>n.control.partial))},(_,i)=>{
+  const rung=element(ladder,'i');
+  rung.style.height=5+2*i+'px';
+  return rung;
+});
+const register=element(tuningStrip,'strong');
+const sounding=element(tuningStrip,'span','sounding');
+const frequency=element(tuningStrip,'span','frequency');
+
+const cadenza=bars.find(b=>b.cadenza);
+const loopingCadenza=()=>loop&&+$('from').value===cadenza.index+1&&+$('to').value===bars.length;
+if(cadenza){
+  const title=document.querySelector('h1');
+  const row=document.createElement('div');
+  row.className='tune';
+  title.before(row);row.append(title);
+  const button=element(row,'button','','Cadenza');
+  button.id='cadenza';
+  button.title='Loop the cadenza from '+cadenza.label.toLowerCase();
+  button.setAttribute('aria-label',button.title);
+  button.prepend($('loop').firstElementChild.cloneNode(true));
+  button.onclick=()=>{
+    if(loopingCadenza()){toggleLoop();return}
+    $('from').value=cadenza.index+1;
+    $('to').value=bars.length;
+    setLoop(true);jump(cadenza.start);
+  };
+}
+function guide(n,index){
+  if(cadenza&&$('cadenza').getAttribute('aria-pressed')!==String(loopingCadenza())){
+    $('cadenza').setAttribute('aria-pressed',loopingCadenza());
+  }
+  if(lastGuide===n)return;
+  lastGuide=n;
+  const valves=n?.control.valves,partial=n?.control.partial;
+  $('pitch').textContent=n?nameOf(n):'–';
+  $('position').textContent=n?valveLabel(valves):'Rest';
+  $('valves').setAttribute('aria-label',n?nameOf(n)+', '+fingering(n):'Rest');
+  pressValves(valves);
+  tuningStrip.classList.toggle('pedal',partial===1);
+  register.textContent=n?partialName(partial):'';
+  tuningStrip.style.visibility=n?'visible':'hidden';
+  sounding.hidden=!n||clef==='bass';
+  sounding.textContent=n?parts.bass.positions[n.key][0]:'';
+  sounding.title='Concert pitch';
+  frequency.textContent=n?(440*2**((n.key-69)/12)).toFixed(1)+' Hz':'';
+  frequency.title=n?'Concert '+parts.bass.positions[n.key][0]+' at standard tuning':'';
+  rungs.forEach((r,i)=>r.classList.toggle('lit',i+1===partial));
+  $('upcoming').replaceChildren();
+  const next=notes.slice(index+1).filter(note=>!note.tied).slice(0,4);
+  for(const note of next)element($('upcoming'),'span','',nameOf(note));
+  if(!next.length)element($('upcoming'),'span','','End');
+}

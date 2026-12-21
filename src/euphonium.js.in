@@ -1,28 +1,12 @@
-const valveCount=@VALVES@;
-// Camera view. The player's index finger is on the right. Valve 4
-// is horizontal and operated by the other hand on a 3+1 instrument.
-const valves=[];
-for(let i=1;i<=valveCount;i++){
-  const group=$('unit').cloneNode(true);
-  group.id='valve'+i;
-  const x=271-i*63;
-  group.setAttribute('transform',i===4?'translate(-16 190) rotate(-90)':'translate('+x+' 0)');
-  const tag=document.createElementNS(group.namespaceURI,'g');
-  tag.setAttribute('transform',i===4?'translate(0 18) rotate(90)':'translate(0 18)');
-  const ring=document.createElementNS(group.namespaceURI,'circle');
-  ring.setAttribute('r',16);ring.setAttribute('class','halo');tag.append(ring);
-  const label=document.createElementNS(group.namespaceURI,'text');
-  label.setAttribute('y','7');label.setAttribute('class','digit');label.textContent=i;
-  tag.append(label);group.append(tag);$('pistons').append(group);valves.push(group);
-}
-const fingering=n=>n.control.length?(n.control.length===1?'Valve ':'Valves ')+n.control.join(' + '):'Open';
+drawValves();
+const fingering=n=>valveLabel(n.control);
 function guide(n,index){
   if(lastGuide===n)return;
   lastGuide=n;
   $('pitch').textContent=n?nameOf(n):'–';
   $('position').textContent=n?fingering(n):'Rest';
   $('valves').setAttribute('aria-label',n?nameOf(n)+', '+fingering(n):'Rest');
-  valves.forEach((v,i)=>v.classList.toggle('down',!!n?.control.includes(i+1)));
+  pressValves(n?.control);
   $('upcoming').replaceChildren();
   const next=notes.slice(index+1).filter(note=>!note.tied).slice(0,4);
   for(const note of next)element($('upcoming'),'span','',nameOf(note));

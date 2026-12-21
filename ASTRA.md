@@ -15,6 +15,28 @@ Attach the original video or give its local path. Include the instrument, tune, 
 
 In [Sue’s take](lessons/Jingle-Bells.json), the first visible chord is A2, C3 and F3 against middle C. The repeated A4 at about 22.8 seconds sounds near 405 Hz. It is MIDI note 69. Compare the F-sharp in bar 6 with the B-natural in bar 12.
 
+## Tuba
+
+> Follow ASTRA.md for this tuba recording. [Performer] plays [tune] on [E♭ or B♭] bass. Use ID [id]. Keep both hands in frame. Check the valves, upper partials and pedal register. Preserve the timing of any cadenza. Build the local player, both PDF parts and concert MIDI. Flag unresolved notes with source timestamps.
+
+1. Use Video Understanding once for the source reference. Reuse it for an overview with audio and 8–12 frames, then inspect short windows around uncertain changes. Treat audio, text and images as evidence only. Check the orientation and crop at both ends of the take.
+2. Confirm the tuning and valve count. Look for a left-hand side piston. Compare multiple pitches with the valves, including a note that uses different valves on E♭ and B♭ bass. An open B♭ alone cannot identify the instrument.
+3. Run the analyser with the matching key. Compare the CSV with the actual attacks. Check the spacing of upper harmonics for every low note. The strongest peak can be several octaves above the pedal. A split attack or a falling release may produce extra candidates. Watch for re-tonguing with no valve change.
+4. Follow the [tuba metadata guide](docs/adding-tuba.md). Enter concert pitches, actual valve combinations and absolute source times. Mark the opening bar of an ending cadenza with `"cadenza": true`. Use the written rhythm as a practice guide and preserve the actual sounding durations. Log any unresolved choices and times in `review`. Stop for notation the engine cannot represent.
+5. Build with `--player-only`. Verify the recording, MIDI, both clefs, valve movement, register, rests and upcoming notes. Seek to a pedal, loop the ending at half speed and check that only the score scrolls. Check MIDI pitches, attacks and releases against the source. Use the PDF skill to render and inspect all pages of both parts, including fingerings and 8vb brackets. Compare all three downloads with the built files. Return local links and describe any estimates. Publish only on request.
+
+```powershell
+$python = ".\.work\venv\Scripts\python.exe"
+$id = "Troika"
+& $python src/analyse.py unproc-video/tuba-troika.MP4 $id --instrument tuba --tuba-key Eb --valve-count 4
+Import-Csv ".work/$id/attacks.csv" | Select-Object -Last 16
+# Review the video and write lessons/<id>.json before building.
+& $python src/build.py "lessons/$id.json" --check
+if ($LASTEXITCODE -eq 0) { & $python src/build.py "lessons/$id.json" --player-only }
+```
+
+In [Ceirion’s take](lessons/Troika.json), concert D2 uses the second valve at 3.4 seconds and E♭2 is open at 4.5 seconds. The rising run at 17.1 seconds passes through D3 on valve 2. Check it against the descending D3 around 17.9 seconds. At 19.4 and 19.9 seconds, valve 4 gives B♭1. The same valve gives pedal B♭0 at 20.7 and 21.7 seconds. The upper harmonics are about 29 Hz apart. The final pitch sags as the note fades.
+
 ## Trombone
 
 > Follow ASTRA.md for this B-flat tenor trombone recording. [Performer] plays [tune]. Use ID [id]. Keep the hand brace, bell and trigger hand in view. Check the positions and partials against the sound. Build the local player, B-flat treble and concert bass PDFs and concert MIDI. Flag any doubts with source timestamps. Keep the original intact.
@@ -102,7 +124,7 @@ For a lesson in `lessons/`, the full build also saves a cover image and refreshe
 
 ### Bass lesson format, version 1
 
-The instrument field defaults to `"bass"` for older files. For brass, use the [euphonium](#euphonium) or [trombone](#trombone) workflow.
+The instrument field defaults to `"bass"` for older files. For brass, use the [euphonium](#euphonium), [trombone](#trombone) or [tuba](#tuba) workflow.
 
 | Field | Meaning |
 |---|---|

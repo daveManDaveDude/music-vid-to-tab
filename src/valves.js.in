@@ -1,0 +1,22 @@
+// Camera view, with a side piston on 3+1 instruments.
+const valves=[];
+function drawValves(sideRight=false){
+  const turn=sideRight?90:-90;
+  for(let i=1;i<=@VALVES@;i++){
+    const group=$('unit').cloneNode(true);
+    group.id='valve'+i;
+    const x=271-i*63;
+    group.setAttribute('transform',i===4?'translate('+(sideRight?278:-16)+' 190) rotate('+turn+')':'translate('+x+' 0)');
+    const tag=document.createElementNS(group.namespaceURI,'g');
+    tag.setAttribute('transform',i===4?'translate(0 18) rotate('+(-turn)+')':'translate(0 18)');
+    const ring=document.createElementNS(group.namespaceURI,'circle');
+    ring.setAttribute('r',16);ring.setAttribute('class','halo');tag.append(ring);
+    const label=document.createElementNS(group.namespaceURI,'text');
+    label.setAttribute('y','7');label.setAttribute('class','digit');label.textContent=i;
+    tag.append(label);group.append(tag);$('pistons').append(group);valves.push(group);
+  }
+}
+function pressValves(pressed=[]){
+  valves.forEach((v,i)=>v.classList.toggle('down',pressed.includes(i+1)));
+}
+const valveLabel=v=>v.length?(v.length===1?'Valve ':'Valves ')+v.join(' + '):'Open';

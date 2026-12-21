@@ -20,11 +20,12 @@ from reportlab.lib.colors import HexColor
 from reportlab.pdfbase import pdfmetrics
 from reportlab.pdfbase.ttfonts import TTFont
 from reportlab.graphics import renderPDF, renderSVG
-from reportlab.graphics.shapes import Drawing, Group, Ellipse, Line, Path as ShapePath
+from reportlab.graphics.shapes import Drawing, Group, Ellipse, Line, String, Path as ShapePath
 
 import trombone
+import tuba
 import piano
-from brass import PROGRAMS, PITCHES as BRASS_PITCHES, part as written_part
+from brass import PROGRAMS, PITCHES as BRASS_PITCHES, TUBA_PITCHES, part as written_part
 from lesson import EXAMPLE, ROOT, TECH, PITCHES, check, load_lesson, pitch, note_key, lesson_title
 from analyse import probe
 from library import discover, refresh_library, tempo, note_count
@@ -65,6 +66,7 @@ def midi_bytes(d,title):
     for i,b in enumerate(bars):
         add(ticks[i],'set_tempo',tempo=tempos[i])
         add(ticks[i],'marker',text='Pickup' if pickup and i==0 else f'Bar {i+1-pickup}')
+        if b.get('cadenza'):add(ticks[i],'marker',text='Cadenza')
         for n in b['notes']:
             ms=n['at_ms']
             stop=ms+n['length_ms']
@@ -119,6 +121,12 @@ def written_bars(d):
         if d.get('instrument') in PROGRAMS:
             bar['treble']=d.get('treble',d['notation']=='treble')
             bar['clef']=(-1 if i==0 else -2)-(2 if bar['treble'] else 0)
+            if d['instrument']=='tuba':
+                # Only lift low notes on the page, never the guide or MIDI.
+                part=d if 'offset' in d else written_part(d,d['notation'])
+                def height(n):
+                    return staff_y(note_key(n)+part['offset'],part['flats'])+(60 if part['treble'] else 0)
+                bar['octave_slots']=[n['slot'] for n in bar['notes'] if height(n)>65]
             continue
         keys=[pitch(n['play']) for n in bar['notes']]
         keys.extend(pitch(n['play'][0]+str(n['slide_to'])) for n in bar['notes'] if 'slide_to' in n)
@@ -135,20 +143,21 @@ def engraving(d,index,hand=None):
     treble=hand=='R' if hand else index in (-3,-4) if header else bars[index]['treble']
     width=(96 if first else 76) if header else 26*len(bars[index]['columns'])
     if hand and not header:width+=10
-    drawing = Drawing(width, 104)
+    bottom_margin=90 if d.get('instrument')=='tuba' else 74
+    drawing = Drawing(width, bottom_margin+30)
     ink = HexColor('#20211e')
     def line(x,y,u,v,weight=1):
-        drawing.add(Line(x,74-y,u,74-v,strokeColor=ink,strokeWidth=weight))
+        drawing.add(Line(x,bottom_margin-y,u,bottom_margin-v,strokeColor=ink,strokeWidth=weight))
     def shape(commands):
         path=ShapePath(fillColor=ink,strokeColor=None)
         for pts in commands:
-            coords=[v if i%2==0 else 74-v for i,v in enumerate(pts)]
+            coords=[v if i%2==0 else bottom_margin-v for i,v in enumerate(pts)]
             (path.moveTo if pts is commands[0] else path.lineTo if len(pts)==2 else path.curveTo)(*coords)
         path.closePath()
         drawing.add(path)
     def oval(x,y,rx,ry,angle=0):
         group=Group()
-        group.translate(x,74-y)
+        group.translate(x,bottom_margin-y)
         group.rotate(angle)
         group.add(Ellipse(0,0,rx,ry,fillColor=ink,strokeColor=None))
         drawing.add(group)
@@ -206,6 +215,19 @@ def engraving(d,index,hand=None):
         line(width-8,0,width-8,40)
     bar=bars[index]
     notes={n['slot']:n for n in bar['notes'] if not hand or n['hand']==hand}
+    octave=bar.get('octave_slots',[])
+    if octave:
+        # One bracket for each run. Stop before any normally written note.
+        start=None
+        for slot in [*notes,bar['slots']]:
+            if slot in octave:
+                if start is None:start=26*bar['columns'].index(slot)
+            elif start is not None:
+                end=(width if slot==bar['slots'] else 26*bar['columns'].index(slot))-4
+                drawing.add(String(start+1,5,'8vb',fontName='Helvetica-BoldOblique',fontSize=11,fillColor=ink))
+                for x in range(start+22,end,7):line(x,81,min(x+4,end),81,1)
+                line(end,81,end,74,1)
+                start=None
     altered={}
     stems={}
     def head(x,key,size=1,whole=False):
@@ -224,12 +246,13 @@ def engraving(d,index,hand=None):
         altered[y]=accidental
         oval(x,y,6.4*size,4.45*size,21)
         if whole:
-            drawing.add(Ellipse(x,74-y,4.4,2.3,fillColor=HexColor('#ffffff'),strokeColor=None))
+            drawing.add(Ellipse(x,bottom_margin-y,4.4,2.3,fillColor=HexColor('#ffffff'),strokeColor=None))
     occupied=set()
     origin=18 if hand else 13
     for slot,n in notes.items():
         x=origin+26*bar['columns'].index(slot)
         keys=[k-12 for k in piano.keys(n)] if hand else [note_key(n)+d.get('offset',0)]
+        if slot in octave:keys=[keys[0]+12]
         top,bottom=position(keys[-1]),position(keys[0])
         for key in keys:
             y=position(key)
@@ -262,6 +285,10 @@ def engraving(d,index,hand=None):
                 # A whole-measure rest hangs beneath the fourth line.
                 line(width/2-6,12.4,width/2+6,12.4,4.8)
                 break
+            if d.get('instrument')=='tuba' and slot%4==0 and slot+4<=bar['slots'] and not occupied.intersection(range(slot,slot+4)):
+                occupied.update(range(slot,slot+4))
+                line(x+33,17.6,x+45,17.6,4.8)
+                continue
             if slot%2==0 and slot+1<bar['slots'] and slot+1 not in occupied:
                 # Group two empty eighths on a beat into a quarter rest.
                 occupied.add(slot+1)
@@ -372,8 +399,12 @@ def pdf_bytes(d,title,art,kind,bpm):
         rows=[list(range(i,min(i+2,len(bars)))) for i in range(0,len(bars),2)]
     if brass:
         per_line=4 if d['meter']!='4/4' else 3
-        rows=[list(range(i,min(i+per_line,len(bars)))) for i in range(int(pickup),len(bars),per_line)]
-        if pickup:
+        rows=[]
+        separate_pickup=pickup and d['instrument']!='tuba'
+        for i in range(int(separate_pickup),len(bars)):
+            if not rows or len(rows[-1])>=per_line or bars[i].get('cadenza'):rows.append([])
+            rows[-1].append(i)
+        if separate_pickup:
             if not rows:rows.append([])
             rows[0].insert(0,0)
     used={n.get('tech') for b in bars for n in b['notes']}
@@ -381,6 +412,7 @@ def pdf_bytes(d,title,art,kind,bpm):
     if kind!='Sheet music' and any(n.get('tied') for b in bars for n in b['notes']):legend+='      ( )  Hold previous note'
     if any('fall_ms' in n for b in bars for n in b['notes']):legend+='      \\  Slide off'
     per_page=min(6,max(4,len(rows))) if brass else 4
+    if d['instrument']=='tuba':per_page=min(per_page,5)
     for page in range(0,len(rows),per_page):
         for j,a in enumerate([3,6,10,5,8,3]):
             line(41+j*4,42+a,41+j*4,42-a,accent,2.7)
@@ -393,12 +425,14 @@ def pdf_bytes(d,title,art,kind,bpm):
         line(39,129,w-39,129,ink,1.3)
         for row,group in enumerate(rows[page:page+per_page]):
             y=(184+row*600/per_page) if brass else (168+row*153)
+            if d['instrument']=='tuba':y-=10
             show_staff=kind!='Bass tab'
             show_tab=kind!='Sheet music'
             prefix=bars[group[0]]['clef']
             lead=art[prefix].width if show_staff else 26
             row_width=lead+sum(art[i].width for i in group)
             scale=min(.85 if keyboard else 1.15,(w-78)/row_width)
+            if d['instrument']=='tuba':scale=min(.94,scale)
             x=(w-scale*row_width)/2 if keyboard else 39
             def draw_art(i):
                 c.saveState()
@@ -416,13 +450,21 @@ def pdf_bytes(d,title,art,kind,bpm):
             for i in group:
                 width=art[i].width*scale
                 label='Pickup' if pickup and i==0 else str(i+1-pickup).zfill(2)
-                label_y=14 if keyboard else 25 if d['instrument']=='trombone' else 35 if brass else 23
+                if bars[i].get('cadenza'):label+='   Cadenza'
+                label_y=14 if keyboard else 25 if d['instrument'] in ('trombone','tuba') else 35 if brass else 23
                 txt(x+3,y-label_y,label,9,'Bold',accent)
                 if show_staff:draw_art(i)
                 if keyboard:
                     x+=width
                     continue
                 if brass:
+                    if d['instrument']=='tuba':
+                        baseline=y+(100 if any(bars[j]['octave_slots'] for j in group) else 81)*scale
+                        for n in bars[i]['notes']:
+                            if n.get('tied'):continue
+                            cx=x+(13+26*bars[i]['columns'].index(n['slot']))*scale
+                            mark=''.join(map(str,n['valves'])) or '0'
+                            txt(cx,baseline,mark,9,'Bold',gray,'mid',24*scale)
                     if d['instrument']=='trombone':
                         for n in bars[i]['notes']:
                             if n.get('tied'):continue
@@ -470,7 +512,13 @@ def pdf_bytes(d,title,art,kind,bpm):
                 if any(n['trigger'] for b in bars for n in b['notes']):
                     key+='    /    V = F trigger'
                 txt(w-39,782,key,9,'Bold',gray,'right',250)
-            txt(39,804,'Written a major ninth above concert pitch.' if d['treble'] else 'Notes sound as written.',9,'Text',gray)
+            if d['instrument']=='tuba':
+                txt(w-39,782,'Valves    /    0 = open    /    12 = press 1 and 2 together',9,'Bold',gray,'right',260)
+                interval={'Eb':'major thirteenth','Bb':'major sixteenth'}[d['tuba_key']]
+                info=f'Written a {interval} above concert pitch.' if d['treble'] else 'Concert pitch.'
+                if any(b['octave_slots'] for b in bars):info+='    8vb = play one octave lower under the bracket.'
+            else:info='Written a major ninth above concert pitch.' if d['treble'] else 'Notes sound as written.'
+            txt(39,804,info,9,'Text',gray)
         else:
             txt(39,782,legend,10,'Bold')
             txt(39,804,'Electric bass sounds one octave below the written notes.' if show_staff else '0   Open string      /   Slide up      \\   Slide down',9,'Text',gray)
@@ -560,6 +608,7 @@ def bass_score(d,title,bpm,files):
 def brass_score(d,title,bpm,files):
     first=d['bars'][0]['start_ms']
     instrument=d['instrument']
+    tuning=d.get('tuba_key','Bb')
     stem=d.get('download_stem',d['id'])+'-'+instrument.title()
     names={'MID':stem+'.mid'}
     parts={}
@@ -570,22 +619,27 @@ def brass_score(d,title,bpm,files):
         art={i:engraving(part,i) for i in [prefix,prefix-1,*range(len(bars))]}
         if d['notation']==clef:preview=opening_staff(art,prefix,len(bars))
         files[clef.upper()]=pdf_bytes(part,title,art,'Sheet music',bpm)
-        names[clef.upper()]=stem+('-Bb-Treble.pdf' if part['treble'] else '-Concert-Bass.pdf')
+        names[clef.upper()]=stem+(f'-{tuning}-Treble.pdf' if part['treble'] else '-Concert-Bass.pdf')
         positions={}
-        for key in BRASS_PITCHES:
+        for key in (TUBA_PITCHES if instrument=='tuba' else BRASS_PITCHES):
             written=key+part['offset']+12
             pc=written%12
             base='C C# D D# E F F# G G# A A# B'.split()
             name=base[pc+1]+'♭' if pc in FLATS[:part['flats']] else base[pc].replace('#','♯')
             positions[key]=[name+str(written//12-1),staff_y(written-12,part['flats'])+(60 if part['treble'] else 0)]
-        parts[clef]=dict(art=svg_art(art),prefix=prefix,positions=positions)
+        parts[clef]=dict(art=svg_art(art),prefix=prefix,positions=positions,height=art[0].height,
+                         octave=[b.get('octave_slots',[]) for b in bars])
     def controls(n):
+        if instrument=='tuba':
+            return dict(valves=n['valves'],partial=tuba.partial(note_key(n),tuning,n['valves']))
         return trombone.guide(n) if instrument=='trombone' else n['valves']
     public=[dict(start=(b['start_ms']-first)/1000,slots=b['slots'],columns=b['columns'],
+                 cadenza=b.get('cadenza',False),
                  notes=[[n['slot'],note_key(n),controls(n),n['units'],n.get('tied',False)] for n in b['notes']])
             for b in bars]
     return names,{'LESSON':json.dumps(public),'PARTS':json.dumps(parts),'NOTATION':d['notation'],
-                  'INSTRUMENT':instrument.title(),'VALVES':str(d.get('valve_count',0)),
+                  'INSTRUMENT':tuning[0]+'♭ tuba' if instrument=='tuba' else instrument.title(),
+                  'TREBLE_LABEL':tuning[0]+'♭ treble','VALVES':str(d.get('valve_count',0)),
                   'METER':d['meter']},preview
 
 def piano_score(d,title,bpm,files):
@@ -642,12 +696,17 @@ def build(d,movie,out,assets_only):
             panel,mode=template(layout+'.html.in').split('<!-- score controls -->')
             source=template('score.html.in').replace('@GUIDE_PANEL@',panel.strip()).replace('@SCORE_MODE@',mode.strip())
             source=source.replace('@GUIDE@',template(layout+'.js.in'))
-            source=source.replace('@GUIDE_CSS@',template(instrument+'.css'))
+            css=template(instrument+'.css')
+            if instrument=='tuba':css=template('euphonium.css')+'\n'+css
+            source=source.replace('@GUIDE_CSS@',css)
         else:
             source=template('player.html.in')
         if brass:
             source=source.replace('@DIAGRAM@',template('slide.svg' if instrument=='trombone' else 'valves.svg'))
-            source=source.replace('@GUIDE_JS@',template(instrument+'.js.in'))
+            guide=template(instrument+'.js.in')
+            if instrument in ('euphonium','tuba'):
+                guide=template('valves.js.in')+'\n'+guide
+            source=source.replace('@GUIDE_JS@',guide)
         for key,name in [('CONTROLS','controls.html.in'),('PLAYBACK','playback.js.in'),('COMMON','common.css')]:
             source=source.replace('@'+key+'@',template(name))
         page=re.sub(r'@([A-Z_]+)@',lambda m:values[m[1]],source)
