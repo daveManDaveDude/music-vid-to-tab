@@ -1,0 +1,261 @@
+{
+  "version": 1,
+  "id": "Jingle-Bells",
+  "instrument": "piano",
+  "song": "Jingle Bells",
+  "title_note": "Very Out of Tune Piano",
+  "artist": "",
+  "performer": "Sue",
+  "style": "Two hands",
+  "video": "../unproc-video/piano-jingle bells.mov",
+  "crop": [
+    164,
+    118,
+    904,
+    456
+  ],
+  "meter": "4/4",
+  "flats": 1,
+  "gain_db": 1,
+  "end_ms": 44620,
+  "bars": [
+    {
+      "start_ms": 590,
+      "notes": [
+        {"slot": 0, "hand": "L", "pitches": ["A2", "C3", "F3"], "at_ms": 590, "length_ms": 217, "units": 2, "velocity": 84, "staccato": true},
+        {"slot": 0, "hand": "R", "pitches": ["C4"], "at_ms": 590, "length_ms": 275, "units": 1, "velocity": 97},
+        {"slot": 1, "hand": "R", "pitches": ["A4"], "at_ms": 945, "length_ms": 305, "units": 1, "velocity": 86},
+        {"slot": 2, "hand": "L", "pitches": ["A2", "C3", "F3"], "at_ms": 1295, "length_ms": 212, "units": 2, "velocity": 73, "staccato": true},
+        {"slot": 2, "hand": "R", "pitches": ["G4"], "at_ms": 1295, "length_ms": 319, "units": 1, "velocity": 92},
+        {"slot": 3, "hand": "R", "pitches": ["F4"], "at_ms": 1625, "length_ms": 300, "units": 1, "velocity": 86},
+        {"slot": 4, "hand": "L", "pitches": ["A2", "C3", "F3"], "at_ms": 1965, "length_ms": 241, "units": 2, "velocity": 76, "staccato": true},
+        {"slot": 4, "hand": "R", "pitches": ["C4"], "at_ms": 1965, "length_ms": 599, "units": 2, "velocity": 92},
+        {"slot": 6, "hand": "L", "pitches": ["A2", "C3", "F3"], "at_ms": 2675, "length_ms": 210, "units": 2, "velocity": 68, "staccato": true},
+        {"slot": 7, "hand": "R", "pitches": ["C4"], "at_ms": 3055, "length_ms": 126, "units": 0.5, "velocity": 86},
+        {"slot": 7.5, "hand": "R", "pitches": ["C4"], "at_ms": 3245, "length_ms": 94, "units": 0.5, "velocity": 78}
+      ]
+    },
+    {
+      "start_ms": 3390,
+      "notes": [
+        {"slot": 0, "hand": "L", "pitches": ["A2", "C3", "F3"], "at_ms": 3390, "length_ms": 200, "units": 2, "velocity": 80, "staccato": true},
+        {"slot": 0, "hand": "R", "pitches": ["C4"], "at_ms": 3390, "length_ms": 273, "units": 1, "velocity": 97},
+        {"slot": 1, "hand": "R", "pitches": ["A4"], "at_ms": 3710, "length_ms": 304, "units": 1, "velocity": 86},
+        {"slot": 2, "hand": "L", "pitches": ["A2", "C3", "F3"], "at_ms": 4045, "length_ms": 186, "units": 2, "velocity": 73, "staccato": true},
+        {"slot": 2, "hand": "R", "pitches": ["G4"], "at_ms": 4045, "length_ms": 296, "units": 1, "velocity": 92},
+        {"slot": 3, "hand": "R", "pitches": ["F4"], "at_ms": 4365, "length_ms": 304, "units": 1, "velocity": 86},
+        {"slot": 4, "hand": "L", "pitches": ["Bb2", "D3", "F3"], "at_ms": 4705, "length_ms": 283, "units": 2, "velocity": 76, "staccato": true},
+        {"slot": 4, "hand": "R", "pitches": ["D4"], "at_ms": 4705, "length_ms": 1130, "units": 4, "velocity": 92},
+        {"slot": 6, "hand": "L", "pitches": ["Bb2", "D3", "F3"], "at_ms": 5380, "length_ms": 391, "units": 2, "velocity": 68, "staccato": true}
+      ]
+    },
+    {
+      "start_ms": 6085,
+      "notes": [
+        {"slot": 0, "hand": "L", "pitches": ["G2", "Bb2", "D3"], "at_ms": 6085, "length_ms": 166, "units": 2, "velocity": 80, "staccato": true},
+        {"slot": 0, "hand": "R", "pitches": ["D4"], "at_ms": 6085, "length_ms": 245, "units": 1, "velocity": 97},
+        {"slot": 1, "hand": "R", "pitches": ["Bb4"], "at_ms": 6410, "length_ms": 304, "units": 1, "velocity": 86},
+        {"slot": 2, "hand": "L", "pitches": ["G2", "Bb2", "D3"], "at_ms": 6735, "length_ms": 196, "units": 2, "velocity": 73, "staccato": true},
+        {"slot": 2, "hand": "R", "pitches": ["A4"], "at_ms": 6735, "length_ms": 328, "units": 1, "velocity": 79},
+        {"slot": 3, "hand": "R", "pitches": ["G4"], "at_ms": 7120, "length_ms": 264, "units": 1, "velocity": 86},
+        {"slot": 4, "hand": "L", "pitches": ["G2", "C3", "E3"], "at_ms": 7410, "length_ms": 173, "units": 2, "velocity": 76, "staccato": true},
+        {"slot": 4, "hand": "R", "pitches": ["C5"], "at_ms": 7410, "length_ms": 911, "units": 4, "velocity": 92},
+        {"slot": 6, "hand": "L", "pitches": ["G2", "C3", "E3"], "at_ms": 8115, "length_ms": 146, "units": 2, "velocity": 68, "staccato": true}
+      ]
+    },
+    {
+      "start_ms": 8810,
+      "notes": [
+        {"slot": 0, "hand": "L", "pitches": ["G2", "C3", "E3"], "at_ms": 8810, "length_ms": 132, "units": 2, "velocity": 80, "staccato": true},
+        {"slot": 0, "hand": "R", "pitches": ["D5"], "at_ms": 8810, "length_ms": 282, "units": 1, "velocity": 97},
+        {"slot": 1, "hand": "R", "pitches": ["C5"], "at_ms": 9165, "length_ms": 285, "units": 1, "velocity": 86},
+        {"slot": 2, "hand": "L", "pitches": ["G2", "C3", "E3"], "at_ms": 9475, "length_ms": 155, "units": 2, "velocity": 73, "staccato": true},
+        {"slot": 2, "hand": "R", "pitches": ["Bb4"], "at_ms": 9475, "length_ms": 316, "units": 1, "velocity": 92},
+        {"slot": 3, "hand": "R", "pitches": ["G4"], "at_ms": 9815, "length_ms": 303, "units": 1, "velocity": 86},
+        {"slot": 4, "hand": "L", "pitches": ["A2", "C3", "F3"], "at_ms": 10160, "length_ms": 199, "units": 2, "velocity": 76, "staccato": true},
+        {"slot": 4, "hand": "R", "pitches": ["A4"], "at_ms": 10160, "length_ms": 542, "units": 2, "velocity": 79},
+        {"slot": 6, "hand": "L", "pitches": ["A2", "C3", "F3"], "at_ms": 10860, "length_ms": 248, "units": 2, "velocity": 68, "staccato": true}
+      ]
+    },
+    {
+      "start_ms": 11545,
+      "notes": [
+        {"slot": 0, "hand": "L", "pitches": ["A2", "C3", "F3"], "at_ms": 11545, "length_ms": 202, "units": 2, "velocity": 80, "staccato": true},
+        {"slot": 0, "hand": "R", "pitches": ["C4"], "at_ms": 11545, "length_ms": 309, "units": 1, "velocity": 97},
+        {"slot": 1, "hand": "R", "pitches": ["A4"], "at_ms": 11915, "length_ms": 271, "units": 1, "velocity": 86},
+        {"slot": 2, "hand": "L", "pitches": ["A2", "C3", "F3"], "at_ms": 12245, "length_ms": 208, "units": 2, "velocity": 73, "staccato": true},
+        {"slot": 2, "hand": "R", "pitches": ["G4"], "at_ms": 12245, "length_ms": 282, "units": 1, "velocity": 92},
+        {"slot": 3, "hand": "R", "pitches": ["F4"], "at_ms": 12560, "length_ms": 326, "units": 1, "velocity": 86},
+        {"slot": 4, "hand": "L", "pitches": ["A2", "C3", "F3"], "at_ms": 12900, "length_ms": 193, "units": 2, "velocity": 76, "staccato": true},
+        {"slot": 4, "hand": "R", "pitches": ["C4"], "at_ms": 12900, "length_ms": 575, "units": 2, "velocity": 92},
+        {"slot": 6, "hand": "L", "pitches": ["A2", "C3", "F3"], "at_ms": 13595, "length_ms": 320, "units": 2, "velocity": 68, "staccato": true}
+      ]
+    },
+    {
+      "start_ms": 14290,
+      "notes": [
+        {"slot": 0, "hand": "L", "pitches": ["Bb2", "D3", "F3"], "at_ms": 14290, "length_ms": 304, "units": 2, "velocity": 80, "staccato": true},
+        {"slot": 0, "hand": "R", "pitches": ["C4"], "at_ms": 14290, "length_ms": 314, "units": 1, "velocity": 97},
+        {"slot": 1, "hand": "R", "pitches": ["A4"], "at_ms": 14635, "length_ms": 306, "units": 1, "velocity": 86},
+        {"slot": 2, "hand": "L", "pitches": ["A2", "D3", "F#3"], "at_ms": 14980, "length_ms": 244, "units": 2, "velocity": 73, "staccato": true},
+        {"slot": 2, "hand": "R", "pitches": ["G4"], "at_ms": 14980, "length_ms": 312, "units": 1, "velocity": 92},
+        {"slot": 3, "hand": "R", "pitches": ["F4"], "at_ms": 15325, "length_ms": 305, "units": 1, "velocity": 86},
+        {"slot": 4, "hand": "L", "pitches": ["A2", "D3", "F#3"], "at_ms": 15680, "length_ms": 175, "units": 2, "velocity": 76, "staccato": true},
+        {"slot": 4, "hand": "R", "pitches": ["D4"], "at_ms": 15680, "length_ms": 1065, "units": 4, "velocity": 92},
+        {"slot": 6, "hand": "L", "pitches": ["A2", "D3", "F#3"], "at_ms": 16340, "length_ms": 210, "units": 2, "velocity": 68, "staccato": true}
+      ]
+    },
+    {
+      "start_ms": 17045,
+      "notes": [
+        {"slot": 0, "hand": "L", "pitches": ["G2", "Bb2", "D3"], "at_ms": 17045, "length_ms": 170, "units": 2, "velocity": 84, "staccato": true},
+        {"slot": 0, "hand": "R", "pitches": ["D4"], "at_ms": 17045, "length_ms": 258, "units": 1, "velocity": 97},
+        {"slot": 1, "hand": "R", "pitches": ["Bb4"], "at_ms": 17355, "length_ms": 314, "units": 1, "velocity": 86},
+        {"slot": 2, "hand": "L", "pitches": ["G2", "Bb2", "D3"], "at_ms": 17720, "length_ms": 165, "units": 2, "velocity": 73, "staccato": true},
+        {"slot": 2, "hand": "R", "pitches": ["A4"], "at_ms": 17720, "length_ms": 277, "units": 1, "velocity": 79},
+        {"slot": 3, "hand": "R", "pitches": ["G4"], "at_ms": 18035, "length_ms": 306, "units": 1, "velocity": 86},
+        {"slot": 4, "hand": "L", "pitches": ["G2", "C3", "E3"], "at_ms": 18390, "length_ms": 177, "units": 2, "velocity": 76, "staccato": true},
+        {"slot": 4, "hand": "R", "pitches": ["C5"], "at_ms": 18390, "length_ms": 264, "units": 1, "velocity": 92},
+        {"slot": 5, "hand": "R", "pitches": ["C5"], "at_ms": 18730, "length_ms": 245, "units": 1, "velocity": 86},
+        {"slot": 6, "hand": "L", "pitches": ["G2", "C3", "E3"], "at_ms": 19055, "length_ms": 167, "units": 2, "velocity": 68, "staccato": true},
+        {"slot": 6, "hand": "R", "pitches": ["C5"], "at_ms": 19055, "length_ms": 239, "units": 1, "velocity": 92},
+        {"slot": 7, "hand": "R", "pitches": ["C5"], "at_ms": 19395, "length_ms": 243, "units": 1, "velocity": 86}
+      ]
+    },
+    {
+      "start_ms": 19720,
+      "notes": [
+        {"slot": 0, "hand": "L", "pitches": ["G2", "C3", "E3"], "at_ms": 19720, "length_ms": 144, "units": 2, "velocity": 80, "staccato": true},
+        {"slot": 0, "hand": "R", "pitches": ["D5"], "at_ms": 19720, "length_ms": 335, "units": 1, "velocity": 97},
+        {"slot": 1, "hand": "R", "pitches": ["C5"], "at_ms": 20095, "length_ms": 267, "units": 1, "velocity": 86},
+        {"slot": 2, "hand": "L", "pitches": ["G2", "C3", "E3"], "at_ms": 20410, "length_ms": 171, "units": 2, "velocity": 73, "staccato": true},
+        {"slot": 2, "hand": "R", "pitches": ["Bb4"], "at_ms": 20410, "length_ms": 324, "units": 1, "velocity": 92},
+        {"slot": 3, "hand": "R", "pitches": ["G4"], "at_ms": 20765, "length_ms": 288, "units": 1, "velocity": 86},
+        {"slot": 4, "hand": "L", "pitches": ["A2", "C3", "F3"], "at_ms": 21075, "length_ms": 226, "units": 2, "velocity": 76, "staccato": true},
+        {"slot": 4, "hand": "R", "pitches": ["F4"], "at_ms": 21075, "length_ms": 1215, "units": 4, "velocity": 92},
+        {"slot": 6, "hand": "L", "pitches": ["A2", "C3", "F3"], "at_ms": 21775, "length_ms": 185, "units": 2, "velocity": 68, "staccato": true}
+      ]
+    },
+    {
+      "start_ms": 22455,
+      "notes": [
+        {"slot": 0, "hand": "L", "pitches": ["A2", "C3", "F3"], "at_ms": 22455, "length_ms": 208, "units": 2, "velocity": 80, "staccato": true},
+        {"slot": 0, "hand": "R", "pitches": ["A4"], "at_ms": 22455, "length_ms": 217, "units": 1, "velocity": 101},
+        {"slot": 1, "hand": "R", "pitches": ["A4"], "at_ms": 22780, "length_ms": 236, "units": 1, "velocity": 90},
+        {"slot": 2, "hand": "L", "pitches": ["A2", "C3", "F3"], "at_ms": 23140, "length_ms": 210, "units": 2, "velocity": 73, "staccato": true},
+        {"slot": 2, "hand": "R", "pitches": ["A4"], "at_ms": 23140, "length_ms": 509, "units": 2, "velocity": 96},
+        {"slot": 4, "hand": "L", "pitches": ["A2", "C3", "F3"], "at_ms": 23850, "length_ms": 195, "units": 2, "velocity": 76, "staccato": true},
+        {"slot": 4, "hand": "R", "pitches": ["A4"], "at_ms": 23850, "length_ms": 212, "units": 1, "velocity": 96},
+        {"slot": 5, "hand": "R", "pitches": ["A4"], "at_ms": 24165, "length_ms": 239, "units": 1, "velocity": 90},
+        {"slot": 6, "hand": "L", "pitches": ["A2", "C3", "F3"], "at_ms": 24515, "length_ms": 209, "units": 2, "velocity": 68, "staccato": true},
+        {"slot": 6, "hand": "R", "pitches": ["A4"], "at_ms": 24515, "length_ms": 528, "units": 2, "velocity": 96}
+      ]
+    },
+    {
+      "start_ms": 25220,
+      "notes": [
+        {"slot": 0, "hand": "L", "pitches": ["A2", "C3", "F3"], "at_ms": 25220, "length_ms": 189, "units": 2, "velocity": 84, "staccato": true},
+        {"slot": 0, "hand": "R", "pitches": ["A4"], "at_ms": 25220, "length_ms": 296, "units": 1, "velocity": 101},
+        {"slot": 1, "hand": "R", "pitches": ["C5"], "at_ms": 25585, "length_ms": 273, "units": 1, "velocity": 90},
+        {"slot": 2, "hand": "L", "pitches": ["Bb2", "D3", "F3"], "at_ms": 25920, "length_ms": 223, "units": 2, "velocity": 77, "staccato": true},
+        {"slot": 2, "hand": "R", "pitches": ["F4"], "at_ms": 25920, "length_ms": 430, "units": 1.5, "velocity": 96},
+        {"slot": 3.5, "hand": "R", "pitches": ["G4"], "at_ms": 26390, "length_ms": 195, "units": 0.5, "velocity": 82},
+        {"slot": 4, "hand": "L", "pitches": ["A2", "C3", "F3"], "at_ms": 26620, "length_ms": 200, "units": 2, "velocity": 76, "staccato": true},
+        {"slot": 4, "hand": "R", "pitches": ["A4"], "at_ms": 26620, "length_ms": 877, "units": 4, "velocity": 96},
+        {"slot": 6, "hand": "L", "pitches": ["A2", "C3", "F3"], "at_ms": 27270, "length_ms": 246, "units": 2, "velocity": 68, "staccato": true}
+      ]
+    },
+    {
+      "start_ms": 27955,
+      "notes": [
+        {"slot": 0, "hand": "L", "pitches": ["G2", "Bb2", "D3"], "at_ms": 27955, "length_ms": 174, "units": 2, "velocity": 80, "staccato": true},
+        {"slot": 0, "hand": "R", "pitches": ["Bb4"], "at_ms": 27955, "length_ms": 208, "units": 1, "velocity": 101},
+        {"slot": 1, "hand": "R", "pitches": ["Bb4"], "at_ms": 28275, "length_ms": 230, "units": 1, "velocity": 90},
+        {"slot": 2, "hand": "L", "pitches": ["G2", "C3", "E3"], "at_ms": 28625, "length_ms": 177, "units": 2, "velocity": 73, "staccato": true},
+        {"slot": 2, "hand": "R", "pitches": ["Bb4"], "at_ms": 28625, "length_ms": 426, "units": 1.5, "velocity": 96},
+        {"slot": 3.5, "hand": "R", "pitches": ["Bb4"], "at_ms": 29155, "length_ms": 126, "units": 0.5, "velocity": 82},
+        {"slot": 4, "hand": "L", "pitches": ["A2", "C3", "F3"], "at_ms": 29340, "length_ms": 205, "units": 2, "velocity": 76, "staccato": true},
+        {"slot": 4, "hand": "R", "pitches": ["Bb4"], "at_ms": 29340, "length_ms": 295, "units": 1, "velocity": 96},
+        {"slot": 5, "hand": "R", "pitches": ["A4"], "at_ms": 29670, "length_ms": 220, "units": 1, "velocity": 77},
+        {"slot": 6, "hand": "L", "pitches": ["A2", "C3", "F3"], "at_ms": 29970, "length_ms": 199, "units": 2, "velocity": 68, "staccato": true},
+        {"slot": 6, "hand": "R", "pitches": ["A4"], "at_ms": 29970, "length_ms": 258, "units": 1, "velocity": 96},
+        {"slot": 7, "hand": "R", "pitches": ["A4"], "at_ms": 30325, "length_ms": 131, "units": 0.5, "velocity": 90},
+        {"slot": 7.5, "hand": "R", "pitches": ["A4"], "at_ms": 30515, "length_ms": 113, "units": 0.5, "velocity": 82}
+      ]
+    },
+    {
+      "start_ms": 30675,
+      "notes": [
+        {"slot": 0, "hand": "L", "pitches": ["G2", "B2", "F3"], "at_ms": 30675, "length_ms": 157, "units": 2, "velocity": 80, "staccato": true},
+        {"slot": 0, "hand": "R", "pitches": ["A4"], "at_ms": 30675, "length_ms": 267, "units": 1, "velocity": 88},
+        {"slot": 1, "hand": "R", "pitches": ["G4"], "at_ms": 31005, "length_ms": 240, "units": 1, "velocity": 90},
+        {"slot": 2, "hand": "L", "pitches": ["G2", "B2", "F3"], "at_ms": 31320, "length_ms": 260, "units": 2, "velocity": 60, "staccato": true},
+        {"slot": 2, "hand": "R", "pitches": ["G4"], "at_ms": 31320, "length_ms": 307, "units": 1, "velocity": 83},
+        {"slot": 3, "hand": "R", "pitches": ["A4"], "at_ms": 31695, "length_ms": 276, "units": 1, "velocity": 90},
+        {"slot": 4, "hand": "L", "pitches": ["G2", "C3", "E3"], "at_ms": 32020, "length_ms": 169, "units": 2, "velocity": 76, "staccato": true},
+        {"slot": 4, "hand": "R", "pitches": ["G4"], "at_ms": 32020, "length_ms": 1108, "units": 4, "velocity": 96},
+        {"slot": 6, "hand": "L", "pitches": ["G2", "C3", "E3"], "at_ms": 32750, "length_ms": 163, "units": 2, "velocity": 68, "staccato": true}
+      ]
+    },
+    {
+      "start_ms": 33440,
+      "notes": [
+        {"slot": 0, "hand": "L", "pitches": ["A2", "C3", "F3"], "at_ms": 33440, "length_ms": 211, "units": 2, "velocity": 80, "staccato": true},
+        {"slot": 0, "hand": "R", "pitches": ["A4"], "at_ms": 33440, "length_ms": 205, "units": 1, "velocity": 101},
+        {"slot": 1, "hand": "R", "pitches": ["A4"], "at_ms": 33750, "length_ms": 245, "units": 1, "velocity": 90},
+        {"slot": 2, "hand": "L", "pitches": ["A2", "C3", "F3"], "at_ms": 34115, "length_ms": 210, "units": 2, "velocity": 73, "staccato": true},
+        {"slot": 2, "hand": "R", "pitches": ["A4"], "at_ms": 34115, "length_ms": 552, "units": 2, "velocity": 96},
+        {"slot": 4, "hand": "L", "pitches": ["A2", "C3", "F3"], "at_ms": 34840, "length_ms": 201, "units": 2, "velocity": 76, "staccato": true},
+        {"slot": 4, "hand": "R", "pitches": ["A4"], "at_ms": 34840, "length_ms": 205, "units": 1, "velocity": 96},
+        {"slot": 5, "hand": "R", "pitches": ["A4"], "at_ms": 35150, "length_ms": 252, "units": 1, "velocity": 90},
+        {"slot": 6, "hand": "L", "pitches": ["A2", "C3", "F3"], "at_ms": 35510, "length_ms": 255, "units": 2, "velocity": 68, "staccato": true},
+        {"slot": 6, "hand": "R", "pitches": ["A4"], "at_ms": 35510, "length_ms": 564, "units": 2, "velocity": 96}
+      ]
+    },
+    {
+      "start_ms": 36205,
+      "notes": [
+        {"slot": 0, "hand": "L", "pitches": ["A2", "C3", "F3"], "at_ms": 36205, "length_ms": 166, "units": 2, "velocity": 84, "staccato": true},
+        {"slot": 0, "hand": "R", "pitches": ["A4"], "at_ms": 36205, "length_ms": 302, "units": 1, "velocity": 101},
+        {"slot": 1, "hand": "R", "pitches": ["C5"], "at_ms": 36575, "length_ms": 274, "units": 1, "velocity": 90},
+        {"slot": 2, "hand": "L", "pitches": ["Bb2", "D3", "F3"], "at_ms": 36895, "length_ms": 324, "units": 2, "velocity": 77, "staccato": true},
+        {"slot": 2, "hand": "R", "pitches": ["F4"], "at_ms": 36895, "length_ms": 506, "units": 1.5, "velocity": 96},
+        {"slot": 3.5, "hand": "R", "pitches": ["G4"], "at_ms": 37445, "length_ms": 140, "units": 0.5, "velocity": 82},
+        {"slot": 4, "hand": "L", "pitches": ["A2", "C3", "F3"], "at_ms": 37605, "length_ms": 209, "units": 2, "velocity": 76, "staccato": true},
+        {"slot": 4, "hand": "R", "pitches": ["A4"], "at_ms": 37605, "length_ms": 960, "units": 4, "velocity": 96},
+        {"slot": 6, "hand": "L", "pitches": ["A2", "C3", "F3"], "at_ms": 38305, "length_ms": 216, "units": 2, "velocity": 68, "staccato": true}
+      ]
+    },
+    {
+      "start_ms": 39035,
+      "notes": [
+        {"slot": 0, "hand": "L", "pitches": ["G2", "Bb2", "D3"], "at_ms": 39035, "length_ms": 172, "units": 2, "velocity": 84, "staccato": true},
+        {"slot": 0, "hand": "R", "pitches": ["Bb4"], "at_ms": 39035, "length_ms": 196, "units": 1, "velocity": 101},
+        {"slot": 1, "hand": "R", "pitches": ["Bb4"], "at_ms": 39345, "length_ms": 244, "units": 1, "velocity": 90},
+        {"slot": 2, "hand": "L", "pitches": ["G2", "C3", "E3"], "at_ms": 39700, "length_ms": 179, "units": 2, "velocity": 73, "staccato": true},
+        {"slot": 2, "hand": "R", "pitches": ["Bb4"], "at_ms": 39700, "length_ms": 434, "units": 1.5, "velocity": 96},
+        {"slot": 3.5, "hand": "R", "pitches": ["Bb4"], "at_ms": 40215, "length_ms": 147, "units": 0.5, "velocity": 82},
+        {"slot": 4, "hand": "L", "pitches": ["A2", "C3", "F3"], "at_ms": 40425, "length_ms": 208, "units": 2, "velocity": 76, "staccato": true},
+        {"slot": 4, "hand": "R", "pitches": ["Bb4"], "at_ms": 40425, "length_ms": 294, "units": 1, "velocity": 96},
+        {"slot": 5, "hand": "R", "pitches": ["A4"], "at_ms": 40760, "length_ms": 228, "units": 1, "velocity": 90},
+        {"slot": 6, "hand": "L", "pitches": ["A2", "C3", "F3"], "at_ms": 41080, "length_ms": 270, "units": 2, "velocity": 68, "staccato": true},
+        {"slot": 6, "hand": "R", "pitches": ["A4"], "at_ms": 41080, "length_ms": 265, "units": 1, "velocity": 96},
+        {"slot": 7, "hand": "R", "pitches": ["A4"], "at_ms": 41440, "length_ms": 141, "units": 0.5, "velocity": 90},
+        {"slot": 7.5, "hand": "R", "pitches": ["A4"], "at_ms": 41650, "length_ms": 121, "units": 0.5, "velocity": 82}
+      ]
+    },
+    {
+      "start_ms": 41825,
+      "notes": [
+        {"slot": 0, "hand": "L", "pitches": ["G2", "C3", "E3"], "at_ms": 41825, "length_ms": 146, "units": 2, "velocity": 80, "staccato": true},
+        {"slot": 0, "hand": "R", "pitches": ["C5"], "at_ms": 41825, "length_ms": 209, "units": 1, "velocity": 101},
+        {"slot": 1, "hand": "R", "pitches": ["C5"], "at_ms": 42145, "length_ms": 265, "units": 1, "velocity": 90},
+        {"slot": 2, "hand": "L", "pitches": ["G2", "C3", "E3"], "at_ms": 42470, "length_ms": 173, "units": 2, "velocity": 73, "staccato": true},
+        {"slot": 2, "hand": "R", "pitches": ["Bb4"], "at_ms": 42470, "length_ms": 305, "units": 1, "velocity": 96},
+        {"slot": 3, "hand": "R", "pitches": ["G4"], "at_ms": 42845, "length_ms": 296, "units": 1, "velocity": 90},
+        {"slot": 4, "hand": "L", "pitches": ["A2", "C3", "F3"], "at_ms": 43180, "length_ms": 1275, "units": 4, "velocity": 80},
+        {"slot": 4, "hand": "R", "pitches": ["F4"], "at_ms": 43180, "length_ms": 1320, "units": 4, "velocity": 96}
+      ]
+    }
+  ]
+}

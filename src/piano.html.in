@@ -1,0 +1,11 @@
+<div class="legend">
+  <span class="left">Left <b id="leftNotes"></b></span>
+  <span class="right">Right <b id="rightNotes"></b></span>
+</div>
+<canvas id="roll" aria-label="Upcoming notes"></canvas>
+<div id="keyboard" role="img" aria-label="Piano keyboard"></div>
+<!-- score controls -->
+<div class="mode" role="group" aria-label="Player view">
+  <button id="both" aria-pressed="true">Video + keys</button>
+  <button id="keys" aria-pressed="false">Keys</button>
+</div>

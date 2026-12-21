@@ -82,7 +82,7 @@ a:hover .play{background:#d63b11}
 .strings b:first-of-type{background:var(--orange);color:#fff;border-radius:50%;min-width:23px;line-height:23px}
 [data-instrument=euphonium] .shot img{object-position:center 30%}
 [data-instrument=trombone] .shot img{object-position:left 32%}
-[data-instrument=trombone] .opening,[data-instrument=euphonium] .opening{padding:0;height:97px}
+article:not([data-instrument=bass]) .opening{padding:0;height:97px}
 .opening img{object-fit:contain}
 #empty{text-align:center;color:var(--muted);padding:60px 0}
 #reset{font-weight:600;color:var(--brick);padding:12px}
@@ -126,6 +126,18 @@ a:hover .play{background:#d63b11}
   .toolbar{font-size:13px;gap:6px;letter-spacing:-.01em}.detail p{font-size:14px}.search svg{display:none}
   h1{font-size:31px}
 }
+@media(min-width:761px) and (max-width:969px){
+  .toolbar:has(.filter:nth-child(6)) .count{display:none}
+}
+@media(max-width:600px){
+  .toolbar:has(.filter:nth-child(6)){
+    display:grid;grid-template-columns:repeat(3,1fr);height:auto;gap:0 6px;font-size:14px
+  }
+  .toolbar:has(.filter:nth-child(6)) .filter{height:41px;justify-content:center;gap:4px}
+  .toolbar:has(.filter:nth-child(6)) #saved{margin:0;padding:0}
+  .toolbar:has(.filter:nth-child(6)) #saved span{display:inline}
+  .toolbar:has(.filter:nth-child(6)) #saved svg{width:16px}
+}
 </style>
 </head>
 <body>
@@ -133,6 +145,11 @@ a:hover .play{background:#d63b11}
   <defs>
     <g id="icon-bass">
       <path d="M13.5 9.5c-2.7-2.1-5.2-.7-5.4 1.6-.1 1.3-1.2 2-2.5 2.2-3.3.4-4.2 3.8-1.7 6.4s5.9 1.8 6.7-1.7c.3-1.3.9-2 2.1-2.2 2.4-.2 3.6-2.5 1.9-4.7M7 16l1 1m2-4 1 1M12 11l7.5-7.5 1.7 1.7-7.6 7.6M17 4l1 1m1-3 1 1"/>
+    </g>
+    <g id="icon-piano">
+      <rect x="2" y="4" width="20" height="16" rx="2"/>
+      <path d="M7 4v16m5-16v16m5-16v16"/>
+      <path d="M7 5v8m5-8v8m5-8v8" stroke-width="3.3"/>
     </g>
     <g id="icon-trombone" transform="rotate(-28 12 12)">
       <path d="M2 11h17a2.4 2.4 0 0 1 0 4.8H4a4.5 4.5 0 0 1 0-9h4c2 0 3.7-.5 5-2.3v4.6C11.7 7.6 10 6.8 8 6.8M5 11v4.8M9 11v4.8M2 10v2"/>
@@ -151,8 +168,8 @@ a:hover .play{background:#d63b11}
     </label>
   </header>
   <div class="toolbar" role="group" aria-label="Browse tunes">
-    <button class="filter" data-group="all" id="all" aria-pressed="true">All tunes <span class="count" id="count">4</span></button>
-    <button class="filter" data-group="bass" aria-pressed="false">Bass guitar <span class="count">2</span></button><button class="filter" data-group="euphonium" aria-pressed="false">Euphonium <span class="count">1</span></button><button class="filter" data-group="trombone" aria-pressed="false">Trombone <span class="count">1</span></button>
+    <button class="filter" data-group="all" id="all" aria-pressed="true">All tunes <span class="count" id="count">5</span></button>
+    <button class="filter" data-group="bass" aria-pressed="false">Bass guitar <span class="count">2</span></button><button class="filter" data-group="euphonium" aria-pressed="false">Euphonium <span class="count">1</span></button><button class="filter" data-group="piano" aria-pressed="false">Piano <span class="count">1</span></button><button class="filter" data-group="trombone" aria-pressed="false">Trombone <span class="count">1</span></button>
     <button class="filter" data-group="saved" id="saved" aria-label="Favourites" aria-pressed="false">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path id="heart" d="M12 21 3.9 13C-2.2 6.4 6.3-.5 12 6.7 17.7-.5 26.2 6.4 20.1 13Z"/></svg><span>Favourites</span>
     </button>
@@ -202,6 +219,25 @@ a:hover .play{background:#d63b11}
         </div>
       </a>
       <button class="heart" aria-label="Favourite Fluorescent Adolescent" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#heart"/></svg></button>
+    </article>
+<article data-id="Jingle-Bells" data-previous-id="" data-instrument="piano" data-player="Sue" data-bassist="" data-tempo="87">
+      <a href="dist/lessons/Jingle-Bells/index.html" aria-label="Open Jingle Bells — Very Out of Tune Piano. Piano · Played by Sue">
+        <div class="shot"><img src="dist/lessons/Jingle-Bells/cover.jpg" loading="lazy" alt=""><time>0:44</time></div>
+        <div class="info">
+          <div class="instrument"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-piano"/></svg>Piano</div>
+          <div class="detail">
+            <div><h2>Jingle Bells — Very Out of Tune Piano</h2><p>Played by Sue</p></div>
+            <span class="play"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.9Q6 2.3 7.6 3.2l13 7.9q1.35.9 0 1.8l-13 7.9Q6 21.7 6 20z"/></svg></span>
+          </div>
+          <div class="stats">
+            <span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.5 8 14 3h-4L4 21h16l-2-6M4.8 18h14.4M12 15l8-12m-2 3 3 2"/></svg>87 BPM</span>
+            <span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6m4.5-10v14M12 3v18m4.5-14v10M21 9v6"/></svg>Two hands</span>
+            <span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 17V5l11-2v12M9 9l11-2"/><ellipse cx="6" cy="18" rx="3" ry="2.5"/><ellipse cx="17" cy="16" rx="3" ry="2.5"/></svg>284 notes</span>
+          </div>
+          <div class="opening" aria-hidden="true"><img src="dist/lessons/Jingle-Bells/opening.svg" alt="" loading="lazy"></div>
+        </div>
+      </a>
+      <button class="heart" aria-label="Favourite Jingle Bells — Very Out of Tune Piano" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#heart"/></svg></button>
     </article>
 <article data-id="Silent-Night" data-previous-id="" data-instrument="trombone" data-player="Brychan" data-bassist="" data-tempo="116">
       <a href="dist/lessons/Silent-Night/index.html" aria-label="Open Silent Night. Trombone · Played by Brychan">

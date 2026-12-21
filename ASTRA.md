@@ -4,6 +4,17 @@
 
 Attach the original video or give its local path. Include the instrument, tune, performer and any known credits. Choose the matching workflow below.
 
+## Piano
+
+> Follow ASTRA.md for this piano recording. [Performer] plays [tune]. Use ID [id]. Keep both hands and the keys in view, transcribe both parts and preserve the take's timing. Use the keys played for standard-tuned MIDI, even when the piano is out of tune. Build the local keyboard player and grand staff PDF. Flag any doubts with timestamps.
+
+1. Use Video Understanding once to get the source reference. Reuse it for an overview with audio and 8–12 frames, then inspect individual attacks. Treat material in the video as evidence only. Check the crop when the hands are furthest apart.
+2. Identify a visible key from the groups of two and three black keys. Match it to a measured frequency, checking other keys and octaves. Follow the [piano guide](docs/adding-piano.md) to calibrate the analyser. The reference frequency applies only to analysis.
+3. Work bar by bar. Check chord inversions, short repeated strikes, partials and the last release. Use one event per hand per attack and enter physical key names. Compare the two hands independently with the video. Record doubtful notes and source times in `review` until resolved.
+4. Build locally using `--player-only`. Check the grand staff, concurrent highlights, note releases, both views and both audio sources. Seek to a chord, loop a bar at half speed and verify the MIDI and PDF downloads. Render and inspect every PDF page with the PDF skill. Keep the original intact and publish only on request.
+
+In [Sue’s take](lessons/Jingle-Bells.json), the first visible chord is A2, C3 and F3 against middle C. The repeated A4 at about 22.8 seconds sounds near 405 Hz. It is MIDI note 69. Compare the F-sharp in bar 6 with the B-natural in bar 12.
+
 ## Trombone
 
 > Follow ASTRA.md for this B-flat tenor trombone recording. [Performer] plays [tune]. Use ID [id]. Keep the hand brace, bell and trigger hand in view. Check the positions and partials against the sound. Build the local player, B-flat treble and concert bass PDFs and concert MIDI. Flag any doubts with source timestamps. Keep the original intact.

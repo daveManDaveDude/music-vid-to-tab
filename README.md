@@ -1,8 +1,8 @@
 # Music Practice
 
-Turn recorded bass guitar, euphonium and trombone performances into offline practice players, MIDI and printable scores. Each tune lives in a JSON file under [lessons/](lessons/). Add a new performance by writing its metadata and building it.
+Turn recorded bass guitar, piano, euphonium and trombone performances into offline practice players, MIDI and printable scores. Each tune lives in a JSON file under [lessons/](lessons/). Add a new performance by writing its metadata and building it.
 
-**[Add a bass tune](docs/adding-tunes.md)** · **[Add a euphonium tune](docs/adding-euphonium.md)** · **[Add a trombone tune](docs/adding-trombone.md)** · [Instructions for Astra](ASTRA.md)
+**[Add a bass tune](docs/adding-tunes.md)** · **[Add a piano tune](docs/adding-piano.md)** · **[Add a euphonium tune](docs/adding-euphonium.md)** · **[Add a trombone tune](docs/adding-trombone.md)** · [Instructions for Astra](ASTRA.md)
 
 ## Try the player
 
@@ -11,6 +11,7 @@ Open [the library](index.html) in a browser or visit [Music Practice](https://mu
 Brychan plays [Silent Night](lessons/Silent-Night.json) on trombone. Janet plays [Away in a Manger](lessons/Away-in-a-Manger.json) on euphonium and [Smooth Operator](lessons/Smooth-Operator.json) by Sade on bass. Jack plays Nick O’Malley’s bass line from [Fluorescent Adolescent](lessons/Fluorescent-Adolescent.json) by Arctic Monkeys. Select a card to open the player, then choose **Library** to return.
 
 - Hear the recording by default, or switch to MIDI.
+- For piano, follow both hands on an animated keyboard and a grand staff. Teal indicates the left hand and orange indicates the right. Choose **Keys** for a larger view. [Sue’s Jingle Bells](lessons/Jingle-Bells.json) demonstrates standard-tuned MIDI for an out-of-tune recording.
 - For bass, watch the hands or animated fretboard. Read standard notation above matching fret numbers, or use either view alone.
 - For euphonium, follow the animated valves beside the portrait video.
 - For trombone, match the moving hand brace to the numbered positions. Follow the partial and F trigger, then look ahead to the next note and position.
@@ -38,17 +39,18 @@ Expect **49 attacks** across eight full bars and a one-beat ending. Look in `out
 2. Follow the [instrument workflow](ASTRA.md) to analyse the clip and create `lessons/<id>.json`. The analyser suggests pitches and attack times. Review those suggestions against the audio and both hands.
 3. Run `& $python src/build.py lessons/<id>.json` with your chosen ID. This builds the player and refreshes the local library from the JSON files. Open `index.html` to try it. No playlist or manual HTML edits are needed.
 
-A single build reuses the other players in `dist/lessons/`. With all the original recordings available, use `& $python src/build.py --all` to regenerate every reviewed player. Validation and assets-only exports leave the library unchanged. Publishing is a separate step.
+A single build reuses the other players in `dist/lessons/`. With all the original recordings available, use `& $python src/build.py --all` to regenerate every reviewed player. To preview a single lesson in `output/lessons/` without changing the homepage or `dist/`, add `--player-only`. Validation and assets-only exports also leave the library unchanged. Publishing is a separate step.
 
 **Sharing a player shares its recording.** Each player embeds cropped video and audio. Git ignores the originals in `recordings/` and `unproc-video/`, plus the working copies in `.work/` and `output/lessons/`. The site under `dist/` includes the players and cover photos. To share only notation and playback data, choose the PDFs and MIDI.
 
 ## Current scope
 
-All three instruments support single-note lines. The MIDI follows measured attacks and changing bar lengths. The printed rhythm uses eighths, paired sixteenths, dotted quarters and longer notes. A held note can tie into the following bar. Triplets, unpaired sixteenths, chords and meter changes need additional engine support.
+The MIDI follows measured attacks and changing bar lengths. Bass and brass use single-note lines and can tie into the following bar. Piano supports a separate rhythm and chords for each hand. All instruments support paired sixteenths. Triplets and meter changes need additional engine support.
 
 | Instrument | Supported metadata |
 | --- | --- |
 | Bass, the default for existing JSON files | 4/4, four strings in E A D G tuning, frets 0–24. |
+| Piano | Grand staff, 2/4, 3/4 or 4/4, simultaneous chords, short articulations and dotted eighths. See the [notation limits](docs/adding-piano.md#notation-limits). |
 | Euphonium | Three valves or three plus a side valve, concert E2–F4, 2/4, 3/4 or 4/4, optional pickup and partial ending. |
 | Tenor trombone | B-flat, positions 1–7, optional F trigger, concert E2–F4, 2/4, 3/4 or 4/4, optional pickup and partial ending. |
 
@@ -63,6 +65,8 @@ All three instruments support single-note lines. The MIDI follows measured attac
 | [src/build.py](src/build.py) | Builds MIDI, scores and the self-contained player. |
 | [src/playback.js.in](src/playback.js.in) and [src/controls.html.in](src/controls.html.in) | Shared recording and MIDI playback, waveform, looping, speed and navigation. |
 | [src/player.html.in](src/player.html.in) | Bass views, fretboard and synthesis. |
+| [src/score.html.in](src/score.html.in) | Shared player layout for piano and brass. |
+| [src/piano.py](src/piano.py), [src/piano.js.in](src/piano.js.in) and [src/piano.css](src/piano.css) | Piano analysis, chord validation, keyboard animation and tuned synthesis. |
 | [src/brass.py](src/brass.py), [src/brass.html.in](src/brass.html.in) and [src/brass.js.in](src/brass.js.in) | Shared transposition, score, clef controls and brass synthesis. |
 | [src/euphonium.py](src/euphonium.py), [src/euphonium.js.in](src/euphonium.js.in) and [src/valves.svg](src/valves.svg) | Fingering checks and moving valves. |
 | [src/trombone.py](src/trombone.py), [src/trombone.js.in](src/trombone.js.in) and [src/slide.svg](src/slide.svg) | Positions, partials and the moving slide and trigger. |

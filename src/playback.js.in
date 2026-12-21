@@ -121,12 +121,21 @@ function schedule(from,to,when){
     gain.gain.linearRampToValueAtTime(level,t+Math.min(len*.2,.002));
     const release=n.mark==='fall'?(n.stop-n.bends[0].time)/speed:.027;
     gain.gain.setValueAtTime(level,stop-Math.min(release,len*.8));
-    gain.gain.linearRampToValueAtTime(0,stop);
+    let end=stop;
+    if(n.ring){
+      // Allow the piano soundboard to fade after the key rises, up to a loop boundary.
+      end=Math.min(stop+n.ring,when+(to-from)/speed);
+      gain.gain.setValueAtTime(level,stop-.002);
+      gain.gain.exponentialRampToValueAtTime(.0001,end);
+    }else{
+      gain.gain.linearRampToValueAtTime(0,stop);
+    }
     if(n.bends.length){
       osc.detune.setValueAtTime(100*bendAt(n,Math.max(n.start,from)),t);
       for(const b of n.bends)if(b.time>from)osc.detune.linearRampToValueAtTime(100*b.shift,when+(b.time-from)/speed);
     }
-    osc.start(t,Math.max(0,(from-n.start)/speed));osc.stop(stop+.003);
+    osc.start(t,Math.max(0,(from-n.start)/speed));
+    osc.stop(end+.003);
   }
   scheduledUntil=when+(to-from)/speed;
 }

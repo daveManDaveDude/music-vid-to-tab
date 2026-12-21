@@ -1,0 +1,233 @@
+// Key events come from the MIDI file the player offers for download.
+const art=@ART@,plan=@LESSON@,height=@HEIGHT@,flats=@FLATS@;
+const pickup=plan[0].slots<2*parseInt('@METER@');
+const names='C C♯ D D♯ E F F♯ G G♯ A A♯ B'.split(' ');
+function pitchName(k){
+  const pc=k%12;
+  return flats.includes(pc)?names[pc+1]+'♭':names[pc];
+}
+const label=k=>pitchName(k)+(Math.floor(k/12)-1);
+$('scorePdf').href=url(decode64('@SCORE@'),'application/pdf');
+$('scorePdf').download='@SCORE_NAME@';
+$('scorePdf').setAttribute('aria-label','Download piano sheet music PDF');
+let eventIndex=0;
+const bars=plan.map((bar,i)=>{
+  const number=i+1-Number(pickup),title=number?'Bar '+number:'Pickup';
+  for(const id of ['from','to'])$(id).add(new Option(title,i+1));
+  const groups=bar.notes.map(group=>{
+    const events=group.keys.map(key=>{
+      const n=midiNotes[eventIndex++];
+      if(!n||key!==n.key)throw Error('Score and MIDI disagree');
+      n.hand=group.hand;
+      n.ring=.28;
+      return n;
+    });
+    return {...group,events,start:events[0].start,stop:events[0].stop};
+  });
+  const beats=[];
+  for(const n of groups)if(n.slot>0&&n.slot!==beats.at(-1)?.slot)beats.push({slot:n.slot,t:n.start});
+  const end=plan[i+1]?.start??duration;
+  beats.unshift({slot:0,t:bar.start});beats.push({slot:bar.slots,t:end});
+  return {...bar,index:i,number,title,groups,beats,end,width:26*bar.columns.length+10};
+});
+if(eventIndex!==midiNotes.length)throw Error('Unexpected MIDI attack');
+const notes=midiNotes,lastBar=bars.length-1;
+$('to').value=String(bars.length);
+
+// Synthesize a struck string, with a short hammer transient and faster decay
+// in the upper partials. Neither the take's tuning nor playback speed sets pitch.
+function makeSample(key){
+  if(patches.has(key))return patches.get(key);
+  const hz=440*2**((key-69)/12),sr=24000;
+  const length=Math.max(...notes.filter(n=>n.key===key).map(n=>n.stop-n.start))*2+.3;
+  const buf=ctx.createBuffer(1,Math.ceil(length*sr),sr),data=buf.getChannelData(0);
+  const levels=[1,.66,.39,.16,.14,.08,.055,.04,.028,.024,.018,.012,.009,.006];
+  for(let h=1;h<=levels.length&&h*hz<sr*.45;h++){
+    // The fundamental is exactly equal-tempered.
+    const phase=2*Math.PI*hz*h*Math.sqrt(1+.00013*(h*h-1))/sr;
+    let amp=levels[h-1]*.24;
+    const decay=Math.exp(-(1.25+hz*.0015+.38*h+.19*h*h)/sr);
+    for(let i=0;i<data.length;i++){
+      data[i]+=amp*Math.sin(phase*i+h*h*.63);
+      amp*=decay;
+    }
+  }
+  for(let i=0;i<data.length;i++){
+    const t=i/sr;
+    data[i]*=(1-Math.exp(-t*760))*(.72+.28*Math.exp(-t*25));
+  }
+  patches.set(key,buf);
+  return buf;
+}
+
+const keyboard=$('keyboard'),keyMap=new Map(),wKeys=[];
+const black=k=>[1,3,6,8,10].includes(k%12);
+let low=Math.min(...notes.map(n=>n.key)),high=Math.max(...notes.map(n=>n.key));
+while(low>21&&![0,5].includes(low%12))low--;
+while(high<108&&![4,11].includes(high%12))high++;
+while(high-low<16&&(low>21||high<108)){
+  if(low>21)low=Math.max(21,low-(low%12===0?7:5));
+  if(high<108)high=Math.min(108,high+(high%12===4?7:5));
+}
+for(let k=low;k<=high;k++)if(!black(k))wKeys.push(k);
+const keyWidth=100/wKeys.length;
+for(let k=low,white=0;k<=high;k++){
+  const dark=black(k);
+  // The outer sharps sit slightly off centre just like a real keyboard.
+  const offset=({1:-.075,3:.075,6:-.105,10:.105})[k%12]||0;
+  const centre=(white+(dark?offset:.5))*keyWidth;
+  const width=(dark?.61:1)*keyWidth;
+  const txt=k%12===0?label(k):'';
+  const el=element(keyboard,'div','key'+(dark?' black':'')+(k===60?' middle':''),txt);
+  el.style.left=(centre-width/2)+'%';
+  el.style.width='calc('+width+'% - '+(dark?0:1)+'px)';
+  el.dataset.key=k;el.title=label(k);
+  keyMap.set(k,{el,centre:centre/100,width:width/100,txt});
+  if(!dark)white++;
+}
+
+const stage=keyboard.closest('.stage');
+let roll,previousBar,held=new Set();
+function videoVisible(){return !hands.hidden}
+function showVideo(show){
+  hands.hidden=!show;stage.classList.toggle('solo',!show);
+  $('both').setAttribute('aria-pressed',show);$('keys').setAttribute('aria-pressed',!show);
+  if(show)syncVideo(clock(),true);else hands.pause();
+  resize();
+}
+$('both').onclick=()=>showVideo(true);
+$('keys').onclick=()=>showVideo(false);
+function videoFailed(){
+  showVideo(false);$('both').disabled=true;
+  $('error').textContent='Video unavailable. The keyboard, score and audio are still available.';
+  $('error').hidden=false;
+}
+
+function drawRoll(t){
+  const {ctx:c,w,h}=roll;
+  c.clearRect(0,0,w,h);
+  const span=hands.hidden?2.5:1.35;
+  for(const k of wKeys){
+    const x=keyMap.get(k).centre*w-w/2/wKeys.length;
+    c.fillStyle=k%12===0?'#ffffff25':'#ffffff0c';c.fillRect(x,0,1,h);
+  }
+  for(const n of notes){
+    if(n.start>t+span)break;
+    if(n.stop<=t)continue;
+    const key=keyMap.get(n.key),x=key.centre*w,bw=Math.max(2,key.width*w*.8);
+    const y=h*(1-(n.start-t)/span);
+    const length=Math.max(4,(n.stop-n.start)*h/span-1);
+    const color=n.hand==='L'?'#40d9ca':'#ff8754';
+    c.fillStyle=color;
+    c.globalAlpha=.48+.52*clamp(y/h);
+    c.beginPath();c.roundRect(x-bw/2,y-length,bw,length,Math.min(3,bw*.15));c.fill();
+    if(n.start<=t){
+      c.shadowBlur=9;c.shadowColor=color;c.fillRect(x-bw/2,h-3,bw,3);c.shadowBlur=0;
+    }
+  }
+  c.globalAlpha=1;
+}
+
+function updateKeys(t){
+  const active=notes.filter(n=>n.start<=t+.0001&&n.stop>t);
+  if(active.length===held.size&&active.every(n=>held.has(n))&&keyboard.dataset.ready)return;
+  keyboard.dataset.ready='true';
+  for(const n of held)if(!active.includes(n)){
+    const key=keyMap.get(n.key);
+    delete key.el.dataset.hand;key.el.textContent=key.txt;
+    n.head.hidden=true;
+  }
+  for(const n of active){
+    const key=keyMap.get(n.key);
+    key.el.dataset.hand=n.hand;
+    key.el.textContent=key.txt||pitchName(n.key);
+    n.head.hidden=false;
+  }
+  const list=hand=>active.filter(n=>n.hand===hand).map(n=>label(n.key)).join(' ')||'–';
+  $('leftNotes').textContent=list('L');$('rightNotes').textContent=list('R');
+  keyboard.setAttribute('aria-label','Left hand '+list('L')+', right hand '+list('R'));
+  held=new Set(active);
+}
+
+const score=$('score'),cursor=document.createElement('div');
+cursor.className='cursor';
+function xAt(bar,slot){
+  const col=Math.max(0,bar.columns.findLastIndex(s=>s<=slot));
+  const gap=(bar.columns[col+1]??bar.slots)-bar.columns[col];
+  return Math.min(99,100*(18+26*(col+(slot-bar.columns[col])/gap))/bar.width);
+}
+function cell(system,index,width,cls){
+  const box=element(system,'div',cls);
+  box.style.flex=width+' 1 0%';
+  const img=element(box,'img');
+  img.src='data:image/svg+xml;base64,'+art[index];img.alt='';
+  img.width=width;img.height=height;
+  return box;
+}
+function buildSheet(){
+  for(const n of held){
+    const key=keyMap.get(n.key);
+    delete key.el.dataset.hand;key.el.textContent=key.txt;
+  }
+  score.replaceChildren();previousBar=null;held.clear();
+  delete keyboard.dataset.ready;
+  const maxWidth=Math.max(580,score.clientWidth*1.15);
+  let system,width=0;
+  for(const bar of bars){
+    if(!system||width+bar.width>maxWidth){
+      system=element(score,'div','system');
+      width=bar.index===0?110:90;
+      cell(system,bar.index===0?-1:-2,width,'clef');
+    }
+    width+=bar.width;
+    system.style.maxWidth=width*Math.min(1.32,Math.max(.46,(score.clientHeight-26)/height))+'px';
+    bar.system=system;
+    const box=bar.cell=cell(system,bar.index,bar.width,'measure');
+    element(box,'span','label',bar.number?String(bar.number).padStart(2,'0'):'Pickup');
+    box.onclick=()=>jump(bar.start);
+    for(const group of bar.groups){
+      const x=xAt(bar,group.slot)+'%';
+      const hit=element(box,'button','note');
+      hit.style.left=x;
+      const top=Math.min(...group.ys),bottom=Math.max(...group.ys);
+      hit.style.top=50*(top+bottom)/height+'%';
+      hit.style.height=100*(bottom-top+22)/height+'%';
+      hit.title=bar.title+' · '+(group.hand==='L'?'Left':'Right')+' · '+group.keys.map(label).join(' ');
+      hit.setAttribute('aria-label',hit.title);
+      hit.onclick=e=>{e.stopPropagation();jump(group.start)};
+      group.events.forEach((n,i)=>{
+        const dot=n.head=element(box,'span','head');
+        dot.dataset.hand=group.hand;dot.hidden=true;
+        dot.style.top=100*group.ys[i]/height+'%';dot.style.left=x;
+      });
+    }
+  }
+}
+function keepVisible(bar){
+  const r=score.getBoundingClientRect(),s=bar.system.getBoundingClientRect();
+  if(s.top<r.top||s.bottom>r.bottom)score.scrollTop+=s.top-r.top-4;
+}
+function render(t){
+  syncVideo(t);
+  const bar=bars.findLast(b=>b.start<=t+.0001)||bars[0];
+  if(previousBar!==bar){
+    previousBar?.cell.classList.remove('current');
+    bar.cell.classList.add('current');bar.cell.append(cursor);
+    previousBar=bar;keepVisible(bar);
+  }
+  const i=Math.max(0,bar.beats.findLastIndex(b=>b.t<=t));
+  const a=bar.beats[i],b=bar.beats[i+1]||a;
+  cursor.style.left=xAt(bar,a.slot+clamp((t-a.t)/(b.t-a.t||1))*(b.slot-a.slot))+'%';
+  updateKeys(t);drawRoll(t);
+  $('elapsed').textContent=fmt(t>=duration?Math.round(duration):t);
+  $('seek').value=t;
+  $('seek').setAttribute('aria-valuetext',fmt(t)+' of '+fmt(Math.round(duration)));
+  drawWave(t);
+}
+function resize(){
+  wave=surface($('wave'));roll=surface($('roll'));
+  buildSheet();render(clock());
+}
+resize();
+const observer=new ResizeObserver(resize);
+for(const node of [score,$('wave'),$('roll')])observer.observe(node);

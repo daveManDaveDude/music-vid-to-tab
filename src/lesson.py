@@ -5,6 +5,7 @@ import re
 from pathlib import Path
 import euphonium
 import trombone
+import piano
 from brass import PROGRAMS, number as concert_key, part
 
 TUNING = dict(E=28, A=33, D=38, G=43)
@@ -20,6 +21,10 @@ def pitch(play):
 def note_key(n):
     return concert_key(n['pitch']) if 'pitch' in n else pitch(n['play'])
 
+def lesson_title(d,default_note=''):
+    """Keep the song name separate from the description of this performance."""
+    return ' — '.join(filter(None,(d['song'],d.get('title_note',default_note))))
+
 def check(ok, message):
     if not ok:
         raise ValueError(message)
@@ -34,29 +39,66 @@ def fields(obj, required, optional, loc):
     check(not missing, f'{loc} missing {sorted(missing)}')
     check(not extra, f'{loc} unknown fields {sorted(extra)}')
 
+def validate_piano(bar,loc,end,finish,active):
+    """Each hand can rest, play a single note or strike a chord on its own clock."""
+    start=bar['start_ms']
+    unit=(end-start)/bar['slots']
+    hands={'L':[], 'R':[]}
+    last=start
+    for i,n in enumerate(bar['notes']):
+        ref=f'{loc} note {i+1}'
+        fields(n,'slot hand pitches at_ms length_ms units','velocity staccato',ref)
+        hand=n['hand']
+        check(hand in ('L','R'),ref+' expected hand L or R')
+        keys=piano.keys(n)
+        check(type(n.get('staccato',False)) is bool,ref+' invalid staccato')
+        check(type(n.setdefault('velocity',85)) is int and 1<=n['velocity']<=127,ref+' invalid velocity')
+        slot,size,at,length=n['slot'],n['units'],n['at_ms'],n['length_ms']
+        check(number(slot) and slot>=0 and slot%0.5==0 and number(size)
+              and size in (.5,1,1.5,2,3,4,6,8) and slot+size<=bar['slots'],ref+' invalid rhythm')
+        check(number(at) and last<=at<end and abs(at-start-slot*unit)<unit*.75,ref+' invalid onset')
+        check(number(length) and length>=15 and at+length<=finish,ref+' invalid sounding length')
+        for key in keys:
+            check(at>=active.get(key,0),ref+' overlapping piano key')
+            active[key]=at+length
+        last=at
+        hands[hand].append((slot,size))
+    for hand,voice in hands.items():
+        cursor=0
+        for slot,size in voice:
+            check(slot>=cursor,f'{loc} overlapping rhythm in hand {hand}')
+            check((slot%1==0 and cursor%1==0 and (size!=1.5 or slot%2==0)) or
+                  (slot%1==.5 and slot==cursor and size==.5),f'{loc} unpaired sixteenth in hand {hand}')
+            cursor=slot+size
+        check(cursor%1==0,f'{loc} unpaired sixteenth in hand {hand}')
+
 def load_lesson(path):
     d=json.loads(Path(path).read_text('utf-8-sig'))
     check(isinstance(d,dict),'lesson must be an object')
     instrument=d.setdefault('instrument','bass')
-    check(instrument in ('bass',*PROGRAMS),'Unknown instrument')
+    check(instrument in ('bass','piano',*PROGRAMS),'Unknown instrument')
     brass=instrument in PROGRAMS
-    extra={'bass':'','euphonium':' valve_count notation','trombone':' notation'}
-    fields(d,'version instrument id song artist performer video crop meter end_ms bars'+('' if brass else ' bassist tuning'),
-           'gain_db style sharps flats review download_stem previous_id'+extra[instrument],'lesson')
+    extra={'bass':'','piano':'','euphonium':' valve_count notation','trombone':' notation'}
+    fields(d,'version instrument id song artist performer video crop meter end_ms bars'+(' bassist tuning' if instrument=='bass' else ''),
+           'gain_db style sharps flats review download_stem previous_id title_note'+extra[instrument],'lesson')
     check(d['version']==1,'Unknown lesson version')
+    if instrument!='bass':
+        check(d['meter'] in ('2/4','3/4','4/4'),'Choose 2/4, 3/4 or 4/4')
     if brass:
-        check(d['meter'] in ('2/4','3/4','4/4'),'Brass supports 2/4, 3/4 or 4/4')
         check(d.setdefault('notation','treble') in ('treble','bass'),'Choose treble or bass notation')
         if instrument=='euphonium':
             check(d.setdefault('valve_count',4) in (3,4) and type(d['valve_count']) is int,'Choose 3 or 4 valves')
-    else:
+    elif instrument=='bass':
         check(d['meter']=='4/4' and d['tuning']=='EADG','Bass requires 4/4 and four-string EADG tuning')
     full_slots=int(d['meter'][0])*2
-    d.setdefault('style',instrument.title() if brass else 'Electric bass')
+    d.setdefault('style','Electric bass' if instrument=='bass' else instrument.title())
     d.setdefault('gain_db',1)
     d.setdefault('sharps',0)
     d.setdefault('flats',0)
-    for key in ('id','song','artist','performer','style','video') + (() if brass else ('bassist',)):
+    if 'title_note' in d:
+        note=d['title_note']
+        check(isinstance(note,str) and note.isprintable() and note.strip(),'Invalid title_note')
+    for key in ('id','song','artist','performer','style','video') + (('bassist',) if instrument=='bass' else ()):
         v=d[key]
         check(isinstance(v,str) and v.isprintable() and (v.strip() or key in ('artist','bassist','performer')),f'Invalid {key}')
     for field in ('id','download_stem','previous_id'):
@@ -76,8 +118,8 @@ def load_lesson(path):
         fields(b,'start_ms notes','slots',f'bar {i+1}')
         check(number(b['start_ms']) and b['start_ms']>=0, f'Invalid bar {i+1} start_ms')
         slots=b.setdefault('slots',full_slots)
-        partial=(brass and i==0) or i==len(bars)-1
-        check(type(slots) is int and (slots==full_slots or (partial and 0<slots<full_slots and (brass or slots%2==0))),
+        partial=(instrument!='bass' and i==0) or i==len(bars)-1
+        check(type(slots) is int and (slots==full_slots or (partial and 0<slots<full_slots and (instrument!='bass' or slots%2==0))),
               f'bar {i+1} invalid length for {d["meter"]}')
         check(isinstance(b['notes'],list),f'bar {i+1} needs a notes array')
     check(number(d['end_ms']),'end_ms is required in milliseconds')
@@ -89,6 +131,9 @@ def load_lesson(path):
         end=bars[i+1]['start_ms'] if i+1<len(bars) else d['end_ms']
         unit=(end-start)/b['slots']
         check(60<=unit<=1500,f'{loc} invalid timing, check bar boundaries in ms')
+        if instrument=='piano':
+            validate_piano(b,loc,end,d['end_ms'],active)
+            continue
         prev=bars[i-1]['notes'] if i else []
         next_slot=prev[-1].get('tie_units',0) if prev else 0
         for j,n in enumerate(b['notes']):

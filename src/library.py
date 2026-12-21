@@ -4,10 +4,10 @@ from pathlib import Path
 from shutil import copyfile
 from string import Template
 
-from lesson import ROOT, check, load_lesson
+from lesson import ROOT, check, load_lesson, lesson_title
 from brass import PROGRAMS
 
-INSTRUMENT_NAMES = {'bass': 'Bass guitar', **{name: name.title() for name in PROGRAMS}}
+INSTRUMENT_NAMES = {'bass': 'Bass guitar', 'piano': 'Piano', **{name: name.title() for name in PROGRAMS}}
 
 
 def discover(directory, *, strict=False):
@@ -28,6 +28,10 @@ def discover(directory, *, strict=False):
                 ids[key] = path.name
         lessons[path] = lesson
     return lessons
+
+
+def note_count(lesson):
+    return sum(len(n['pitches']) if 'pitches' in n else 1 for bar in lesson['bars'] for n in bar['notes'])
 
 
 def duration(d):
@@ -63,7 +67,6 @@ def render(template, lessons, prefix):
         instrument = d['instrument']
         name = INSTRUMENT_NAMES[instrument]
         counts[instrument] = counts.get(instrument, 0) + 1
-        brass = instrument in PROGRAMS
         credit = [escape(d['artist'])] if d['artist'] else []
         if d['performer']:
             credit.append('Played by ' + escape(d['performer']))
@@ -71,11 +74,11 @@ def render(template, lessons, prefix):
             id=d['id'], previous_id=d.get('previous_id', ''), base=base,
             instrument=instrument, instrument_name=name,
             description=' · '.join([name, *credit]),
-            title=escape(d['song']), credit=' · '.join(credit),
+            title=escape(lesson_title(d)), credit=' · '.join(credit),
             performer=escape(d['performer']), bassist=escape(d.get('bassist','')),
             style=escape(d['style']), bpm=tempo(d), time=f'{minutes}:{seconds:02}',
-            preview=f'<img src="{base}opening.svg" alt="" loading="lazy">' if brass else preview(d['bars'][0]),
-            notes=sum(len(b['notes']) for b in d['bars'])
+            preview=preview(d['bars'][0]) if instrument=='bass' else f'<img src="{base}opening.svg" alt="" loading="lazy">',
+            notes=note_count(d)
         ))
     filters = ''.join(
         f'<button class="filter" data-group="{key}" aria-pressed="false">'
@@ -87,7 +90,7 @@ def render(template, lessons, prefix):
 
 
 def site_files(lesson):
-    return ('index.html','cover.jpg') + (('opening.svg',) if lesson['instrument'] in PROGRAMS else ())
+    return ('index.html','cover.jpg') + (() if lesson['instrument']=='bass' else ('opening.svg',))
 
 
 def refresh_library(root, lessons, built):
@@ -134,11 +137,11 @@ def write_bookmark_redirects(root):
         page.parent.mkdir(parents=True, exist_ok=True)
         page.write_text(f'''{marker}
 <html lang="en"><meta charset="utf-8"><meta name="robots" content="noindex">
-<title>{escape(lesson['song'])} · Music Practice</title>
+<title>{escape(lesson_title(lesson))} · Music Practice</title>
 <link rel="canonical" href="{url}">
 <script>location.replace("{url}" + location.search + location.hash)</script>
 <noscript><meta http-equiv="refresh" content="0;url={url}"></noscript>
-<a href="{url}">Open {escape(lesson['song'])}</a></html>
+<a href="{url}">Open {escape(lesson_title(lesson))}</a></html>
 ''', 'utf8')
 
 
