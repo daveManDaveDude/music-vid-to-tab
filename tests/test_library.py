@@ -31,7 +31,7 @@ class Library(unittest.TestCase):
             build.main()
 
     def test_new_tune_reuses_players_and_excludes_drafts(self):
-        for path in (EXAMPLE, ROOT / 'lessons/Bass-001.json'):
+        for path in (EXAMPLE, ROOT / 'lessons/Smooth-Operator.json'):
             data = json.loads(path.read_text('utf8'))
             (self.lessons / path.name).write_text(json.dumps(data), 'utf8')
             folder = self.root / 'dist/lessons' / data['id']
@@ -59,16 +59,26 @@ class Library(unittest.TestCase):
             self.assertIn('Played by Janet', home)
             self.assertIn(f'href="{prefix}lessons/Tune-3/index.html"', home)
             self.assertIn(f'src="{prefix}lessons/Tune-3/cover.jpg"', home)
+            self.assertIn(f'href="{prefix}lessons/Smooth-Operator/index.html"', home)
+            self.assertIn(f'src="{prefix}lessons/Smooth-Operator/cover.jpg"', home)
+            self.assertIn('data-id="Smooth-Operator" data-previous-id="Bass-001"', home)
+            self.assertNotIn('lessons/Bass-001/', home)
             for excluded in ['Draft title', 'Missing video', 'private.mov', 'video/mp4']:
                 self.assertNotIn(excluded, home)
         site = self.root / 'dist/lessons'
-        self.assertEqual((site / 'Bass-001/index.html').read_text('utf8'), 'Existing player')
+        self.assertEqual((site / 'Smooth-Operator/index.html').read_text('utf8'), 'Existing player')
         self.assertEqual((site / 'Tune-3/cover.jpg').read_bytes(), b'jpeg')
         self.assertIn('href="../../index.html"', (site / 'Tune-3/index.html').read_text('utf8'))
 
     def test_duplicate_id(self):
         self.add('Tune-1')
         (self.lessons / 'other.json').write_text(json.dumps(dict(self.data, id='tune-1')), 'utf8')
+        with self.assertRaisesRegex(ValueError, 'Duplicate lesson ID'):
+            discover(self.lessons)
+
+    def test_previous_id_cannot_claim_another_tune(self):
+        self.add('First')
+        self.add('Second', previous_id='first')
         with self.assertRaisesRegex(ValueError, 'Duplicate lesson ID'):
             discover(self.lessons)
 

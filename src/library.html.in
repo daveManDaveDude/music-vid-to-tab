@@ -166,7 +166,7 @@ a:hover .play{background:#d63b11}
     </label>
   <section id="tunes" aria-label="Music lessons">
     <!-- tune -->
-    <article data-id="$id" data-instrument="$instrument" data-player="$performer" data-bassist="$bassist" data-tempo="$bpm">
+    <article data-id="$id" data-previous-id="$previous_id" data-instrument="$instrument" data-player="$performer" data-bassist="$bassist" data-tempo="$bpm">
       <a href="${base}index.html" aria-label="Open $title. $description">
         <div class="shot"><img src="${base}cover.jpg" loading="lazy" alt=""><time>$time</time></div>
         <div class="info">
@@ -197,7 +197,18 @@ const key='bass-lines.favourites';
 const clean=text=>text.toLowerCase().replace(/[’']/g,'').trim();
 const filters=document.querySelectorAll('[data-group]');
 let favourites=new Set(), group='all';
-try{favourites=new Set(JSON.parse(localStorage.getItem(key)))}catch{}
+try{
+  favourites=new Set(JSON.parse(localStorage.getItem(key)));
+  let migrated=false;
+  for(const card of cards){
+    const {id,previousId}=card.dataset;
+    if(previousId&&favourites.delete(previousId)){
+      favourites.add(id);
+      migrated=true;
+    }
+  }
+  if(migrated)localStorage.setItem(key,JSON.stringify([...favourites]));
+}catch{}
 function filter(){
   const words=clean($('query').value).split(/\s+/);
   for(const button of filters)button.setAttribute('aria-pressed',button.dataset.group===group);

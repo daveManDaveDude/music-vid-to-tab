@@ -1,10 +1,10 @@
 {
   "version": 1,
-  "id": "Bass-001",
+  "id": "Smooth-Operator",
+  "previous_id": "Bass-001",
   "song": "Smooth Operator",
   "artist": "Sade",
   "bassist": "Paul Spencer Denman",
-  "download_stem": "Smooth-Operator",
   "performer": "Janet",
   "video": "../unproc-video/_Bass001.mp4",
   "crop": [

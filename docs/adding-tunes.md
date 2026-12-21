@@ -71,7 +71,7 @@ In the example, the third fret of the E string lands on beat 2. Its written posi
 
 Use `units` of 1, 2, 3, 4 or 8 for an eighth, quarter, dotted quarter, half or whole note. Two sixteenths share an eighth slot. Give each `units: 0.5` and use successive positions such as 2 and 2.5. Unoccupied slots become eighth rests. Start the first bar with a played downbeat. See the [lesson format](../ASTRA.md#lesson-format-version-1) for technique codes, ties, slides and limits. Keep unresolved questions in `review` until checked.
 
-**High notes.** The engine accepts frets 0–24. Confirm which string is sounding by comparing both hands and the fret markers. In [Janet’s take](../lessons/Bass-001.json) the high D at 21.7 seconds is `G19`. The score changes to treble clef for the upper passage. Electric bass still sounds an octave below the written pitch. A bar spanning both extremes may need a mid-bar clef change, which the builder flags for review.
+**High notes.** The engine accepts frets 0–24. Confirm which string is sounding by comparing both hands and the fret markers. In [Janet’s take](../lessons/Smooth-Operator.json) the high D at 21.7 seconds is `G19`. The score changes to treble clef for the upper passage. Electric bass still sounds an octave below the written pitch. A bar spanning both extremes may need a mid-bar clef change, which the builder flags for review.
 
 ## 5. Validate and build
 
@@ -91,7 +91,9 @@ The full build writes six files under `output/lessons/<id>/`.
 | `<id>-Bass-Tab.pdf` | Print just the tablature. |
 | `<id>-Bass-Sheet-Music.pdf` | Print just the staff notation. |
 
-When you identify a previously untitled performance, keep its `id` so existing links and favourites still work. Update the song and credits and set `download_stem` to replace the ID in the download filenames. For example, [Janet’s Smooth Operator lesson](../lessons/Bass-001.json) keeps `Bass-001` and uses `"download_stem": "Smooth-Operator"` to produce `Smooth-Operator-Bass.mid` and matching PDFs.
+The lesson ID determines its URL and download names. For example, [Janet’s Smooth Operator lesson](../lessons/Smooth-Operator.json) opens at `/lessons/Smooth-Operator/` and produces `Smooth-Operator-Bass.mid` and matching PDFs. To change only the download filenames, set `download_stem`.
+
+To rename an existing lesson, rename its JSON file and change its `id` to match. Set `previous_id` to the old ID so the library can transfer saved favourites. Move the corresponding folders under `dist/lessons/` and `output/lessons/` to the new name before rebuilding. Keep the original recording path unchanged.
 
 To check metadata without video, combine `--check --assets-only`. To export only MIDI and the PDFs, use `--assets-only`. That leaves any older HTML in place. To use a moved recording without changing the JSON, append `--video "D:/Music/First-Groove.mov"` to both the check and build commands.
 

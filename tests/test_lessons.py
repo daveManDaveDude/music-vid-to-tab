@@ -61,8 +61,8 @@ class Lessons(unittest.TestCase):
         self.assert_outputs()
 
     def test_high_register_lesson(self):
-        self.lesson=load_lesson(ROOT/'lessons/Bass-001.json')
-        self.assertEqual(self.lesson['id'],'Bass-001')
+        self.lesson=load_lesson(ROOT/'lessons/Smooth-Operator.json')
+        self.assertEqual(self.lesson['id'],'Smooth-Operator')
         self.assertEqual(self.lesson['song'],'Smooth Operator')
         self.assertEqual(self.lesson['artist'],'Sade')
         self.assertEqual(self.lesson['bassist'],'Paul Spencer Denman')
@@ -118,7 +118,7 @@ class Lessons(unittest.TestCase):
 
     def test_review_and_bad_values(self):
         for key,value in [('review',['check octave']),('crop',[0,1,45,40]),('meter','3/4'),('id','../test'),
-                          ('download_stem','../test'),('download_stem',42)]:
+                          ('download_stem','../test'),('download_stem',42),('previous_id','../test')]:
             with self.subTest(key=key), self.assertRaises(ValueError):
                 self.lesson=load_lesson(EXAMPLE)
                 self.lesson[key]=value

@@ -21,9 +21,11 @@ def discover(directory, *, strict=False):
                 raise ValueError(f'{path.name}: {error}') from error
             print(f'Skipping {path.name}: {error}')
             continue
-        key = lesson['id'].casefold()
-        check(key not in ids, f'Duplicate lesson ID in {ids.get(key)} and {path.name}')
-        ids[key] = path.name
+        for field in ('id', 'previous_id'):
+            if field in lesson:
+                key = lesson[field].casefold()
+                check(key not in ids, f'Duplicate lesson ID in {ids.get(key)} and {path.name}')
+                ids[key] = path.name
         lessons[path] = lesson
     return lessons
 
@@ -66,7 +68,8 @@ def render(template, lessons, prefix):
         if d['performer']:
             credit.append('Played by ' + escape(d['performer']))
         cards.append(card.substitute(
-            id=d['id'], base=base, instrument=instrument, instrument_name=name,
+            id=d['id'], previous_id=d.get('previous_id', ''), base=base,
+            instrument=instrument, instrument_name=name,
             description=' · '.join([name, *credit]),
             title=escape(d['song']), credit=' · '.join(credit),
             performer=escape(d['performer']), bassist=escape(d.get('bassist','')),

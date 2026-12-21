@@ -8,7 +8,7 @@ Turn recorded bass guitar, euphonium and trombone performances into offline prac
 
 Open [the library](index.html) in a browser or visit [Music Practice](https://music-practice.davemandave.chatgpt.site/). Choose an instrument to see its tunes. Each card previews the opening tab or sheet music. Search by tune, artist, instrument or player, sort by title, player or tempo, and use the heart to save favourites in this browser.
 
-Brychan plays [Silent Night](lessons/Silent-Night.json) on trombone. Janet plays [Away in a Manger](lessons/Away-in-a-Manger.json) on euphonium and [Smooth Operator](lessons/Bass-001.json) by Sade on bass. Jack plays Nick O’Malley’s bass line from [Fluorescent Adolescent](lessons/Fluorescent-Adolescent.json) by Arctic Monkeys. Select a card to open the player, then choose **Library** to return.
+Brychan plays [Silent Night](lessons/Silent-Night.json) on trombone. Janet plays [Away in a Manger](lessons/Away-in-a-Manger.json) on euphonium and [Smooth Operator](lessons/Smooth-Operator.json) by Sade on bass. Jack plays Nick O’Malley’s bass line from [Fluorescent Adolescent](lessons/Fluorescent-Adolescent.json) by Arctic Monkeys. Select a card to open the player, then choose **Library** to return.
 
 - Hear the recording by default, or switch to MIDI.
 - For bass, watch the hands or animated fretboard. Read standard notation above matching fret numbers, or use either view alone.
@@ -52,7 +52,7 @@ All three instruments support single-note lines. The MIDI follows measured attac
 | Euphonium | Three valves or three plus a side valve, concert E2–F4, 2/4, 3/4 or 4/4, optional pickup and partial ending. |
 | Tenor trombone | B-flat, positions 1–7, optional F trigger, concert E2–F4, 2/4, 3/4 or 4/4, optional pickup and partial ending. |
 
-[Janet’s Smooth Operator lesson](lessons/Bass-001.json) follows the opening groove into the high melody. [Sade’s original recording](https://www.youtube.com/watch?v=4TYv2PhG89A) features Paul Spencer Denman on bass. To rebuild it locally, run `& $python src/build.py lessons/Bass-001.json` with the matching recording under `unproc-video/`. Open `output/lessons/Bass-001/index.html` to play the lesson. Add `--assets-only` to generate just the MIDI and PDFs without the recording.
+[Janet’s Smooth Operator lesson](lessons/Smooth-Operator.json) follows the opening groove into the high melody. [Sade’s original recording](https://www.youtube.com/watch?v=4TYv2PhG89A) features Paul Spencer Denman on bass. To rebuild it locally, run `& $python src/build.py lessons/Smooth-Operator.json` with the matching recording under `unproc-video/`. Open `output/lessons/Smooth-Operator/index.html` to play the lesson. Add `--assets-only` to generate just the MIDI and PDFs without the recording.
 
 ## Project map
 

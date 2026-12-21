@@ -165,7 +165,7 @@ a:hover .play{background:#d63b11}
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
     </label>
   <section id="tunes" aria-label="Music lessons">
-    <article data-id="Away-in-a-Manger" data-instrument="euphonium" data-player="Janet" data-bassist="" data-tempo="90">
+    <article data-id="Away-in-a-Manger" data-previous-id="" data-instrument="euphonium" data-player="Janet" data-bassist="" data-tempo="90">
       <a href="lessons/Away-in-a-Manger/index.html" aria-label="Open Away in a Manger. Euphonium · Played by Janet">
         <div class="shot"><img src="lessons/Away-in-a-Manger/cover.jpg" loading="lazy" alt=""><time>0:32</time></div>
         <div class="info">
@@ -184,7 +184,7 @@ a:hover .play{background:#d63b11}
       </a>
       <button class="heart" aria-label="Favourite Away in a Manger" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#heart"/></svg></button>
     </article>
-<article data-id="Fluorescent-Adolescent" data-instrument="bass" data-player="Jack" data-bassist="Nick O’Malley" data-tempo="124">
+<article data-id="Fluorescent-Adolescent" data-previous-id="" data-instrument="bass" data-player="Jack" data-bassist="Nick O’Malley" data-tempo="124">
       <a href="lessons/Fluorescent-Adolescent/index.html" aria-label="Open Fluorescent Adolescent. Bass guitar · Arctic Monkeys · Played by Jack">
         <div class="shot"><img src="lessons/Fluorescent-Adolescent/cover.jpg" loading="lazy" alt=""><time>0:16</time></div>
         <div class="info">
@@ -203,7 +203,7 @@ a:hover .play{background:#d63b11}
       </a>
       <button class="heart" aria-label="Favourite Fluorescent Adolescent" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#heart"/></svg></button>
     </article>
-<article data-id="Silent-Night" data-instrument="trombone" data-player="Brychan" data-bassist="" data-tempo="116">
+<article data-id="Silent-Night" data-previous-id="" data-instrument="trombone" data-player="Brychan" data-bassist="" data-tempo="116">
       <a href="lessons/Silent-Night/index.html" aria-label="Open Silent Night. Trombone · Played by Brychan">
         <div class="shot"><img src="lessons/Silent-Night/cover.jpg" loading="lazy" alt=""><time>0:37</time></div>
         <div class="info">
@@ -222,9 +222,9 @@ a:hover .play{background:#d63b11}
       </a>
       <button class="heart" aria-label="Favourite Silent Night" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#heart"/></svg></button>
     </article>
-<article data-id="Bass-001" data-instrument="bass" data-player="Janet" data-bassist="Paul Spencer Denman" data-tempo="119">
-      <a href="lessons/Bass-001/index.html" aria-label="Open Smooth Operator. Bass guitar · Sade · Played by Janet">
-        <div class="shot"><img src="lessons/Bass-001/cover.jpg" loading="lazy" alt=""><time>0:28</time></div>
+<article data-id="Smooth-Operator" data-previous-id="Bass-001" data-instrument="bass" data-player="Janet" data-bassist="Paul Spencer Denman" data-tempo="119">
+      <a href="lessons/Smooth-Operator/index.html" aria-label="Open Smooth Operator. Bass guitar · Sade · Played by Janet">
+        <div class="shot"><img src="lessons/Smooth-Operator/cover.jpg" loading="lazy" alt=""><time>0:28</time></div>
         <div class="info">
           <div class="instrument"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-bass"/></svg>Bass guitar</div>
           <div class="detail">
@@ -252,7 +252,18 @@ const key='bass-lines.favourites';
 const clean=text=>text.toLowerCase().replace(/[’']/g,'').trim();
 const filters=document.querySelectorAll('[data-group]');
 let favourites=new Set(), group='all';
-try{favourites=new Set(JSON.parse(localStorage.getItem(key)))}catch{}
+try{
+  favourites=new Set(JSON.parse(localStorage.getItem(key)));
+  let migrated=false;
+  for(const card of cards){
+    const {id,previousId}=card.dataset;
+    if(previousId&&favourites.delete(previousId)){
+      favourites.add(id);
+      migrated=true;
+    }
+  }
+  if(migrated)localStorage.setItem(key,JSON.stringify([...favourites]));
+}catch{}
 function filter(){
   const words=clean($('query').value).split(/\s+/);
   for(const button of filters)button.setAttribute('aria-pressed',button.dataset.group===group);

@@ -97,6 +97,7 @@ The instrument field defaults to `"bass"` for older files. For brass, use the [e
 |---|---|
 | `version`, `id` | Integer 1 and a unique ID of up to 80 letters, digits, underscores or hyphens starting with a letter or digit. |
 | `download_stem` | Optional filename prefix with the same format as `id`. Use it when identifying an existing tune so its URL and favourites stay intact. |
+| `previous_id` | Optional former ID when renaming an existing lesson. The library migrates saved favourites to the current ID. |
 | `song`, `artist`, `bassist`, `performer` | Use a working title if needed. Leave unknown credits empty. A named performer is credited for the recording only. |
 | `video` | Local path. Use forward slashes. A leading ~/ resolves to the user's home folder. |
 | `crop` | [left, top, width, height] in even pixels of the displayed, rotated frame. Analysis prints the frame size. |
@@ -122,6 +123,6 @@ A bar has eight slots numbered 0 through 7. Count “1 & 2 & 3 & 4 &”. The fir
 
 - For a slide off a fretted note toward the nut, `fall_ms` gives the duration of the downward release within `length_ms`. Use at least two written eighths. The MIDI bends down to the open string without a new attack.
 
-[Janet’s take](lessons/Bass-001.json) demonstrates a tie in bar 7, the switch to high frets in bar 9, paired sixteenths in bars 9, 12 and 13, and a sliding release in bar 14. Check the octave against the double dots at fret 12 and the markers above them.
+[Janet’s take](lessons/Smooth-Operator.json) demonstrates a tie in bar 7, the switch to high frets in bar 9, paired sixteenths in bars 9, 12 and 13, and a sliding release in bar 14. Check the octave against the double dots at fret 12 and the markers above them.
 
 This format supports single-note lines. It cannot faithfully encode unpaired sixteenths, chords, triplets, dead notes, alternate tunings, mid-bar clef changes or meter changes. Do not silently quantise those into a different rhythm. The estimated pitches and timings always need musical review.
