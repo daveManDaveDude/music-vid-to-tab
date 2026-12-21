@@ -5,6 +5,8 @@ import re
 from pathlib import Path
 
 TUNING = dict(E=28, A=33, D=38, G=43)
+MAX_FRET = 24
+PITCHES = range(min(TUNING.values()),max(TUNING.values())+MAX_FRET+1)
 TECH = {'F':'Fingerstyle','T':'Thumb slap','P':'Pop','K':'Pick','H':'Hammer-on','R':'Pull-off'}
 ROOT = Path(__file__).resolve().parents[1]
 EXAMPLE = ROOT/'lessons/Fluorescent-Adolescent.json'
@@ -29,17 +31,20 @@ def fields(obj, required, optional, loc):
 def load_lesson(path):
     d=json.loads(Path(path).read_text('utf-8-sig'))
     fields(d,'version id song artist bassist performer video crop meter tuning end_ms bars',
-           'gain_db style sharps review','lesson')
+           'gain_db style sharps flats review','lesson')
     check(d['version']==1 and d['meter']=='4/4' and d['tuning']=='EADG',
           'Version 1 requires 4/4 and four-string EADG tuning')
     d.setdefault('style','Electric bass')
     d.setdefault('gain_db',1)
     d.setdefault('sharps',0)
+    d.setdefault('flats',0)
     for key in ('id','song','artist','bassist','performer','style','video'):
         v=d[key]
-        check(isinstance(v,str) and v.isprintable() and (v.strip() or key in ('artist','bassist')),f'Invalid {key}')
+        check(isinstance(v,str) and v.isprintable() and (v.strip() or key in ('artist','bassist','performer')),f'Invalid {key}')
     check(re.fullmatch('[A-Za-z0-9][A-Za-z0-9_-]{0,79}',d['id']), 'Use a filename-safe id')
     check(type(d['sharps']) is int and 0<=d['sharps']<=4,'sharps must be 0 through 4')
+    check(type(d['flats']) is int and 0<=d['flats']<=4 and not (d['flats'] and d['sharps']),
+          'Use either 0–4 flats or 0–4 sharps')
     check(number(d['gain_db']) and -12<=d['gain_db']<=12,'Invalid gain_db')
     check(isinstance(d['crop'],list) and len(d['crop'])==4 and all(type(v) is int and v>=0 and v%2==0 for v in d['crop']) and min(d['crop'][2:])>=32,'crop needs even x, y, width, height in pixels')
     check(isinstance(d.get('review',[]),list) and not d.get('review'), f"Resolve the review items first: {d.get('review')}")
@@ -60,26 +65,49 @@ def load_lesson(path):
         end=bars[i+1]['start_ms'] if i+1<len(bars) else d['end_ms']
         unit=(end-start)/b['slots']
         check(60<=unit<=1500,f'{loc} invalid timing, check bar boundaries in ms')
-        next_slot=0
+        prev=bars[i-1]['notes'] if i else []
+        next_slot=prev[-1].get('tie_units',0) if prev else 0
         for j,n in enumerate(b['notes']):
             ref=f'{loc} note {j+1}'
-            fields(n,'slot play at_ms length_ms units','tech velocity slide_to',ref)
+            fields(n,'slot play at_ms length_ms units','tech velocity slide_to tie_units fall_ms',ref)
             n.setdefault('tech','F')
             n.setdefault('velocity',95)
             slot=n['slot']
-            check(type(slot) is int and slot>=next_slot and type(n['units']) is int and n['units'] in (1,2,4,8) and slot+n['units']<=b['slots'],ref+' overlapping or invalid written rhythm')
+            check(number(slot) and slot>=next_slot and number(n['units']) and n['units'] in (.5,1,2,3,4,8)
+                  and slot+n['units']<=b['slots'],ref+' overlapping or invalid written rhythm')
+            # A pair occupies one eighth, with no implied sixteenth rests.
+            if n['units']==.5:
+                if type(slot) is int:
+                    after=b['notes'][j+1] if j+1<len(b['notes']) else None
+                    check(isinstance(after,dict) and after.get('slot')==slot+.5 and after.get('units')==.5,
+                          ref+' expected a pair of sixteenths')
+                else:
+                    check(slot%1==.5 and j>0 and b['notes'][j-1]['slot']==slot-.5 and b['notes'][j-1]['units']==.5,
+                          ref+' missing first sixteenth')
+            else:
+                check(type(slot) is int,ref+' expected whole slot')
             next_slot=slot+n['units']
             play=n['play']
-            check(isinstance(play,str) and re.fullmatch('[EADG]([0-9]|1[0-2])',play), ref+' expected string + fret 0–12')
+            check(isinstance(play,str) and re.fullmatch('[EADG](0|[1-9][0-9]?)',play) and int(play[1:])<=MAX_FRET,
+                  ref+f' expected string + fret 0–{MAX_FRET}')
             check(type(n['velocity']) is int and 1<=n['velocity']<=127 and isinstance(n['tech'],str) and n['tech'] in TECH,ref+' invalid velocity or technique')
             at=n['at_ms']
             check(number(at) and start<=at<end and at>last and abs(at-start-slot*unit)<unit*.75,ref+' onset outside its slot or out of order')
             check(number(n['length_ms']) and 15<=n['length_ms'] and at+n['length_ms']<=d['end_ms'],ref+' invalid sounding length')
             check(at>=active.get(play[0],0),ref+' same-string overlap')
             check(at>=active.get(pitch(play),0),ref+' overlapping MIDI pitch')
+            if 'tie_units' in n:
+                tied=n['tie_units']
+                check(type(tied) is int and tied in (1,2,3,4,8) and next_slot==b['slots'] and i+1<len(bars)
+                      and tied<=bars[i+1]['slots'] and at+n['length_ms']>end
+                      and 'slide_to' not in n and 'fall_ms' not in n,ref+' invalid tie into following bar')
+            if 'fall_ms' in n:
+                check('slide_to' not in n and int(play[1:])>0 and number(n['fall_ms'])
+                      and 50<=n['fall_ms']<=n['length_ms'] and n['units']>=2,ref+' invalid falling release')
             if 'slide_to' in n:
                 target=n['slide_to']
-                check(type(target) is int and 0<=target<=12 and abs(target-int(play[1:])) in (1,2) and slot+1<b['slots'] and n['length_ms']>=115,ref+' unsupported slide')
+                check(type(target) is int and 0<=target<=MAX_FRET and abs(target-int(play[1:])) in (1,2) and slot+1<b['slots'] and n['length_ms']>=115 and n['units']>=1,ref+' unsupported slide')
+            if 'slide_to' in n or 'fall_ms' in n:
                 check(all(stop<=at for stop in active.values()),ref+' overlapping slide')
                 if j+1<len(b['notes']):
                     after=b['notes'][j+1]

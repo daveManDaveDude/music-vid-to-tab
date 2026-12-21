@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bass lines — Practice library</title>
+<style>
+:root{
+  color-scheme:light;--paper:#f6f5f1;--ink:#22221f;--orange:#f04b1e;--brick:#bf3611;
+  --muted:#64645e;--line:#deddd7;--mono:Consolas,"SFMono-Regular",monospace;
+  font-family:"Segoe UI",system-ui,sans-serif;color:var(--ink);background:var(--paper);
+  -webkit-font-smoothing:antialiased
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body,h1,h2,p{margin:0}
+button,input,select,a{font:inherit;color:inherit;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button,a,select{cursor:pointer}
+button{background:none;border:0;padding:0}
+a{text-decoration:none}
+:focus-visible{outline:3px solid #ed633c;outline-offset:4px}
+svg{width:20px;height:20px;display:block;flex:none;fill:none;stroke:currentColor;stroke-width:1.85;stroke-linecap:round;stroke-linejoin:round}
+main{width:min(1080px,92%);margin:clamp(32px,7vh,80px) auto 48px}
+header,h1,.search,.toolbar,.filter,.sort,.detail,.stats,.stats span{display:flex;align-items:center}
+header,.detail{justify-content:space-between;gap:16px}
+h1{font-size:clamp(36px,4vw,48px);line-height:1.15;letter-spacing:-.05em;gap:14px;font-weight:750}
+h1 svg{width:43px;height:43px;stroke-width:3.6;color:var(--orange)}
+.search{border:1px solid #d5d4cc;border-radius:13px;background:white;width:min(36%,344px);padding:0 14px;gap:10px;color:var(--muted)}
+.search:focus-within{outline:2px solid var(--orange)}
+input{background:none;outline:0!important;min-width:0;width:100%;height:46px;border:0;color:var(--ink);padding:0}
+input::placeholder{color:#73736d}
+.toolbar{margin:32px 0 26px;border-bottom:1px solid #d6d5cd;gap:30px;color:var(--muted)}
+.filter{gap:8px;font-weight:600;height:54px;position:relative}
+.filter[aria-pressed=true],.filter:hover{color:var(--ink)}
+.filter[aria-pressed=true]::after{content:"";position:absolute;bottom:-1px;left:0;right:0;height:3px;border-radius:4px;background:var(--orange)}
+#count{background:#e8e7e2;border-radius:7px;font-size:14px;min-width:24px;padding:2px 6px;font-variant-numeric:tabular-nums}
+[aria-pressed=true] #count{color:var(--brick);background:#ffe4d6}
+.sort{position:relative;margin-left:auto;font-size:15px;font-weight:600;color:var(--ink)}
+.sort svg{position:absolute;left:0;pointer-events:none}
+.sort svg:last-child{left:auto;right:1px;width:16px}
+select{appearance:none;background:none;border:0;border-radius:4px;height:42px;padding:0 24px 0 28px}
+#tunes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:26px}
+article{position:relative;border-radius:20px;background:#fff;box-shadow:0 0 0 1px #2e2a1a17,0 3px 6px #352a1906,0 12px 28px #40332606;transition:box-shadow .18s}
+article:hover{box-shadow:0 0 0 1px #2e2a1a22,0 8px 25px #352a1914}
+article a{display:block;border-radius:inherit;height:100%}
+.shot{position:relative;aspect-ratio:2.88;background:#2a2825;border-radius:20px 20px 0 0;overflow:hidden}
+img{display:block;width:100%;height:100%;object-fit:cover}
+.heart,time{position:absolute;color:white;background:#151513ab;display:grid;place-items:center}
+.heart{right:13px;top:13px;width:42px;height:42px;border-radius:50%;backdrop-filter:blur(7px)}
+.heart svg{width:23px;height:23px}
+.heart:hover{background:#171716de}
+.heart[aria-pressed=true]{background:#fff;color:var(--orange)}
+.heart[aria-pressed=true] svg{fill:currentColor}
+time{right:15px;bottom:12px;border-radius:6px;padding:4px 7px;font:600 14px var(--mono)}
+.info{padding:21px 25px 24px}
+h2{font-size:clamp(23px,2.2vw,29px);line-height:1.18;letter-spacing:-.04em;font-weight:700;overflow-wrap:anywhere}
+.detail p{color:var(--muted);margin-top:6px;line-height:1.4;overflow-wrap:anywhere}
+.play{display:grid;place-items:center;flex:none;width:50px;height:50px;background:var(--orange);border-radius:50%;color:white;box-shadow:0 3px 7px #de471526;transition:background .15s}
+.play svg{fill:currentColor;width:23px;height:23px}
+a:hover .play{background:#d63b11}
+.stats{gap:22px;flex-wrap:wrap;margin-top:19px;font-size:14px;color:#55554f;font-weight:500}
+.stats span{gap:6px}
+.stats svg{width:18px;height:18px;color:#74746d}
+.opening{margin-top:21px;border-top:1px solid #e9e8e2;padding:27px 0 9px 24px;font:600 16px var(--mono)}
+.strings{height:60px;position:relative;border-inline:1px solid #aeaea6}
+.strings i{position:absolute;width:100%;height:1px;background:#cccac2;top:0}
+.strings i:nth-child(2){top:33.333%}
+.strings i:nth-child(3){top:66.667%}
+.strings i:nth-child(4){top:100%}
+.strings i::before{content:attr(data-string);position:absolute;left:-23px;top:0;transform:translateY(-50%);font:600 14px var(--mono);color:#75756f}
+.strings b{position:absolute;transform:translate(-50%,-50%);background:white;line-height:20px;min-width:19px;text-align:center}
+.strings b:first-of-type{background:var(--orange);color:#fff;border-radius:50%;min-width:23px;line-height:23px}
+#empty{text-align:center;color:var(--muted);padding:60px 0}
+#reset{font-weight:600;color:var(--brick);padding:12px}
+@media(max-width:940px){
+  #tunes{gap:18px}.info{padding:18px}.detail{gap:10px}.detail p{font-size:15px}
+  .stats{gap:12px}.stats span{gap:4px}.play{width:44px;height:44px}
+}
+@media(max-width:760px){
+  main{width:min(92%,540px);margin-top:28px}
+  header{align-items:stretch;flex-direction:column;gap:20px}
+  h1{gap:10px}h1 svg{width:34px;height:34px}
+  .search{width:100%}input{height:42px}
+  .toolbar{margin:12px 0 20px;gap:22px;font-size:15px}
+  #tunes{grid-template-columns:100%;gap:22px}
+  .heart{top:9px;right:9px;width:40px;height:40px}
+  time{right:10px;bottom:9px}
+  .stats{gap:16px;margin-top:14px}
+  .opening{margin-top:17px;padding-top:23px}.strings{height:54px}
+}
+@media(max-width:420px){
+  .toolbar{gap:15px}.filter{gap:5px}.sort{font-size:14px}
+  .sort svg:first-child{display:none}select{padding:0 19px 0 3px}
+  h2{font-size:22px}.info{padding:16px}.stats{gap:11px;font-size:13px}
+  .stats svg{width:16px;height:16px}
+}
+@media(max-width:365px){
+  .filter svg,.stats svg{display:none}h2{font-size:20px}
+  .toolbar{font-size:14px;gap:10px}.detail p{font-size:14px}
+}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1><svg viewBox="0 0 38 38" aria-hidden="true"><path d="M4 15v8m6-13v18m6-24v30m6-22v14m6-19v24m6-16v8"/></svg>Bass lines</h1>
+    <label class="search">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></svg>
+      <input type="search" id="query" aria-label="Search tunes or players" placeholder="Search tunes or players" autocomplete="off">
+    </label>
+  </header>
+  <div class="toolbar" role="group" aria-label="Browse tunes">
+    <button class="filter" id="all" aria-pressed="true">All tunes <span id="count">@COUNT@</span></button>
+    <button class="filter" id="saved" aria-pressed="false">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path id="heart" d="M12 21 3.9 13C-2.2 6.4 6.3-.5 12 6.7 17.7-.5 26.2 6.4 20.1 13Z"/></svg>Favourites
+    </button>
+    <label class="sort">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16M4 12h11M4 19h6"/></svg>
+      <select id="sort" aria-label="Sort tunes by">
+        <option value="title">Title</option><option value="player">Player</option><option value="tempo">Tempo</option>
+      </select>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+    </label>
+  </div>
+  <section id="tunes" aria-label="Bass lessons">
+    <!-- tune -->
+    <article data-id="$id" data-player="$performer" data-bassist="$bassist" data-tempo="$bpm">
+      <a href="${base}index.html" aria-label="Open $title. $credit">
+        <div class="shot"><img src="${base}cover.jpg" loading="lazy" alt=""><time>$time</time></div>
+        <div class="info">
+          <div class="detail">
+            <div><h2>$title</h2><p>$credit</p></div>
+            <span class="play"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.9Q6 2.3 7.6 3.2l13 7.9q1.35.9 0 1.8l-13 7.9Q6 21.7 6 20z"/></svg></span>
+          </div>
+          <div class="stats">
+            <span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.5 8 14 3h-4L4 21h16l-2-6M4.8 18h14.4M12 15l8-12m-2 3 3 2"/></svg>$bpm BPM</span>
+            <span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6m4.5-10v14M12 3v18m4.5-14v10M21 9v6"/></svg>$style</span>
+            <span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 17V5l11-2v12M9 9l11-2"/><ellipse cx="6" cy="18" rx="3" ry="2.5"/><ellipse cx="17" cy="16" rx="3" ry="2.5"/></svg>$notes notes</span>
+          </div>
+          <div class="opening" aria-hidden="true">
+            <div class="strings"><i data-string="G"></i><i data-string="D"></i><i data-string="A"></i><i data-string="E"></i>$preview</div>
+          </div>
+        </div>
+      </a>
+      <button class="heart" aria-label="Favourite $title" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#heart"/></svg></button>
+    </article>
+    <!-- /tune -->
+  </section>
+  <div id="empty" role="status" hidden><p></p><button id="reset">Show all tunes</button></div>
+</main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const cards=Array.from($('tunes').children);
+const key='bass-lines.favourites';
+const clean=text=>text.toLowerCase().replace(/[’']/g,'').trim();
+let favourites=new Set(), savedOnly=false;
+try{favourites=new Set(JSON.parse(localStorage.getItem(key)))}catch{}
+function filter(){
+  const words=clean($('query').value).split(/\s+/);
+  $('all').setAttribute('aria-pressed',!savedOnly);
+  $('saved').setAttribute('aria-pressed',savedOnly);
+  for(const card of cards){
+    const favourite=favourites.has(card.dataset.id);
+    card.querySelector('button').setAttribute('aria-pressed',favourite);
+    const text=clean(card.textContent+' '+card.dataset.bassist);
+    card.hidden=(savedOnly&&!favourite)||!words.every(word=>text.includes(word));
+  }
+  $('empty').hidden=cards.some(card=>!card.hidden);
+  $('empty').querySelector('p').textContent=!cards.length?'No tunes yet.':
+    words[0]?'No matching tunes.':'Select the heart on a tune to save it here.';
+  $('reset').hidden=!cards.length;
+}
+for(const card of cards){
+  card.querySelector('button').onclick=()=>{
+    const id=card.dataset.id;
+    if(favourites.has(id))favourites.delete(id);else favourites.add(id);
+    try{localStorage.setItem(key,JSON.stringify([...favourites]))}catch{}
+    filter();
+  };
+}
+function sort(){
+  const field=$('sort').value;
+  const title=card=>card.querySelector('h2').textContent;
+  cards.sort((a,b)=>{
+    const order=field==='tempo'?a.dataset.tempo-b.dataset.tempo:
+      field==='player'?a.dataset.player.localeCompare(b.dataset.player):0;
+    return order||title(a).localeCompare(title(b));
+  });
+  $('tunes').append(...cards);
+}
+$('all').onclick=()=>{savedOnly=false;filter()};
+$('saved').onclick=()=>{savedOnly=true;filter()};
+$('reset').onclick=()=>{$('query').value='';$('all').click();$('all').focus()};
+$('query').oninput=filter;
+$('sort').onchange=sort;
+sort();
+filter();
+</script>
+</body>
+</html>

@@ -1,0 +1,186 @@
+{
+  "version": 1,
+  "id": "Bass-001",
+  "song": "Untitled 001",
+  "artist": "",
+  "bassist": "",
+  "performer": "Janet",
+  "video": "../unproc-video/_Bass001.mp4",
+  "crop": [
+    0,
+    66,
+    854,
+    294
+  ],
+  "gain_db": 5,
+  "meter": "4/4",
+  "tuning": "EADG",
+  "flats": 1,
+  "style": "Fingerstyle",
+  "end_ms": 28510,
+  "review": [],
+  "bars": [
+    {
+      "start_ms": 205,
+      "notes": [
+        {"slot": 0, "play": "A5", "at_ms": 205, "length_ms": 199, "velocity": 101, "units": 1},
+        {"slot": 1, "play": "A5", "at_ms": 442, "length_ms": 174, "velocity": 89, "units": 1},
+        {"slot": 2, "play": "E3", "at_ms": 677, "length_ms": 233, "velocity": 105, "units": 1},
+        {"slot": 3, "play": "E5", "at_ms": 946, "length_ms": 232, "velocity": 98, "units": 1},
+        {"slot": 5, "play": "A5", "at_ms": 1386, "length_ms": 145, "velocity": 98, "units": 1},
+        {"slot": 6, "play": "E5", "at_ms": 1613, "length_ms": 187, "velocity": 92, "units": 1},
+        {"slot": 7, "play": "E3", "at_ms": 1886, "length_ms": 230, "velocity": 87, "units": 1}
+      ]
+    },
+    {
+      "start_ms": 2120,
+      "notes": [
+        {"slot": 1, "play": "E1", "at_ms": 2338, "length_ms": 172, "velocity": 88, "units": 1},
+        {"slot": 2, "play": "E3", "at_ms": 2573, "length_ms": 199, "velocity": 105, "units": 1},
+        {"slot": 3, "play": "E4", "at_ms": 2790, "length_ms": 225, "velocity": 105, "units": 1},
+        {"slot": 4, "play": "E5", "at_ms": 3041, "length_ms": 363, "velocity": 96, "units": 2},
+        {"slot": 6, "play": "A3", "at_ms": 3519, "length_ms": 181, "velocity": 94, "units": 1},
+        {"slot": 7, "play": "E5", "at_ms": 3724, "length_ms": 188, "velocity": 105, "units": 1}
+      ]
+    },
+    {
+      "start_ms": 3994,
+      "notes": [
+        {"slot": 0, "play": "A5", "at_ms": 3994, "length_ms": 203, "velocity": 106, "units": 1},
+        {"slot": 1, "play": "A5", "at_ms": 4226, "length_ms": 172, "velocity": 97, "units": 1},
+        {"slot": 2, "play": "E3", "at_ms": 4466, "length_ms": 184, "velocity": 112, "units": 1},
+        {"slot": 3, "play": "E5", "at_ms": 4707, "length_ms": 217, "velocity": 100, "units": 1},
+        {"slot": 5, "play": "A5", "at_ms": 5148, "length_ms": 167, "velocity": 102, "units": 1},
+        {"slot": 6, "play": "E5", "at_ms": 5366, "length_ms": 176, "velocity": 107, "units": 1},
+        {"slot": 7, "play": "E3", "at_ms": 5573, "length_ms": 233, "velocity": 95, "units": 1}
+      ]
+    },
+    {
+      "start_ms": 5808,
+      "notes": [
+        {"slot": 1, "play": "E1", "at_ms": 6032, "length_ms": 208, "velocity": 86, "units": 1},
+        {"slot": 2, "play": "E3", "at_ms": 6280, "length_ms": 152, "velocity": 85, "units": 1},
+        {"slot": 3, "play": "E4", "at_ms": 6496, "length_ms": 101, "velocity": 83, "units": 1},
+        {"slot": 4, "play": "E5", "at_ms": 6724, "length_ms": 248, "velocity": 88, "units": 1},
+        {"slot": 5, "play": "D7", "at_ms": 6976, "length_ms": 468, "velocity": 100, "units": 2}
+      ]
+    },
+    {
+      "start_ms": 7688,
+      "notes": [
+        {"slot": 0, "play": "A5", "at_ms": 7688, "length_ms": 168, "velocity": 98, "units": 1},
+        {"slot": 1, "play": "A5", "at_ms": 7902, "length_ms": 184, "velocity": 105, "units": 1},
+        {"slot": 2, "play": "E3", "at_ms": 8136, "length_ms": 190, "velocity": 109, "units": 1},
+        {"slot": 3, "play": "E5", "at_ms": 8360, "length_ms": 218, "velocity": 98, "units": 1},
+        {"slot": 5, "play": "A5", "at_ms": 8782, "length_ms": 154, "velocity": 103, "units": 1},
+        {"slot": 6, "play": "E5", "at_ms": 8991, "length_ms": 210, "velocity": 110, "units": 1},
+        {"slot": 7, "play": "E3", "at_ms": 9236, "length_ms": 226, "velocity": 97, "units": 1}
+      ]
+    },
+    {
+      "start_ms": 9455,
+      "notes": [
+        {"slot": 1, "play": "E1", "at_ms": 9654, "length_ms": 184, "velocity": 91, "units": 1},
+        {"slot": 2, "play": "E3", "at_ms": 9878, "length_ms": 92, "velocity": 86, "units": 1},
+        {"slot": 3, "play": "E4", "at_ms": 10092, "length_ms": 95, "velocity": 88, "units": 1},
+        {"slot": 4, "play": "E5", "at_ms": 10335, "length_ms": 363, "velocity": 97, "units": 2},
+        {"slot": 6, "play": "A3", "at_ms": 10764, "length_ms": 209, "velocity": 94, "units": 1},
+        {"slot": 7, "play": "E5", "at_ms": 11004, "length_ms": 175, "velocity": 108, "units": 1}
+      ]
+    },
+    {
+      "start_ms": 11250,
+      "notes": [
+        {"slot": 0, "play": "A5", "at_ms": 11250, "length_ms": 215, "velocity": 99, "units": 1},
+        {"slot": 1, "play": "A5", "at_ms": 11483, "length_ms": 245, "velocity": 89, "units": 1},
+        {"slot": 3, "play": "A5", "at_ms": 11921, "length_ms": 177, "velocity": 102, "units": 1},
+        {"slot": 4, "play": "E5", "at_ms": 12130, "length_ms": 235, "velocity": 101, "units": 1},
+        {"slot": 5, "play": "A5", "at_ms": 12380, "length_ms": 168, "velocity": 88, "units": 1},
+        {"slot": 6, "play": "E5", "at_ms": 12593, "length_ms": 213, "velocity": 99, "units": 1},
+        {"slot": 7, "play": "E3", "at_ms": 12834, "length_ms": 686, "velocity": 109, "units": 1, "tie_units": 2}
+      ]
+    },
+    {
+      "start_ms": 13055,
+      "notes": [
+        {"slot": 2, "play": "D5", "at_ms": 13522, "length_ms": 158, "velocity": 82, "units": 1},
+        {"slot": 3, "play": "E5", "at_ms": 13748, "length_ms": 696, "velocity": 110, "units": 3}
+      ]
+    },
+    {
+      "start_ms": 15050,
+      "notes": [
+        {"slot": 0, "play": "D12", "at_ms": 15050, "length_ms": 290, "velocity": 95, "units": 1},
+        {"slot": 1, "play": "D14", "at_ms": 15386, "length_ms": 202, "velocity": 91, "units": 1},
+        {"slot": 2, "play": "D15", "at_ms": 15614, "length_ms": 262, "velocity": 95, "units": 1},
+        {"slot": 3, "play": "G12", "at_ms": 15906, "length_ms": 242, "velocity": 87, "units": 1},
+        {"slot": 4, "play": "G14", "at_ms": 16220, "length_ms": 134, "velocity": 91, "units": 0.5},
+        {"slot": 4.5, "play": "G15", "at_ms": 16356, "length_ms": 143, "velocity": 82, "units": 0.5, "tech": "H"},
+        {"slot": 5, "play": "G14", "at_ms": 16501, "length_ms": 345, "velocity": 86, "units": 2, "tech": "R"},
+        {"slot": 7, "play": "G12", "at_ms": 16932, "length_ms": 170, "velocity": 95, "units": 1}
+      ]
+    },
+    {
+      "start_ms": 17165,
+      "notes": [
+        {"slot": 0, "play": "D15", "at_ms": 17173, "length_ms": 197, "velocity": 91, "units": 1},
+        {"slot": 1, "play": "D14", "at_ms": 17409, "length_ms": 319, "velocity": 110, "units": 1},
+        {"slot": 2, "play": "D15", "at_ms": 17770, "length_ms": 220, "velocity": 94, "units": 1},
+        {"slot": 3, "play": "G12", "at_ms": 18064, "length_ms": 218, "velocity": 90, "units": 1},
+        {"slot": 4, "play": "D12", "at_ms": 18315, "length_ms": 569, "velocity": 110, "units": 2},
+        {"slot": 6, "play": "D12", "at_ms": 18986, "length_ms": 215, "velocity": 106, "units": 1},
+        {"slot": 7, "play": "G15", "at_ms": 19208, "length_ms": 274, "velocity": 88, "units": 1}
+      ]
+    },
+    {
+      "start_ms": 19538,
+      "notes": [
+        {"slot": 0, "play": "G14", "at_ms": 19544, "length_ms": 263, "velocity": 91, "units": 1},
+        {"slot": 1, "play": "G12", "at_ms": 19824, "length_ms": 196, "velocity": 94, "units": 1},
+        {"slot": 2, "play": "G14", "at_ms": 20062, "length_ms": 242, "velocity": 92, "units": 1},
+        {"slot": 3, "play": "G15", "at_ms": 20348, "length_ms": 253, "velocity": 82, "units": 1},
+        {"slot": 4, "play": "G14", "at_ms": 20617, "length_ms": 217, "velocity": 89, "units": 1},
+        {"slot": 5, "play": "G12", "at_ms": 20870, "length_ms": 245, "velocity": 94, "units": 1},
+        {"slot": 6, "play": "G14", "at_ms": 21150, "length_ms": 221, "velocity": 91, "units": 1},
+        {"slot": 7, "play": "G15", "at_ms": 21443, "length_ms": 189, "velocity": 88, "units": 1}
+      ]
+    },
+    {
+      "start_ms": 21700,
+      "notes": [
+        {"slot": 0, "play": "G19", "at_ms": 21700, "length_ms": 504, "velocity": 88, "units": 2},
+        {"slot": 2, "play": "G17", "at_ms": 22223, "length_ms": 176, "velocity": 81, "units": 0.5},
+        {"slot": 2.5, "play": "G15", "at_ms": 22423, "length_ms": 100, "velocity": 77, "units": 0.5},
+        {"slot": 3, "play": "G17", "at_ms": 22562, "length_ms": 282, "velocity": 87, "units": 1},
+        {"slot": 4, "play": "G15", "at_ms": 22876, "length_ms": 226, "velocity": 91, "units": 1},
+        {"slot": 5, "play": "G17", "at_ms": 23112, "length_ms": 213, "velocity": 85, "units": 1},
+        {"slot": 6, "play": "G19", "at_ms": 23378, "length_ms": 498, "velocity": 84, "units": 2}
+      ]
+    },
+    {
+      "start_ms": 23890,
+      "notes": [
+        {"slot": 0, "play": "G17", "at_ms": 23902, "length_ms": 168, "velocity": 81, "units": 0.5},
+        {"slot": 0.5, "play": "G15", "at_ms": 24086, "length_ms": 126, "velocity": 82, "units": 0.5},
+        {"slot": 1, "play": "G17", "at_ms": 24238, "length_ms": 252, "velocity": 89, "units": 1},
+        {"slot": 2, "play": "G15", "at_ms": 24510, "length_ms": 241, "velocity": 88, "units": 1},
+        {"slot": 3, "play": "G14", "at_ms": 24836, "length_ms": 258, "velocity": 91, "units": 1},
+        {"slot": 4, "play": "G15", "at_ms": 25134, "length_ms": 237, "velocity": 85, "units": 1},
+        {"slot": 5, "play": "G14", "at_ms": 25380, "length_ms": 206, "velocity": 88, "units": 1},
+        {"slot": 6, "play": "G17", "at_ms": 25658, "length_ms": 195, "velocity": 87, "units": 1},
+        {"slot": 7, "play": "G15", "at_ms": 25896, "length_ms": 243, "velocity": 83, "units": 1}
+      ]
+    },
+    {
+      "start_ms": 26160,
+      "notes": [
+        {"slot": 0, "play": "G14", "at_ms": 26168, "length_ms": 189, "velocity": 92, "units": 1},
+        {"slot": 1, "play": "G12", "at_ms": 26402, "length_ms": 271, "velocity": 97, "units": 1},
+        {"slot": 2, "play": "D15", "at_ms": 26686, "length_ms": 264, "velocity": 101, "units": 1},
+        {"slot": 3, "play": "D14", "at_ms": 26984, "length_ms": 220, "velocity": 105, "units": 1},
+        {"slot": 4, "play": "D15", "at_ms": 27212, "length_ms": 311, "velocity": 102, "units": 1},
+        {"slot": 5, "play": "G14", "at_ms": 27593, "length_ms": 873, "velocity": 98, "units": 3, "fall_ms": 598}
+      ]
+    }
+  ]
+}

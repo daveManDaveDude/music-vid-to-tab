@@ -40,19 +40,21 @@ python -m venv .work/venv
 .\.work\venv\Scripts\python.exe -m pip install -r requirements.txt
 ```
 
-Each build writes to `output/lessons/<id>/`. The self-contained `index.html` includes the cropped hands video and boosted audio, starts with the recording selected and offers the MIDI and PDFs. It has no video download button. The player itself contains the performance, so sharing the HTML shares the recording. A repeat build with the same ID updates those files. An assets-only run leaves any previous HTML untouched. The existing homepage and deployed copy are separate.
+Each build writes to `output/lessons/<id>/`. The self-contained `index.html` includes the cropped hands video and boosted audio, starts with the recording selected and offers the MIDI and PDFs. It has no video download button. The player itself contains the performance, so sharing the HTML shares the recording. A repeat build with the same ID updates those files. An assets-only run leaves any previous HTML untouched.
+
+For a lesson in `lessons/`, the full build also saves a cover image and refreshes the local library from the JSON files. Open the project’s `index.html` and check the new card, its opening tab, the link to the player and the **Library** link back. Keep the templates unchanged when adding a tune. Only publish `dist/` when requested.
 
 ## Lesson format, version 1
 
 | Field | Meaning |
 |---|---|
 | `version`, `id` | Integer 1 and a unique ID of up to 80 letters, digits, underscores or hyphens starting with a letter or digit. |
-| `song`, `artist`, `bassist`, `performer` | Display credits. Use empty strings for unknown artist or original bassist. |
+| `song`, `artist`, `bassist`, `performer` | Use a working title if needed. Leave unknown credits empty. A named performer is credited for the recording only. |
 | `video` | Local path. Use forward slashes. A leading ~/ resolves to the user's home folder. |
 | `crop` | [left, top, width, height] in even pixels of the displayed, rotated frame. Analysis prints the frame size. |
-| `meter`, `tuning` | "4/4" and "EADG". Standard four-string bass, frets 0–12. |
+| `meter`, `tuning` | "4/4" and "EADG". Standard four-string bass, frets 0–24. |
 | `end_ms` | Absolute source time at the end of the final written beat. Allow room for the release. |
-| `style`, `sharps`, `gain_db` | Optional label, number of key-signature sharps (0–4), recording boost (default +1 dB with peak protection). Use 0 sharps for chromatic spelling if appropriate. |
+| `style`, `sharps`, `flats`, `gain_db` | Optional label, key signature (0–4 sharps or flats), recording boost (default +1 dB with peak protection). Use only one nonzero accidental count. |
 | `review` | Optional list of unresolved questions. Clear only when resolved. |
 | `bars` | Ordered array. Each bar has `start_ms`, `notes`, and optionally `slots` (8 by default, 2, 4 or 6 for a partial final bar). Tempo comes from these times. |
 
@@ -63,9 +65,15 @@ A bar has eight slots numbered 0 through 7. Count “1 & 2 & 3 & 4 &”. The fir
 ```
 
 - `play` is string plus fret. E0 is the open E string. A2 and E7 both sound B1. Preserve the observed choice.
-- `units` is the written length in eighths, one of 1, 2, 4 or 8. Gaps are eighth rests. Place one attack per written slot, in order. Do not cross a written bar line.
+- `units` is the written length in eighths. Use 1, 2, 3, 4 or 8. A dotted quarter takes 3. Gaps are eighth rests.
+- For two sixteenths in the same slot, use `units: 0.5` on both. Place the first at a whole slot and the second half a slot later, e.g. 4 and 4.5. Check for hammer-ons and pull-offs at half speed.
+- To hold across a bar line, finish the written note at the bar line and set `tie_units` to the number of eighths held in the next bar. Leave those slots free. Include the entire sustain in `length_ms`. The builder prints a continuation and creates a single MIDI attack.
 - `at_ms` and `length_ms` are the absolute attack and audible duration, in milliseconds. Stop before the next strike of the same string. Do not shift the clock after trimming.
 - `velocity` is 1–127, default 95. Estimate it from relative attack strength. `tech` defaults to F (fingerstyle). T is thumb slap, P pop, K pick, H hammer-on, R pull-off.
 - `slide_to` is an optional destination fret on the same string, one or two frets away. The target appears one slot later. Allow at least 115 ms sounding time and finish before the next attack. The player and MIDI bend the original note.
 
-This format supports single-note lines with an eighth-note grid. It cannot faithfully encode sixteenth-note runs, chords, triplets, ties across bars, dead notes, alternate tunings or meter changes. Do not silently quantise those into a different rhythm. The estimated pitches and timings always need musical review.
+- For a slide off a fretted note toward the nut, `fall_ms` gives the duration of the downward release within `length_ms`. Use at least two written eighths. The MIDI bends down to the open string without a new attack.
+
+[Janet’s take](lessons/Bass-001.json) demonstrates a tie in bar 7, the switch to high frets in bar 9, paired sixteenths in bars 9, 12 and 13, and a sliding release in bar 14. Check the octave against the double dots at fret 12 and the markers above them.
+
+This format supports single-note lines. It cannot faithfully encode unpaired sixteenths, chords, triplets, dead notes, alternate tunings, mid-bar clef changes or meter changes. Do not silently quantise those into a different rhythm. The estimated pitches and timings always need musical review.

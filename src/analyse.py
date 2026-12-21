@@ -5,7 +5,7 @@ import re
 import subprocess
 from pathlib import Path
 import imageio_ffmpeg
-from lesson import ROOT, TUNING, check
+from lesson import ROOT, TUNING, PITCHES, MAX_FRET, check
 
 def probe(path):
     check(path.is_file(),f'No local media at {path}')
@@ -47,12 +47,12 @@ def analyse(path,slug):
     for i in np.argsort(-flux):
         if flux[i]<threshold:break
         if flux[i]==max(flux[max(0,i-12):i+13]):candidates.append((i+3)*5)
-    keys=np.arange(28,56)
+    keys=np.array(PITCHES)
     harmonics=np.arange(1,10)
     indexes=np.rint(440*2**((keys[:,None]-69)/12)*harmonics).astype(int)
     def label(k):
         name='C C# D D# E F F# G G# A A# B'.split()[k%12]+str(k//12-1)
-        return name+' '+'/'.join(f'{s}{k-p}' for s,p in TUNING.items() if 0<=k-p<=12)
+        return name+' '+'/'.join(f'{s}{k-p}' for s,p in TUNING.items() if 0<=k-p<=MAX_FRET)
     with (folder/'attacks.csv').open('w',newline='',encoding='utf8') as f:
         writer=csv.writer(f)
         writer.writerow(['source_ms','rms_db','first_guess','second_guess','third_guess'])

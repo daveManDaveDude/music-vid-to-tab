@@ -6,7 +6,9 @@ Turn a recorded bass performance into an offline practice player, a MIDI file an
 
 ## Try the player
 
-Open the repository’s `index.html` in a browser. The included example is **Fluorescent Adolescent** by Arctic Monkeys. Nick O’Malley played the original bass line. Jack plays the demonstration.
+Open [the library](index.html) in a browser or visit the [live site](https://fluorescent-adolescent-bass-tab.davemandave.chatgpt.site/). Choose **Fluorescent Adolescent** by Arctic Monkeys, played here by Jack, or **Untitled 001**, played by Janet. Nick O’Malley played the original bass line on *Fluorescent Adolescent*.
+
+Search by tune, artist or player, sort by title, player or tempo, and use the heart to save favourites in this browser. Each card shows the opening bar. Select a card to open the player, then choose **Library** to return.
 
 - Hear the recording by default, or switch to the MIDI bass.
 - Watch the player’s hands or the animated fretboard.
@@ -33,13 +35,17 @@ Expect **49 attacks** across eight full bars and a one-beat ending. Look in `out
 
 1. Save the original recording under `recordings/`. Choose a unique ID for the take.
 2. Use [the tune guide](docs/adding-tunes.md) to analyse the clip and create `lessons/<id>.json`. The analyser suggests pitches and attack times. Review those suggestions against the audio and both hands.
-3. Validate and build the JSON. The resulting `output/lessons/<id>/index.html` works offline. A new build leaves the repository homepage and `dist/` alone.
+3. Run `& $python src/build.py lessons/<id>.json` with your chosen ID. This builds the player and refreshes the local library from the JSON files. Open `index.html` to try it. No playlist or manual HTML edits are needed.
 
-**Sharing the HTML shares the recording.** Each generated player embeds cropped video and audio. Git ignores new files in `recordings/`, `.work/` and `output/lessons/`. The repository already contains the demonstration media. To share only notation and playback data, choose the PDFs and MIDI.
+A single build reuses the other players in `dist/lessons/`. With all the original recordings available, use `& $python src/build.py --all` to regenerate every reviewed player. Validation and assets-only exports leave the library unchanged. Publishing is a separate step.
+
+**Sharing a player shares its recording.** Each player embeds cropped video and audio. Git ignores the originals in `recordings/` and `unproc-video/`, plus the working copies in `.work/` and `output/lessons/`. The site under `dist/` includes the players and cover photos. To share only notation and playback data, choose the PDFs and MIDI.
 
 ## Current scope
 
-Version 1 supports single-note lines in 4/4, standard four-string E A D G tuning, frets 0–12 and an eighth-note grid. The MIDI follows the measured attacks and changing bar lengths. The printed rhythm uses the written grid. Sixteenth-note passages, triplets, chords and alternate tunings need additional engine support.
+Version 1 supports single-note lines in 4/4, standard four-string E A D G tuning and frets 0–24. The MIDI follows the measured attacks and changing bar lengths. The printed rhythm uses eighths, paired sixteenths, dotted quarters and longer notes. A held note can tie into the following bar. Triplets, unpaired sixteenths, chords and alternate tunings need additional engine support.
+
+[Janet’s lesson](lessons/Bass-001.json) shows how to follow an opening groove with a high melody. Its working title is *Untitled 001*. To rebuild it locally, run `& $python src/build.py lessons/Bass-001.json` with the matching recording under `unproc-video/`. The new player opens from `output/lessons/Bass-001/index.html`. Add `--assets-only` to generate just the MIDI and PDFs without the recording.
 
 ## Project map
 
@@ -49,6 +55,7 @@ Version 1 supports single-note lines in 4/4, standard four-string E A D G tuning
 | [src/lesson.py](src/lesson.py) | Validates the lesson format, timing, fret choices and review status. |
 | [src/build.py](src/build.py) | Builds MIDI, scores and the self-contained player. |
 | [src/player.html.in](src/player.html.in) | Provides the interactive player template. |
+| [src/library.py](src/library.py) and [src/library.html.in](src/library.html.in) | Discover lessons and render the searchable library. |
 | [tests/test_lessons.py](tests/test_lessons.py) | Checks example timing, a second score and invalid inputs. |
 
 Run the offline tests with `& $python -m unittest discover -s tests -v` after setup.

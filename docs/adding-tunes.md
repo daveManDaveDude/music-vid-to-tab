@@ -54,7 +54,7 @@ Open the copy in a text editor. Replace the example values, including the ID, cr
 
 ## 4. Check the musical details
 
-**Credits.** Use `artist` for the band, `bassist` for the original player and `performer` for the person on camera. Use empty strings for unknown band or bassist. Use the [full example](../lessons/Fluorescent-Adolescent.json) to see repeated bars and slides.
+**Credits.** Use `artist` for the band, `bassist` for the original player and `performer` for the person on camera. Leave unknown credits empty. If the piece is unidentified, give it a working title. See the [first lesson](../lessons/Fluorescent-Adolescent.json) for repeated bars and slides.
 
 **Video.** The `video` path is relative to the JSON file. For a file under `lessons/`, use `../recordings/First-Groove.mov`. Use forward slashes in JSON. Set `crop` to `[left, top, width, height]` in even pixels. The example crop reaches pixel 1760 horizontally and 900 vertically. Check these boundaries against the displayed video dimensions and both hands at the extremes of the riff.
 
@@ -67,7 +67,9 @@ Open the copy in a text editor. Replace the example values, including the ID, cr
 
 In the example, the third fret of the E string lands on beat 2. Its written position is `slot: 2` and its quarter-note length is `units: 2`. Jack could play it a little late and mute it early. The example preserves that feel with `at_ms: 1508` and `length_ms: 415`. A dash in the table means there is no new attack.
 
-Use `units` of 1, 2, 4 or 8 for an eighth, quarter, half or whole note. Unoccupied slots become eighth rests. Start the first bar with a played downbeat. See the [lesson format](../ASTRA.md#lesson-format-version-1) for technique codes, slides and limits. Keep unresolved questions in `review` until checked.
+Use `units` of 1, 2, 3, 4 or 8 for an eighth, quarter, dotted quarter, half or whole note. Two sixteenths share an eighth slot. Give each `units: 0.5` and use successive positions such as 2 and 2.5. Unoccupied slots become eighth rests. Start the first bar with a played downbeat. See the [lesson format](../ASTRA.md#lesson-format-version-1) for technique codes, ties, slides and limits. Keep unresolved questions in `review` until checked.
+
+**High notes.** The engine accepts frets 0–24. Confirm which string is sounding by comparing both hands and the fret markers. In [Janet’s take](../lessons/Bass-001.json) the high D at 21.7 seconds is `G19`. The score changes to treble clef for the upper passage. Electric bass still sounds an octave below the written pitch. A bar spanning both extremes may need a mid-bar clef change, which the builder flags for review.
 
 ## 5. Validate and build
 
@@ -76,24 +78,33 @@ Use `units` of 1, 2, 4 or 8 for an eighth, quarter, half or whole note. Unoccupi
 if ($LASTEXITCODE -eq 0) { & $python src/build.py $lesson }
 ```
 
-The full build writes five files under `output/lessons/<id>/`.
+The full build writes six files under `output/lessons/<id>/`.
 
 | File | Use |
 | --- | --- |
 | `index.html` | Open locally in a browser for synchronised hands, fretboard, tab and score. |
+| `cover.jpg` | Still from the cropped video for the tune’s library card. |
 | `<id>-Bass.mid` | Import into a MIDI player or recording software. |
 | `<id>-Bass-Combined.pdf` | Print the score and fret numbers in alignment. |
 | `<id>-Bass-Tab.pdf` | Print just the tablature. |
-| `<id>-Bass-Sheet-Music.pdf` | Print just the bass-clef score. |
+| `<id>-Bass-Sheet-Music.pdf` | Print just the staff notation. |
 
 To check metadata without video, combine `--check --assets-only`. To export only MIDI and the PDFs, use `--assets-only`. That leaves any older HTML in place. To use a moved recording without changing the JSON, append `--video "D:/Music/First-Groove.mov"` to both the check and build commands.
+
+For a quiet recording, set `gain_db` in the lesson JSON and run the full build again. The default is +1 dB. Janet’s take uses +5 dB. The builder limits gain to protect the peaks, leaving the original recording and MIDI unchanged.
+
+### How the library updates
+
+The full build copies the new player and cover to `dist/lessons/<id>/`. It scans `lessons/*.json` for validated lessons with a built player and cover. The title, credits, style, tempo, duration, note count and opening tab come from the metadata. The ID must be unique even when ignoring case. Lessons with pending review items or missing outputs stay off the list.
+
+Open the project’s `index.html` or serve `dist/` to see the library. Choose the new card and check that **Library** takes you back. The other tunes reuse their existing players, so you only need the recording for the new tune. Run `& $python src/build.py --all` to rebuild all reviewed lessons when their original recordings are available. No build command publishes the site.
 
 ## 6. Play it back
 
 - Compare the first attack, one position change and the final note against the video at half speed. Listen to both the recording and MIDI.
 - Loop a tricky bar. Check that the fret, pitch and highlighted note agree. Confirm the crop includes both hands throughout.
 - Check the page breaks in all three PDFs. In the combined score, each notehead should line up with its fret number.
-- For corrections, edit the JSON and rebuild. Reload the generated HTML. The homepage and any hosted copy are unchanged.
+- For corrections, edit the JSON and rebuild that lesson. Reload the library and open the player to check both. The hosted copy changes only after publication.
 
 ## Troubleshooting
 
@@ -117,3 +128,5 @@ git diff --cached -- $lesson
 ```
 
 The source under `recordings/` and generated folder under `output/lessons/` stay local by default. Someone with only the JSON can rebuild MIDI and PDFs. They need the matching recording to rebuild the interactive player.
+
+When sharing the performance is intended, include the updated `index.html`, `dist/index.html` and `dist/lessons/<id>/` in the commit. Review the contents of `dist/` before publishing. Anyone with the player can access its embedded recording, even though the download links only offer MIDI and PDFs.

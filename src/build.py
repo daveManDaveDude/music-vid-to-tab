@@ -1,4 +1,4 @@
-"""Build an offline player, three printable scores and MIDI from one lesson."""
+"""Build bass lessons, printable scores, MIDI and the local tune library."""
 import argparse
 import array
 import base64
@@ -21,8 +21,9 @@ from reportlab.pdfbase.ttfonts import TTFont
 from reportlab.graphics import renderPDF, renderSVG
 from reportlab.graphics.shapes import Drawing, Group, Ellipse, Line, Path as ShapePath
 
-from lesson import EXAMPLE, ROOT, TECH, check, load_lesson, pitch
+from lesson import EXAMPLE, ROOT, TECH, PITCHES, check, load_lesson, pitch
 from analyse import probe
+from library import discover, refresh_library, tempo
 
 PPQ=960
 
@@ -38,13 +39,15 @@ def midi_bytes(d,title):
     midi.tracks.append(track)
     events=[]
     def add(t,kind,**kw):
-        cls=MetaMessage if kind in ('track_name','set_tempo','time_signature','marker','end_of_track','key_signature') else Message
+        cls=MetaMessage if kind in ('track_name','text','set_tempo','time_signature','marker','end_of_track','key_signature') else Message
         events.append((t,cls(kind,**kw)))
     add(0,'track_name',name=title)
+    if d['performer']:add(0,'text',text='Video performance by '+d['performer'])
     add(0,'time_signature',numerator=4,denominator=4)
     techniques={n['tech'] for b in bars for n in b['notes']}
     add(0,'program_change',program=36 if techniques&{'T','P'} else 34 if 'K' in techniques else 33)
-    for cc,v in [(101,0),(100,0),(6,2),(38,0),(101,127),(100,127)]:
+    bend_range=max([2]+[int(n['play'][1:]) for b in bars for n in b['notes'] if 'fall_ms' in n])
+    for cc,v in [(101,0),(100,0),(6,bend_range),(38,0),(101,127),(100,127)]:
         add(0,'control_change',control=cc,value=v)
     for i,b in enumerate(bars):
         add(i*4*PPQ,'set_tempo',tempo=tempos[i])
@@ -54,10 +57,13 @@ def midi_bytes(d,title):
             ms=n['at_ms']
             stop=ms+n['length_ms']
             add(tick(ms),'note_on',note=key,velocity=n['velocity'])
-            if 'slide_to' in n:
-                shift=n['slide_to']-int(n['play'][1:])
-                for step in range(17):
-                    add(tick(stop-109+step*6),'pitchwheel',pitch=min(8191,shift*256*step))
+            if 'slide_to' in n or 'fall_ms' in n:
+                shift=n.get('slide_to',0)-int(n['play'][1:])
+                span=n.get('fall_ms',109)
+                steps=max(16,round(span/6))
+                for step in range(steps+1):
+                    amount=round(8192*shift*step/(steps*bend_range))
+                    add(tick(stop-span+(span-13)*step/steps),'pitchwheel',pitch=min(8191,amount))
                 add(tick(stop+1),'pitchwheel',pitch=0)
             add(tick(stop),'note_off',note=key,velocity=0)
     add(tick(starts[-1]),'end_of_track')
@@ -69,14 +75,38 @@ def midi_bytes(d,title):
     midi.save(file=stream)
     return stream.getvalue()
 
-def staff_y(key):
-    # Written an octave higher. Spell chromatic notes with sharps.
-    return 15-5*((key//12-3)*7+[0,0,1,1,2,3,3,4,4,5,5,6][key%12]-2)
+FLATS=(10,3,8,1)
+
+def staff_y(key,flats=0):
+    # Electric bass is written an octave higher. Treble clef adds 60 below.
+    step=[0,0,1,1,2,3,3,4,4,5,5,6][key%12]+(key%12 in FLATS[:flats])
+    return 15-5*((key//12-3)*7+step-2)
+
+def written_bars(d):
+    # Expand only the printed score. A tie never adds a MIDI attack.
+    bars=[]
+    carry=[]
+    for source in d['bars']:
+        notes=carry+source['notes']
+        carry=[dict(slot=0,play=n['play'],units=n['tie_units'],tied=True)
+               for n in notes if 'tie_units' in n]
+        columns=sorted(set(range(source['slots'])) | {n['slot'] for n in notes})
+        bars.append(dict(source,notes=notes,columns=columns))
+    for i,bar in enumerate(bars):
+        keys=[pitch(n['play']) for n in bar['notes']]
+        keys.extend(pitch(n['play'][0]+str(n['slide_to'])) for n in bar['notes'] if 'slide_to' in n)
+        bar['treble']=max(keys,default=0)>=53
+        if bar['treble'] and min(keys)<47:
+            raise ValueError(f'Bar {i+1} needs a mid-bar clef change')
+        bar['clef']=(-1 if i==0 else -2)-(2 if bar['treble'] else 0)
+    return bars
 
 def engraving(d,index):
     bars=d['bars']
     header=index<0
-    width=(96 if index==-1 else 76) if header else 26*bars[index]['slots']
+    first=index in (-1,-3)
+    treble=index in (-3,-4) if header else bars[index]['treble']
+    width=(96 if first else 76) if header else 26*len(bars[index]['columns'])
     drawing = Drawing(width, 104)
     ink = HexColor('#20211e')
     def line(x,y,u,v,weight=1):
@@ -99,16 +129,34 @@ def engraving(d,index):
     def sharp(x,y):
         for dx in (-2,2):line(x+dx,y-11-dx*.24,x+dx,y+11-dx*.24,.95)
         for dy in (-4,4):line(x-4.2,y+dy+1.3,x+4.2,y+dy-1.3,2.5)
+    def flat(x,y):
+        line(x-2,y-13,x-2,y+5,1.2)
+        shape([(x-2,y-1),(x+3,y-7,x+9,y-1,x-2,y+5),
+               (x+5,y-1,x+1,y-4,x-2,y+1)])
+    signature=([0,15,-5,10] if treble else [10,25,5,20])[:d['sharps']]
+    flat_signature=([20,5,25,10] if treble else [30,15,35,20])[:d['flats']]
+    def position(key):
+        return staff_y(key,d['flats'])+(60 if treble else 0)
     if header:
         line(0,0,0,40,1.2)
-        # Bass clef, then F sharp, C sharp, G sharp and D sharp.
-        shape([(6,10),(6,-4,28,-5,28,10),(28,21,15,30,4,34),
-               (16,26,22,19,22,10),(22,-1,10,-2,8,9)])
-        oval(10,10,4,4)
-        for y in (5,15): oval(33,y,1.8,1.8)
-        for j,y in enumerate([10,25,5,20][:d['sharps']]):
-            sharp(42+j*9,y)
-        if index==-1:
+        if treble:
+            # G clef curls around the second line from the bottom.
+            shape([(18,35),(7,30,12,19,21,19),(37,19,37,42,20,42),
+                   (7,42,0,29,8,17),(13,9,28,0,25,-10),
+                   (23,-13,15,-5,17,5),(26,50),
+                   (29,64,11,66,10,56),(11,56),(13,64,27,62,24,50),
+                   (15,4),(13,-6,17,-16,23,-18),(34,0,18,9,12,19),
+                   (2,32,12,40,20,40),(32,40,31,23,21,23),
+                   (15,23,12,31,18,35)])
+            oval(14,56,4,4)
+        else:
+            shape([(6,10),(6,-4,28,-5,28,10),(28,21,15,30,4,34),
+                   (16,26,22,19,22,10),(22,-1,10,-2,8,9)])
+            oval(10,10,4,4)
+            for y in (5,15): oval(33,y,1.8,1.8)
+        for j,y in enumerate(signature):sharp(42+j*9,y)
+        for j,y in enumerate(flat_signature):flat(42+j*9,y)
+        if first:
             for y in (1,21):
                 shape([(79,y+12),(86,y),(90,y),(80.5,y+12),(92,y+12),(92,y+14),(79,y+14)])
                 shape([(86,y+8),(90,y+4),(90,y+18),(86,y+18)])
@@ -119,39 +167,48 @@ def engraving(d,index):
         line(width-8,0,width-8,40)
     bar=bars[index]
     notes={n['slot']:n for n in bar['notes']}
-    signature=[10,25,5,20][:d['sharps']]
     altered={}
     stems={}
     def head(x,key,size=1,whole=False):
-        y=staff_y(key)
+        y=position(key)
         for ly in (range(-10,y-1,-10) if y<0 else range(50,y+1,10)):
             line(x-9,ly,x+9,ly,1.15)
-        raised=key%12 in (1,3,6,8,10)
-        if raised!=altered.get(y,any((y-v)%35==0 for v in signature)):
-            if raised:sharp(x-10,y)
+        accidental=-1 if key%12 in FLATS[:d['flats']] else int(key%12 in (1,3,6,8,10))
+        default=any((y-v)%35==0 for v in signature)-any((y-v)%35==0 for v in flat_signature)
+        if accidental!=altered.get(y,default):
+            if accidental==1:sharp(x-10,y)
+            elif accidental==-1:flat(x-10,y)
             else:
                 line(x-12,y-10,x-12,y+4)
                 line(x-8,y-4,x-8,y+10)
                 for delta in (-3,3):line(x-12,y+delta+1,x-8,y+delta-1,1.8)
-        altered[y]=raised
+        altered[y]=accidental
         oval(x,y,6.4*size,4.45*size,21)
         if whole:
             drawing.add(Ellipse(x,74-y,4.4,2.3,fillColor=HexColor('#ffffff'),strokeColor=None))
     occupied=set()
     for slot,n in notes.items():
-        x=13+26*slot
+        x=13+26*bar['columns'].index(slot)
         key=pitch(n['play'])
-        y=staff_y(key)
+        y=position(key)
         head(x,key,whole=n['units']>=4)
-        occupied.update(range(slot,slot+n['units']))
+        occupied.update(c for c in bar['columns'] if slot<=c<slot+n['units'])
         if n['units']<8:stems[slot]=(x,y)
+        if n['units']==3:oval(x+11,y-5 if y%10==0 else y,1.7,1.7)
+        if 'tie_units' in n or n.get('tied'):
+            sign=1 if y>20 else -1
+            a,b=(0,x-2) if n.get('tied') else (x+2,width)
+            tip,mid=y+sign*6,y+sign*10
+            shape([(a,mid),(a,mid,b-4,mid,b,tip),(b-5,mid+sign*2,a,mid+sign*2,a,mid)]
+                  if n.get('tied') else [(a,tip),(a+4,mid,b,mid,b,mid),(b,mid+sign*2,a+5,mid+sign*2,a,tip)])
+        if 'fall_ms' in n:line(x+15,y+3,x+39,y+18,1.6)
         if 'slide_to' in n:
             dest=key+n['slide_to']-int(n['play'][1:])
-            target_y=staff_y(dest)
+            target_y=position(dest)
             line(x+8,y+(.8 if target_y>=y else -.8),x+20,target_y,1.3)
             head(x+26,dest,.67)
-    for slot in range(bar['slots']):
-        x=13+26*slot
+    for col,slot in enumerate(bar['columns']):
+        x=13+26*col
         if slot not in occupied:
             oval(x-2,16,2.5,2.5)
             line(x-2,18,x+4,15,1.3)
@@ -159,13 +216,15 @@ def engraving(d,index):
         if slot not in stems:continue
         _,y=stems.pop(slot)
         eighth=notes[slot]['units']==1
-        if eighth and slot%2==0 and slot+1 in stems and notes[slot+1]['units']==1:
-            u,v=stems.pop(slot+1)
+        pair=notes[slot]['units']==.5
+        if pair or (eighth and slot%2==0 and slot+1 in stems and notes[slot+1]['units']==1):
+            u,v=stems.pop(slot+(.5 if pair else 1))
             down=(y+v)<=40
             sign=-1 if down else 1
             beam=max(y,v)+30 if down else min(y,v)-30
             for px,py in [(x,y),(u,v)]:line(px+sign*5.55,py-sign,px+sign*5.55,beam,1.25)
             line(x+sign*5.55-.6,beam,u+sign*5.55+.6,beam,4.6)
+            if pair:line(x+sign*5.55-.6,beam+sign*8,u+sign*5.55+.6,beam+sign*8,4)
         else:
             sign=1 if y>20 else -1
             sx=x+sign*5.55
@@ -177,9 +236,12 @@ def engraving(d,index):
     return drawing
 
 def systems(bars):
-    rows=[list(range(i,min(i+2,len(bars)))) for i in range(0,len(bars),2)]
-    if len(rows)>1 and len(rows[-1])==1 and bars[-1]['slots']<=4:
-        rows[-2].extend(rows.pop())
+    rows=[]
+    for i,bar in enumerate(bars):
+        ending=i==len(bars)-1 and bar.get('slots',8)<=4
+        if not rows or bar.get('treble')!=bars[i-1].get('treble') or (len(rows[-1])==2 and not ending):
+            rows.append([])
+        rows[-1].append(i)
     return rows
 
 def pdf_bytes(d,title,art,kind,bpm):
@@ -188,7 +250,8 @@ def pdf_bytes(d,title,art,kind,bpm):
     c=Canvas(stream,pagesize=A4,pageCompression=1)
     c.setTitle(title)
     c.setAuthor(d['artist'] or d['performer'])
-    c.setSubject(f"Electric bass • {kind} • Video performance by {d['performer']}")
+    credit='Video performance by '+d['performer'] if d['performer'] else 'Performer unknown'
+    c.setSubject(f"Electric bass • {kind} • {credit}")
     ink='#1B1D21'; gray='#59626A'; rule='#D4D7D7'; accent='#C74019'
     def txt(x,y,s,sz=10,f='Text',color=ink,align='left',limit=515):
         c.setFillColor(HexColor(color))
@@ -199,8 +262,10 @@ def pdf_bytes(d,title,art,kind,bpm):
         c.line(x,h-y,u,h-v)
     bars=d['bars']
     rows=systems(bars)
-    used={n['tech'] for b in bars for n in b['notes']}
+    used={n.get('tech') for b in bars for n in b['notes']}
     legend='      '.join(f'{code}  {name}' for code,name in TECH.items() if code in used)
+    if kind!='Sheet music' and any(n.get('tied') for b in bars for n in b['notes']):legend+='      ( )  Hold previous note'
+    if any('fall_ms' in n for b in bars for n in b['notes']):legend+='      \\  Slide off'
     for page in range(0,len(rows),4):
         for j,a in enumerate([3,6,10,5,8,3]):
             line(41+j*4,42+a,41+j*4,42-a,accent,2.7)
@@ -209,13 +274,13 @@ def pdf_bytes(d,title,art,kind,bpm):
         txt(38,84,title,22,'Strong')
         txt(w-39,113,f'4/4     •     ≈ {bpm} BPM',10.5,'Bold',ink,'right')
         txt(39,113,'Standard tuning   E A D G',10.5,'Bold',gray)
-        txt(w/2+12,113,'Video performance by '+d['performer'],10.5,'Text',gray,'mid',190)
+        txt(w/2+12,113,credit,10.5,'Text',gray,'mid',190)
         line(39,129,w-39,129,ink,1.3)
         for row,group in enumerate(rows[page:page+4]):
             y=168+row*153
             show_staff=kind!='Bass tab'
             show_tab=kind!='Sheet music'
-            prefix=(-1 if group[0]==0 else -2)
+            prefix=bars[group[0]]['clef']
             lead=art[prefix].width if show_staff else 26
             scale=min(1.15,(w-78)/(lead+sum(art[i].width for i in group)))
             x=39
@@ -244,19 +309,21 @@ def pdf_bytes(d,title,art,kind,bpm):
                     c.rect(cx-7,h-cy-5,14,10,fill=1,stroke=0)
                     txt(cx,cy+3.5,str(num),11,'Mono',ink,'mid')
                 for n in bars[i]['notes']:
-                    cx=x+(13+26*n['slot'])*scale
+                    cx=x+(13+26*bars[i]['columns'].index(n['slot']))*scale
                     play=n['play']
                     if show_tab:
                         cy=tab+gap*'GDAE'.index(play[0])
-                        digit(cx,cy,play[1:])
+                        digit(cx,cy,'('+play[1:]+')' if n.get('tied') else play[1:])
+                        if 'fall_ms' in n:line(cx+9,cy-3,cx+26*scale,cy+5,accent,1.2)
                         if 'slide_to' in n:
                             digit(cx+26*scale,cy,n['slide_to'])
                             slope=3 if n['slide_to']<int(play[1:]) else -3
                             line(cx+7,cy-slope,cx+26*scale-7,cy+slope,accent,1)
-                    txt(cx,y+(117 if show_staff and show_tab else 82),n['tech'],8,'Bold',accent,'mid')
+                    txt(cx,y+(117 if show_staff and show_tab else 82),n.get('tech',''),8,'Bold',accent,'mid')
                 if not show_staff:
-                    for k in range(bars[i]['slots']):
-                        txt(x+(13+26*k)*scale,y+100,'&' if k%2 else str(1+k//2),9,'Text',gray,'mid')
+                    for col,k in enumerate(bars[i]['columns']):
+                        count=[str(int(k//2)+1),'e','&','a'][int(k*2)%4]
+                        txt(x+(13+26*col)*scale,y+100,count,9,'Text',gray,'mid')
                 x+=width
             if show_tab:
                 line(x,tab,x,tab+gap*3,ink,2 if group[-1]==len(bars)-1 else 1)
@@ -293,10 +360,18 @@ def media(d,movie):
     x,y,w,h=d['crop']
     with tempfile.TemporaryDirectory() as folder:
         clip=Path(folder)/'hands.mp4'
-        subprocess.run(source+['-map','0:v:0','-an','-vf',f'crop={w}:{h}:{x}:{y},setsar=1',
-                              '-map_metadata','-1','-c:v','libx264','-crf','18','-pix_fmt','yuv420p',
+        webm=clip.with_suffix('.webm')
+        cover=clip.with_suffix('.jpg')
+        video=source+['-map','0:v:0','-an','-map_metadata','-1']
+        crop=f'crop={w}:{h}:{x}:{y},setsar=1'
+        subprocess.run(video+['-vf',crop,'-c:v','libx264','-crf','18','-pix_fmt','yuv420p',
                               '-g','30','-movflags','+faststart',clip],check=True)
-        return buf.getvalue(),peaks,clip.read_bytes()
+        # Compact alternative for viewers without an H.264 decoder.
+        subprocess.run(video+['-vf',crop+",scale='min(640,iw)':-2",'-c:v','libvpx-vp9',
+                              '-pix_fmt','yuv420p','-g','30','-row-mt','1','-threads','4',
+                              '-speed','4','-b:v','0','-crf','35',webm],check=True)
+        subprocess.run(video+['-vf',crop,'-ss',str(length*.16),'-frames:v','1','-q:v','3',cover],check=True)
+        return buf.getvalue(),peaks,clip.read_bytes(),webm.read_bytes(),cover.read_bytes()
 
 def encode(data):
     return base64.b64encode(data).decode('ascii')
@@ -304,25 +379,33 @@ def encode(data):
 def build(d,movie,out,assets_only):
     bars=d['bars']
     first=bars[0]['start_ms']
-    bpm=round(30000*sum(b['slots'] for b in bars)/(d['end_ms']-first))
+    bpm=tempo(d)
     title=d['song']+' — '+(d['bassist']+'’s bass line' if d['bassist'] else 'Bass line')
     for label,font in [('Text','segoeui'),('Bold','segoeuib'),('Strong','seguibl'),('Mono','consolab')]:
         pdfmetrics.registerFont(TTFont(label,'C:/Windows/Fonts/'+font+'.ttf'))
-    art={i:engraving(d,i) for i in range(-2,len(bars))}
     files={'MID':midi_bytes(d,title)}
+    bars=written_bars(d)
+    d=dict(d,bars=bars)
+    art={i:engraving(d,i) for i in range(-4,len(bars))}
     for code,kind in [('PDF','Bass tab'),('SCORE','Sheet music'),('COMBINED','Sheet music + tab')]:
         files[code]=pdf_bytes(d,title,art,kind,bpm)
     names={key:d['id']+'-Bass'+suffix for key,suffix in
            [('MID','.mid'),('PDF','-Tab.pdf'),('SCORE','-Sheet-Music.pdf'),('COMBINED','-Combined.pdf')]}
     if not assets_only:
-        wav,peaks,video=media(d,movie)
-        public=[dict(start=(b['start_ms']-first)/1000, slots=b['slots'],
-                     notes=[[n['slot'],n['play'],TECH[n['tech']],n['units']] for n in b['notes']]) for b in bars]
+        wav,peaks,video,webm,cover=media(d,movie)
+        public=[dict(start=(b['start_ms']-first)/1000, slots=b['slots'],columns=b['columns'],clef=b['clef'],
+                     notes=[[n['slot'],n['play'],TECH.get(n.get('tech'),'Hold'),n['units'],
+                             'tie' if n.get('tied') else 'fall' if 'fall_ms' in n else ''] for n in b['notes']]) for b in bars]
+        player=html.escape(d['performer'])
         values={'TITLE':html.escape(title),'ARTIST':html.escape(d['artist']+' · ' if d['artist'] else ''),
-                'PLAYER':html.escape(d['performer']),'BPM':str(bpm),'LESSON':json.dumps(public),
+                'CREDIT':'Video performance by '+player if player else 'Performer unknown',
+                'HANDS':player+'’s hands' if player else 'Hands',
+                'TAKE':player+'’s take' if player else 'Recording',
+                'PLAYER':player or 'Performer','BPM':str(bpm),'LESSON':json.dumps(public),
                 'ART':json.dumps({i:encode(renderSVG.drawToString(img).encode()) for i,img in art.items()}),
-                'STAFF_Y':json.dumps({i:staff_y(i) for i in range(28,56)}),
-                'VIDEO':encode(video),'WAV':encode(wav),'WAVEFORM':json.dumps(peaks)}
+                'STAFF_Y':json.dumps({i:staff_y(i,d['flats']) for i in PITCHES}),
+                'FLATS':json.dumps(FLATS[:d['flats']]),
+                'VIDEO':encode(video),'WEBM':encode(webm),'WAV':encode(wav),'WAVEFORM':json.dumps(peaks)}
         values.update({k:encode(v) for k,v in files.items()})
         values.update({k+'_NAME':v for k,v in names.items()})
         template=(ROOT/'src/player.html.in').read_text('utf8')
@@ -333,25 +416,36 @@ def build(d,movie,out,assets_only):
         (out/names[key]).write_bytes(data)
     if not assets_only:
         (out/'index.html').write_text(page,'utf8')
+        (out/'cover.jpg').write_bytes(cover)
     print('Built',out)
 
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('lesson',nargs='?',type=Path,default=EXAMPLE)
+    parser.add_argument('lesson',nargs='?',type=Path,help='Lesson JSON (default: worked example)')
+    parser.add_argument('--all',action='store_true',help='Build every reviewed tune in lessons/')
     parser.add_argument('--video',type=Path,help='Local source override')
     parser.add_argument('--check',action='store_true',help='Validate only')
     parser.add_argument('--assets-only',action='store_true',help='MIDI and PDF only. No movie required.')
     args=parser.parse_args()
-    d=load_lesson(args.lesson)
-    movie=(args.video or args.lesson.parent/Path(d['video']).expanduser()).expanduser().resolve()
-    if not args.assets_only:
-        width,height,length=probe(movie)
-        x,y,w,h=d['crop']
-        check(x+w<=width and y+h<=height,f'Crop outside displayed {width}x{height}')
-        check(d['end_ms']<=length+10,'Lesson ends after video')
-    print(d['song'],len(d['bars']),'bars including any partial ending,',sum(len(b['notes']) for b in d['bars']),'attacks')
-    if not args.check:
-        build(d,movie,ROOT/'output'/'lessons'/d['id'],args.assets_only)
+    if args.all and (args.lesson or args.video):
+        parser.error('Use --all without a lesson path or video override')
+    path=(args.lesson or EXAMPLE).resolve()
+    update_home=not (args.assets_only or args.check) and (args.all or path.parent==ROOT/'lessons')
+    library=discover(ROOT/'lessons',strict=args.check) if args.all or update_home else {}
+    selected=library if args.all else {path:library.get(path) or load_lesson(path)}
+    for path,d in selected.items():
+        written_bars(d)
+        movie=(args.video or path.parent/Path(d['video']).expanduser()).expanduser().resolve()
+        if not args.assets_only:
+            width,height,length=probe(movie)
+            x,y,w,h=d['crop']
+            check(x+w<=width and y+h<=height,f'Crop outside displayed {width}x{height}')
+            check(d['end_ms']<=length+10,'Lesson ends after video')
+        print(d['song'],len(d['bars']),'bars including any partial ending,',sum(len(b['notes']) for b in d['bars']),'attacks')
+        if not args.check:
+            build(d,movie,ROOT/'output'/'lessons'/d['id'],args.assets_only)
+    if update_home:
+        refresh_library(ROOT,library.values(),selected.values())
 
 if __name__=='__main__':
     try:main()
