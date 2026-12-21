@@ -91,6 +91,8 @@ The full build writes six files under `output/lessons/<id>/`.
 | `<id>-Bass-Tab.pdf` | Print just the tablature. |
 | `<id>-Bass-Sheet-Music.pdf` | Print just the staff notation. |
 
+When you identify a previously untitled performance, keep its `id` so existing links and favourites still work. Update the song and credits and set `download_stem` to replace the ID in the download filenames. For example, [Janet’s Smooth Operator lesson](../lessons/Bass-001.json) keeps `Bass-001` and uses `"download_stem": "Smooth-Operator"` to produce `Smooth-Operator-Bass.mid` and matching PDFs.
+
 To check metadata without video, combine `--check --assets-only`. To export only MIDI and the PDFs, use `--assets-only`. That leaves any older HTML in place. To use a moved recording without changing the JSON, append `--video "D:/Music/First-Groove.mov"` to both the check and build commands.
 
 For a quiet recording, set `gain_db` in the lesson JSON and run the full build again. The default is +1 dB. Janet’s take uses +5 dB. The builder limits gain to protect the peaks, leaving the original recording and MIDI unchanged.

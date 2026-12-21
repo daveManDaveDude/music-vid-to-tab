@@ -48,6 +48,7 @@ def midi_bytes(d,title):
         cls=MetaMessage if kind in ('track_name','text','set_tempo','time_signature','marker','end_of_track','key_signature') else Message
         events.append((t,cls(kind,**kw)))
     add(0,'track_name',name=title)
+    if d['artist']:add(0,'text',text='Original recording by '+d['artist'])
     if d['performer']:add(0,'text',text='Video performance by '+d['performer'])
     add(0,'time_signature',numerator=int(d['meter'][0]),denominator=4)
     techniques={n.get('tech') for b in bars for n in b['notes']}
@@ -470,7 +471,8 @@ def bass_score(d,title,bpm,files):
     art={i:engraving(d,i) for i in range(-4,len(bars))}
     for code,kind in [('PDF','Bass tab'),('SCORE','Sheet music'),('COMBINED','Sheet music + tab')]:
         files[code]=pdf_bytes(d,title,art,kind,bpm)
-    names={key:d['id']+'-Bass'+suffix for key,suffix in
+    stem=d.get('download_stem',d['id'])+'-Bass'
+    names={key:stem+suffix for key,suffix in
            [('MID','.mid'),('PDF','-Tab.pdf'),('SCORE','-Sheet-Music.pdf'),('COMBINED','-Combined.pdf')]}
     public=[dict(start=(b['start_ms']-first)/1000, slots=b['slots'],columns=b['columns'],clef=b['clef'],
                  notes=[[n['slot'],n['play'],TECH.get(n.get('tech'),'Hold'),n['units'],
@@ -482,7 +484,7 @@ def bass_score(d,title,bpm,files):
 def brass_score(d,title,bpm,files):
     first=d['bars'][0]['start_ms']
     instrument=d['instrument']
-    stem=d['id']+'-'+instrument.title()
+    stem=d.get('download_stem',d['id'])+'-'+instrument.title()
     names={'MID':stem+'.mid'}
     parts={}
     for clef in ('treble','bass'):

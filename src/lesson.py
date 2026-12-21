@@ -42,7 +42,7 @@ def load_lesson(path):
     brass=instrument in PROGRAMS
     extra={'bass':'','euphonium':' valve_count notation','trombone':' notation'}
     fields(d,'version instrument id song artist performer video crop meter end_ms bars'+('' if brass else ' bassist tuning'),
-           'gain_db style sharps flats review'+extra[instrument],'lesson')
+           'gain_db style sharps flats review download_stem'+extra[instrument],'lesson')
     check(d['version']==1,'Unknown lesson version')
     if brass:
         check(d['meter'] in ('2/4','3/4','4/4'),'Brass supports 2/4, 3/4 or 4/4')
@@ -59,7 +59,10 @@ def load_lesson(path):
     for key in ('id','song','artist','performer','style','video') + (() if brass else ('bassist',)):
         v=d[key]
         check(isinstance(v,str) and v.isprintable() and (v.strip() or key in ('artist','bassist','performer')),f'Invalid {key}')
-    check(re.fullmatch('[A-Za-z0-9][A-Za-z0-9_-]{0,79}',d['id']), 'Use a filename-safe id')
+    for field in ('id','download_stem'):
+        if field in d:
+            check(isinstance(d[field],str) and re.fullmatch('[A-Za-z0-9][A-Za-z0-9_-]{0,79}',d[field]),
+                  f'Use a filename-safe {field}')
     check(type(d['sharps']) is int and 0<=d['sharps']<=4,'sharps must be 0 through 4')
     check(type(d['flats']) is int and 0<=d['flats']<=4 and not (d['flats'] and d['sharps']),
           'Use either 0–4 flats or 0–4 sharps')

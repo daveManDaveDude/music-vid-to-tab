@@ -62,8 +62,18 @@ class Lessons(unittest.TestCase):
 
     def test_high_register_lesson(self):
         self.lesson=load_lesson(ROOT/'lessons/Bass-001.json')
+        self.assertEqual(self.lesson['id'],'Bass-001')
+        self.assertEqual(self.lesson['song'],'Smooth Operator')
+        self.assertEqual(self.lesson['artist'],'Sade')
+        self.assertEqual(self.lesson['bassist'],'Paul Spencer Denman')
         self.assertEqual(self.lesson['performer'],'Janet')
         self.assert_outputs()
+        self.assertEqual({p.name for p in self.folder.glob('*.pdf')},
+                         {f'Smooth-Operator-Bass-{part}.pdf' for part in ('Combined','Tab','Sheet-Music')})
+        track=mido.MidiFile(self.folder/'Smooth-Operator-Bass.mid',charset='utf-8').tracks[0]
+        self.assertEqual(track.name,'Smooth Operator — Paul Spencer Denman’s bass line')
+        self.assertEqual([e.text for e in track if e.type=='text'],
+                         ['Original recording by Sade','Video performance by Janet'])
         bars=written_bars(self.lesson)
         self.assertEqual(len(bars),14)
         self.assertTrue(bars[7]['notes'][0]['tied'])
@@ -107,7 +117,8 @@ class Lessons(unittest.TestCase):
         self.assertEqual(systems(written_bars(self.validated())),[[0],[1]])
 
     def test_review_and_bad_values(self):
-        for key,value in [('review',['check octave']),('crop',[0,1,45,40]),('meter','3/4'),('id','../test')]:
+        for key,value in [('review',['check octave']),('crop',[0,1,45,40]),('meter','3/4'),('id','../test'),
+                          ('download_stem','../test'),('download_stem',42)]:
             with self.subTest(key=key), self.assertRaises(ValueError):
                 self.lesson=load_lesson(EXAMPLE)
                 self.lesson[key]=value

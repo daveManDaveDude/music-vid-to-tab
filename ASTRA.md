@@ -96,6 +96,7 @@ The instrument field defaults to `"bass"` for older files. For brass, use the [e
 | Field | Meaning |
 |---|---|
 | `version`, `id` | Integer 1 and a unique ID of up to 80 letters, digits, underscores or hyphens starting with a letter or digit. |
+| `download_stem` | Optional filename prefix with the same format as `id`. Use it when identifying an existing tune so its URL and favourites stay intact. |
 | `song`, `artist`, `bassist`, `performer` | Use a working title if needed. Leave unknown credits empty. A named performer is credited for the recording only. |
 | `video` | Local path. Use forward slashes. A leading ~/ resolves to the user's home folder. |
 | `crop` | [left, top, width, height] in even pixels of the displayed, rotated frame. Analysis prints the frame size. |
