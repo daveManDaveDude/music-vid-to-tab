@@ -1,0 +1,93 @@
+/* Full landscape take above the slide, with a separate scrolling score. */
+@media(min-height:511px),(orientation:portrait){
+  main{width:min(96%,clamp(380px,61dvh,646px));
+    grid-template-rows:auto minmax(0,max-content) minmax(clamp(146px,25dvh,194px),1fr)}
+  .player{min-height:0;display:flex;flex-direction:column}
+  .stage{min-height:0}
+  .controls,.loop-on{flex:none}
+}
+.stage{flex-direction:column;height:auto}
+#hands{width:100%;max-width:none;min-height:0;aspect-ratio:854/480;height:auto;max-height:34dvh;flex:auto}
+.guide{display:grid;grid-template: auto auto / 1fr auto;align-items:center;flex:none;gap:4px 8px;
+  background:radial-gradient(ellipse at 32% 65%,#383936,#202220 78%);padding:9px 16px 6px}
+.now{justify-content:start;gap:10px;padding:0;min-width:0}
+#pitch{font-size:clamp(22px,3.2dvh,31px);font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+#position{font-size:clamp(14px,1.9dvh,18px);color:#ff9c71}
+.partial,.next{font-size:14px;color:#d5d6d1;font-weight:500}
+.partial:not(:empty){padding-left:10px;border-left:1px solid #ffffff47;line-height:1}
+.next{grid-area:1/2;display:flex;gap:8px;border:0;padding:0}
+#upcoming{align-items:center;gap:7px;font:600 16px "Segoe UI",system-ui,sans-serif}
+.destination{min-width:24px;padding:0 4px;height:24px;display:grid;place-items:center;
+  font-size:14px;border-radius:50px;border:1px solid #ffffff58;background:#ffffff0c}
+#slide{grid-column:1/-1;width:100%;height:auto;max-height:11.8dvh;stroke:none;fill:none;overflow:visible}
+.controls{container-type:inline-size}
+#take{white-space:nowrap}
+@container(max-width:357px){
+  .mode button{font-size:12px;padding-inline:4px}
+  .options,.buttons{gap:3px}.icon{min-width:28px}
+  #speed{width:58px;padding-left:6px}
+}
+@container(max-width:295px){
+  #take{font-size:0}#take:before{content:"Take";font-size:12px}
+}
+#stops circle{fill:transparent}
+#stops text{font:600 21px "Segoe UI",system-ui,sans-serif;fill:#d2d3ce}
+#stops .active circle{fill:var(--orange)}
+#stops .active text{font-weight:700;fill:white}
+.trigger #attachment path:first-child,.trigger #rotor{stroke:#ff7043}
+.trigger #rotor{fill:var(--orange)}
+.rest #grip{display:none}
+@media(max-width:560px),(max-height:740px){
+  .guide{padding:8px 12px 6px;gap:5px}
+  .partial,.next{font-size:12px}
+  .now,.next{gap:7px}.partial:not(:empty){padding-left:7px}
+  #upcoming{gap:5px;font-size:14px}.destination{height:22px;min-width:22px;font-size:13px}
+  .mode{padding:3px}.mode button{padding-inline:7px}
+  .options,.buttons{gap:5px}
+  .controls{padding-inline:8px}
+}
+@media(max-width:420px),(max-height:670px){
+  #pitch{font-size:21px}
+  #position{font-size:13px}
+  .now:has(+.trigger) .partial{display:none}
+}
+@media(max-width:370px),(max-height:600px){
+  .guide{padding:6px 9px 4px}
+  .partial{display:none}
+  .mode button{font-size:12px;padding-inline:4px}
+  .options,.buttons{gap:3px}.icon{min-width:28px}
+  .controls{padding-inline:6px}
+}
+@media(max-height:740px) and (min-height:511px){
+  #hands{max-height:31dvh}
+  main:has(#range:not([hidden])) #hands{max-height:26dvh}
+  .guide{padding-block:6px 4px}
+  .score{padding-top:6px}.controls{padding-block:3px 6px}
+  .scrub{height:28px}
+}
+@media(min-height:741px) and (max-height:900px){
+  main{margin:7px auto;gap:8px;height:calc(100dvh - 14px)}
+  .loop-on{padding-block:5px}
+  .controls{padding:4px 12px 8px;gap:3px}
+  .scrub{height:30px}
+  .score{padding-top:8px}
+}
+@media(max-height:600px) and (min-height:511px){
+  .guide{gap:2px}.loop-on{padding-block:3px}
+  main:has(#range:not([hidden])) #hands{max-height:23dvh}
+}
+@media(max-height:510px) and (orientation:landscape){
+  #hands{flex:1;max-height:none}
+  .guide{padding:4px 9px;gap:1px}
+  #pitch{font-size:18px}#slide{max-height:max(58px,16dvh)}
+  .partial{display:none}
+  .loop-on{padding-block:2px}
+  main:has(#range:not([hidden])) #slide{max-height:max(58px,13dvh)}
+  .controls{padding-block:1px 4px}
+  .mode button{padding-inline:4px}
+  .options,.buttons{gap:2px}
+}
+@media(max-height:355px) and (orientation:landscape){
+  .player:has(#range:not([hidden])) .progress{display:none}
+  .loop-on select{height:29px}
+}

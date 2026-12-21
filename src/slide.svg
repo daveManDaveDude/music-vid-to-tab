@@ -1,0 +1,77 @@
+<svg id="slide" role="img" viewBox="0 0 600 122" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="brass" x2="0" y2="1">
+      <stop stop-color="#a35c1f"/><stop offset=".17" stop-color="#ffcd62"/>
+      <stop offset=".33" stop-color="#fff9d5"/><stop offset=".53" stop-color="#efb754"/>
+      <stop offset=".74" stop-color="#914617"/><stop offset="1" stop-color="#edaf49"/>
+    </linearGradient>
+    <linearGradient id="chrome" x2="0" y2="1">
+      <stop stop-color="#757c83"/><stop offset=".3" stop-color="#fff"/>
+      <stop offset=".55" stop-color="#c2c8cc"/><stop offset=".81" stop-color="#676666"/>
+      <stop offset="1" stop-color="#ede9dc"/>
+    </linearGradient>
+    <linearGradient id="rim">
+      <stop stop-color="#a46319"/><stop offset=".34" stop-color="#fff7ba"/>
+      <stop offset=".65" stop-color="#c48232"/><stop offset="1" stop-color="#785129"/>
+    </linearGradient>
+    <linearGradient id="bell" x2="0" y2="1">
+      <stop stop-color="#f5d47b"/><stop offset=".26" stop-color="#b4742b"/>
+      <stop offset=".39" stop-color="#ffcf68"/><stop offset=".46" stop-color="#fff9df"/>
+      <stop offset=".51" stop-color="#f4bf51"/><stop offset=".65" stop-color="#ad591a"/>
+      <stop offset=".8" stop-color="#6f3415"/><stop offset="1" stop-color="#ffdc82"/>
+    </linearGradient>
+    <linearGradient id="bow">
+      <stop stop-color="#bb6920"/><stop offset=".56" stop-color="#ecaa48"/>
+      <stop offset=".89" stop-color="#fff2a9"/><stop offset="1" stop-color="#ad6d25"/>
+    </linearGradient>
+    <radialGradient id="throat" cx=".03" cy=".39" r=".8">
+      <stop stop-color="#381903"/><stop offset=".57" stop-color="#8e4816"/><stop offset="1" stop-color="#f6c060"/>
+    </radialGradient>
+  </defs>
+  <!-- Fixed bell section, tuning bow, valve linkage and mouthpiece. -->
+  <path d="M44 26H34a25 25 0 0 0 0 50h17" stroke="url(#rim)" stroke-width="9"/>
+  <path d="M44 24H34a25 25 0 0 0 0 50h17" stroke="#fff0a5" stroke-width="1.4"/>
+  <rect x="27" y="22" width="102" height="8" fill="url(#brass)"/>
+  <rect x="27" y="72" width="70" height="8" fill="url(#brass)"/>
+  <path d="M43 20v12m0 38v12" stroke="#fce5a6" stroke-width="2"/>
+  <rect x="52" y="25" width="5" height="50" fill="url(#rim)"/>
+  <rect x="49" y="30" width="11" height="9" rx="2" fill="url(#rim)"/>
+  <g id="attachment">
+    <path d="M72 71H37a16 16 0 1 1 0-32h36a9 9 0 1 0 0-18H61" stroke="#cd9143" stroke-width="5"/>
+    <path d="M72 70H37a16 16 0 1 1 0-32h36a9 9 0 1 0 0-18H61" stroke="#ffedb2" stroke-width="1"/>
+    <circle cx="70" cy="73" r="10" fill="url(#rim)"/>
+    <circle id="rotor" cx="70" cy="73" r="7" fill="#704221" stroke="#ffe19a" stroke-width="1.4"/>
+    <path d="M70 73 60 56h-7" stroke="#cfb994" stroke-width="3.2"/>
+  </g>
+  <path d="M93 22C160 22 175 15 192 3V49C175 37 160 30 93 30Z" fill="url(#bell)"/>
+  <path d="M105 24Q170 23 191 10" stroke="#fff8da" stroke-width="1.2" opacity=".8"/>
+  <ellipse cx="192" cy="26" rx="7.3" ry="23" fill="url(#throat)" stroke="#ffdb7a" stroke-width="2.5"/>
+  <rect x="87" y="21" width="6" height="10" fill="url(#brass)"/>
+  <path d="M39 43Q48 43 53 48L80 49V53L53 54Q48 59 39 59Z" fill="url(#chrome)"/>
+  <rect x="36" y="41" width="5" height="20" rx="2" fill="url(#chrome)"/>
+  <!-- Fixed inner tubes end inside the outer slide, even at seventh. -->
+  <rect x="76" y="48" width="251" height="6" fill="url(#chrome)"/>
+  <rect x="76" y="73" width="251" height="6" fill="url(#chrome)"/>
+  <rect x="85" y="50" width="6" height="27" fill="url(#rim)"/>
+  <rect x="76" y="46" width="21" height="10" rx="2" fill="url(#brass)"/>
+  <rect x="76" y="71" width="21" height="10" rx="2" fill="url(#brass)"/>
+  <g id="stops" text-anchor="middle"></g>
+  <!-- The hand brace, stockings, crook and water key travel as a rigid unit. -->
+  <g id="outer">
+    <path d="M349 51h9a12.5 12.5 0 0 1 0 25h-9" stroke="url(#bow)" stroke-width="8"/>
+    <path d="M350 49h8c16 0 17 25 0 25h-8" stroke="#fff3b7" stroke-width="1.5"/>
+    <rect x="102" y="47" width="251" height="8" fill="url(#brass)"/>
+    <rect x="102" y="72" width="251" height="8" fill="url(#brass)"/>
+    <rect x="100" y="45.5" width="22" height="11" rx="2" fill="url(#chrome)"/>
+    <rect x="100" y="70.5" width="22" height="11" rx="2" fill="url(#chrome)"/>
+    <rect x="346" y="46" width="8" height="10" rx="1" fill="url(#brass)"/>
+    <rect x="346" y="71" width="8" height="10" rx="1" fill="url(#brass)"/>
+    <path d="M357 79l-7 6h-19m12-7v6" stroke="#eed59a" stroke-width="2.6"/>
+    <rect x="107" y="49" width="8" height="29" rx="3" fill="url(#rim)"/>
+    <g id="grip">
+      <rect x="104" y="44" width="14" height="39" rx="6" fill="#f45220" stroke="#ffd3af" stroke-width="1.6"/>
+      <path d="M108 49v27" stroke="#ffb288" stroke-width="2"/>
+      <path d="M105 85h12l-6 6z" fill="#ff794c"/>
+    </g>
+  </g>
+</svg>

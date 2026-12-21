@@ -1,76 +1,4 @@
-const parts=@PARTS@, plan=@LESSON@, valveCount=@VALVES@;
-const downloads={
-  treble:[url(decode64('@TREBLE@'),'application/pdf'),'@TREBLE_NAME@'],
-  bass:[url(decode64('@BASS@'),'application/pdf'),'@BASS_NAME@']
-};
-const pickup=plan[0].slots<2*parseInt('@METER@');
-let eventIndex=0;
-const bars=plan.map((bar,index)=>{
-  const number=index+1-Number(pickup);
-  const label=number?'Bar '+number:'Pickup';
-  for(const select of ['from','to'])$(select).add(new Option(label,index+1));
-  const group=bar.notes.map(([slot,key,valves,units,tied])=>{
-    const midi=tied?{...midiNotes[eventIndex-1],start:bar.start}:midiNotes[eventIndex++];
-    if(!midi||midi.key!==key)throw Error('Score and MIDI disagree');
-    return {...midi,bar:index,slot,valves,units,tied};
-  });
-  return {...bar,notes:group,index,number,label,end:plan[index+1]?.start??duration};
-});
-if(eventIndex!==midiNotes.length)throw Error('Unexpected MIDI attack');
-const notes=bars.flatMap(b=>b.notes), lastBar=bars.length-1;
-const at=t=>notes.findLastIndex(n=>n.start<=t+.0001);
-$('to').value=String(bars.length);
-function videoVisible(){return !hands.hidden}
-function videoFailed(){
-  hands.hidden=true;
-  $('error').textContent='Video unavailable in this browser. Audio, valves and sheet music still work.';
-  $('error').hidden=false;
-}
-
-// Build a periodic brass tone from the harmonic balance of a sustained
-// part of the take. MIDI controls its frequency, onset, velocity and release.
-function makeSample(key){
-  if(patches.has(key))return patches.get(key);
-  const events=midiNotes.filter(n=>n.key===key);
-  const note=events.reduce((a,b)=>a.stop-a.start>b.stop-b.start?a:b);
-  const sr=24000,hz=440*2**((key-69)/12),tau=2*Math.PI;
-  const pcm=new Int16Array(recordingBytes.buffer,44);
-  const mid=Math.floor((note.start+note.stop)*sr/2);
-  const size=Math.min(2048,Math.floor((note.stop-note.start)*sr*.65));
-  const start=mid-Math.floor(size/2);
-  let best=-1,period=sr/hz;
-  for(let lag=Math.floor(.951*sr/hz);lag<=Math.ceil(1.049*sr/hz);lag++){
-    let sum=0,energy=0;
-    for(let i=start;i<start+size-lag;i++){
-      const a=pcm[i],b=pcm[i+lag];sum+=2*a*b;energy+=a*a+b*b;
-    }
-    if(sum/energy>best){best=sum/energy;period=lag}
-  }
-  const tone=new Float32Array(2048);
-  for(let h=1;h<=14;h++){
-    let re=0,im=0;
-    for(let i=0;i<size;i++){
-      const a=pcm[start+i]*(1-Math.cos(tau*i/size));
-      re+=a*Math.cos(tau*h*i/period);im+=a*Math.sin(tau*h*i/period);
-    }
-    for(let i=0;i<tone.length;i++){
-      const phase=tau*h*i/tone.length;
-      tone[i]+=re*Math.cos(phase)+im*Math.sin(phase);
-    }
-  }
-  const peak=Math.max(1,...tone.map(Math.abs));
-  const buf=ctx.createBuffer(1,Math.ceil(sr*(2*(note.stop-note.start)+.08)),sr);
-  const result=buf.getChannelData(0);
-  let phase=0;
-  for(let i=0;i<result.length;i++){
-    const t=i/sr;
-    phase+=hz/sr*(1-.014*Math.exp(-t*48)+.0018*Math.sin(30*t));
-    const sample=tone[Math.floor((phase%1)*tone.length)]/peak;
-    result[i]=sample*.8*(1-Math.exp(-t*95))*(.95+.05*Math.sin(11*t));
-  }
-  patches.set(key,buf);return buf;
-}
-
+const valveCount=@VALVES@;
 // Camera view. The player's index finger is on the right. Valve 4
 // is horizontal and operated by the other hand on a 3+1 instrument.
 const valves=[];
@@ -87,117 +15,16 @@ for(let i=1;i<=valveCount;i++){
   label.setAttribute('y','7');label.setAttribute('class','digit');label.textContent=i;
   tag.append(label);group.append(tag);$('pistons').append(group);valves.push(group);
 }
-const score=$('score'),cursor=document.createElement('div');
-cursor.className='cursor';
-let clef,part,previousBar,previousNote,lastGuide;
-const nameOf=n=>part.positions[n.key][0];
-const fingering=n=>n.valves.length?(n.valves.length===1?'Valve ':'Valves ')+n.valves.join(' + '):'Open';
+const fingering=n=>n.control.length?(n.control.length===1?'Valve ':'Valves ')+n.control.join(' + '):'Open';
 function guide(n,index){
   if(lastGuide===n)return;
   lastGuide=n;
   $('pitch').textContent=n?nameOf(n):'–';
   $('position').textContent=n?fingering(n):'Rest';
   $('valves').setAttribute('aria-label',n?nameOf(n)+', '+fingering(n):'Rest');
-  valves.forEach((v,i)=>v.classList.toggle('down',!!n?.valves.includes(i+1)));
+  valves.forEach((v,i)=>v.classList.toggle('down',!!n?.control.includes(i+1)));
   $('upcoming').replaceChildren();
   const next=notes.slice(index+1).filter(note=>!note.tied).slice(0,4);
   for(const note of next)element($('upcoming'),'span','',nameOf(note));
   if(!next.length)element($('upcoming'),'span','','End');
 }
-function setClef(value){
-  if(clef===value)return;
-  clef=value;part=parts[clef];
-  for(const c of ['treble','bass'])$(c).setAttribute('aria-pressed',c===clef);
-  const link=$('scorePdf');
-  [link.href,link.download]=downloads[clef];
-  link.title='Download '+$(clef).textContent+' clef PDF';
-  link.setAttribute('aria-label',link.title);
-  lastGuide=undefined;
-  resize();
-}
-$('treble').onclick=()=>setClef('treble');
-$('bass').onclick=()=>setClef('bass');
-function artwork(row,id,width,cls){
-  const cell=element(row,'div',cls);
-  cell.style.flex=width+' 1 0%';
-  const img=element(cell,'img');
-  img.alt='';img.width=width;img.height=104;
-  img.src='data:image/svg+xml;base64,'+part.art[id];
-  return cell;
-}
-function percent(b,slot){
-  const i=Math.max(0,b.columns.findLastIndex(x=>x<=slot));
-  const f=clamp((slot-b.columns[i])/((b.columns[i+1]??b.slots)-b.columns[i]));
-  return Math.min(99,100*(i+.5+f)/b.columns.length)+'%';
-}
-function buildSheet(){
-  const groups=[];
-  let width=0;
-  for(const bar of bars){
-    const barWidth=26*bar.columns.length;
-    if(!groups.length||width+barWidth>Math.max(420,score.clientWidth*1.08)){
-      groups.push([]);width=bar.index===0?96:76;
-    }
-    groups.at(-1).push(bar);width+=barWidth;
-  }
-  score.replaceChildren();
-  previousBar=previousNote=null;
-  for(const group of groups){
-    const first=group[0].index===0;
-    const system=element(score,'div','system');
-    const total=group.reduce((s,b)=>s+b.columns.length*26,first?96:76);
-    system.style.maxWidth=Math.max(40,Math.min(1.45,(score.clientHeight-40)/104)*total)+'px';
-    artwork(system,part.prefix-(first?0:1),first?96:76,'clef');
-    for(const b of group){
-      b.system=system;
-      const cell=b.cell=artwork(system,b.index,b.columns.length*26,'measure');
-      if(!b.number)cell.classList.add('pickup');
-      element(cell,'span','label',b.number?String(b.number).padStart(2,'0'):'Pickup');
-      cell.onclick=()=>jump(b.start);
-      for(const n of b.notes){
-        const hit=n.el=element(cell,'button','note');
-        hit.style.left=percent(b,n.slot);
-        hit.style.top=(30+part.positions[n.key][1])*100/104+'%';
-        hit.title=b.label+' · '+nameOf(n)+' · '+fingering(n);
-        hit.setAttribute('aria-label',hit.title);
-        hit.onclick=e=>{e.stopPropagation();jump(n.start)};
-      }
-    }
-  }
-}
-function keepVisible(bar){
-  const r=score.getBoundingClientRect(),s=bar.system.getBoundingClientRect();
-  if(s.top<r.top||s.bottom>r.bottom)score.scrollTop+=s.top-r.top-8;
-}
-function render(t){
-  syncVideo(t);
-  const bar=bars.findLast(b=>b.start<=t+.0001)||bars[0];
-  const index=at(t),n=notes[index],next=notes[index+1];
-  const rest=!n||n.bar!==bar.index||(t>=n.stop&&((next?.start??bar.end)-n.stop>.13));
-  const active=rest?null:n.el;
-  if(previousBar!==bar){
-    previousBar?.cell.classList.remove('current');
-    bar.cell.classList.add('current');
-    bar.cell.append(cursor);
-    previousBar=bar;keepVisible(bar);
-  }
-  if(previousNote!==active){
-    previousNote?.classList.remove('active');
-    active?.classList.add('active');
-    previousNote=active;
-  }
-  const from=n?.bar===bar.index?n.start:bar.start,slot=n?.bar===bar.index?n.slot:0;
-  const until=next?.bar===bar.index?next.start:bar.end,limit=next?.bar===bar.index?next.slot:bar.slots;
-  cursor.style.left=percent(bar,slot+clamp((t-from)/(until-from||1))*(limit-slot));
-  guide(rest?null:n,index);
-  $('elapsed').textContent=fmt(t>=duration?Math.round(duration):t);
-  $('seek').value=t;
-  $('seek').setAttribute('aria-valuetext',fmt(t)+' of '+fmt(Math.round(duration)));
-  drawWave(t);
-}
-function resize(){
-  wave=surface($('wave'));buildSheet();render(clock());
-}
-setClef('@NOTATION@');
-const observer=new ResizeObserver(resize);
-observer.observe(score);observer.observe($('wave'));

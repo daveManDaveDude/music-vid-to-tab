@@ -30,18 +30,6 @@ h1{font-weight:750;font-size:clamp(21px,3.7dvh,31px);letter-spacing:-.045em;line
 #position{font-size:clamp(14px,2.1dvh,18px);font-weight:600;color:#ff9c75}
 .next{gap:12px;justify-content:center;border-top:1px solid #ffffff24;padding:9px 0 1px;font-size:14px;color:#d1d0cd}
 #upcoming{display:flex;gap:16px;font:600 16px var(--mono);color:white}
-#valves{display:block;width:100%;height:100%;min-height:0;stroke:none;fill:none;overflow:visible}
-.piston{transition:transform 65ms cubic-bezier(.21,.34,.42,1)}
-.down .piston{transform:translateY(22px)}
-.buttonCap{fill:url(#silver)}
-.down .buttonCap{fill:url(#lit)}
-.digit{fill:#f3f2ed;font:700 20px "Segoe UI",sans-serif;text-anchor:middle}
-.down .digit{fill:white}
-.halo{fill:#282a28;stroke:#979a96;stroke-width:1.35}
-.down .halo{fill:#eb4c1f;stroke:#ffa883}
-.rim{fill:#c4c6c3}
-.down .rim{fill:#ff733d}
-@media(prefers-reduced-motion:reduce){.piston{transition:none}}
 .controls{display:grid;grid-template-columns:1fr auto;padding:6px 19px 12px;gap:4px 10px}
 .progress{grid-column:1/-1;grid-row:1;gap:12px}
 .buttons,.options{gap:10px}
@@ -117,6 +105,7 @@ nav a{border:1px solid #d9d8d2;background:#fff;border-radius:9px;font-size:14px;
  .controls{padding:2px 5px 5px}#play{width:35px;height:35px}#speed{width:56px;padding-left:4px}
  .panel-top{flex-wrap:wrap}.loop-on>span:first-child{display:none}
 }
+@GUIDE_CSS@
 </style>
 </head>
 <body>
@@ -126,17 +115,17 @@ nav a{border:1px solid #d9d8d2;background:#fff;border-radius:9px;font-size:14px;
       <svg class="logo" viewBox="0 0 38 38" aria-hidden="true"><path d="M4 15v8m6-13v18m6-24v30m6-22v14m6-19v24m6-16v8"/></svg>
       <div>
         <h1>@SONG@</h1>
-        <p class="meta"><span>@PLAYER@</span><span>Euphonium</span><span>@METER@</span><span>≈ @BPM@ BPM</span></p>
+        <p class="meta"><span>@PLAYER@</span><span>@INSTRUMENT@</span><span>@METER@</span><span>≈ @BPM@ BPM</span></p>
       </div>
     </div>
     <a class="library" href="../../index.html"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>Library</a>
   </header>
-  <section class="panel player" aria-label="Euphonium player">
+  <section class="panel player" aria-label="@INSTRUMENT@ player">
     <div class="stage">
-      <video id="hands" muted playsinline controlslist="nodownload" preload="auto" aria-label="@PLAYER@ playing the euphonium"></video>
+      <video id="hands" muted playsinline controlslist="nodownload" preload="auto" aria-label="@PLAYER@ playing @INSTRUMENT@"></video>
       <div class="guide">
         <div class="now"><span id="pitch"></span><span id="position"></span></div>
-        @PISTONS@
+        @DIAGRAM@
         <div class="next">Next <span id="upcoming"></span></div>
       </div>
     </div>

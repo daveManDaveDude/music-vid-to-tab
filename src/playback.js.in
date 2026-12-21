@@ -256,7 +256,9 @@ window.addEventListener('keydown',e=>{
   }else if(e.code==='KeyL'&&!e.repeat)toggleLoop();
   else if(e.target.tagName!=='INPUT' && ['ArrowRight','ArrowLeft','Home'].includes(e.code)){
     e.preventDefault();
-    const bar=notes[Math.max(0,at(clock()))].bar;
+    // A full measure of rest has no attack to use as a navigation anchor.
+    const time=clock();
+    const bar=bars.findLastIndex(b=>b.start<=time+.0001);
     jump(e.code==='Home'?bounds()[0]:bars[clamp(bar+(e.code==='ArrowLeft'?-1:1),0,lastBar)].start);
   }
 });

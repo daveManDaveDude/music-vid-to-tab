@@ -5,8 +5,9 @@ from shutil import copyfile
 from string import Template
 
 from lesson import check, load_lesson
+from brass import PROGRAMS
 
-INSTRUMENT_NAMES = {'bass': 'Bass guitar', 'euphonium': 'Euphonium'}
+INSTRUMENT_NAMES = {'bass': 'Bass guitar', **{name: name.title() for name in PROGRAMS}}
 
 
 def discover(directory, *, strict=False):
@@ -60,7 +61,7 @@ def render(template, lessons, prefix):
         instrument = d['instrument']
         name = INSTRUMENT_NAMES[instrument]
         counts[instrument] = counts.get(instrument, 0) + 1
-        brass = instrument == 'euphonium'
+        brass = instrument in PROGRAMS
         credit = [escape(d['artist'])] if d['artist'] else []
         if d['performer']:
             credit.append('Played by ' + escape(d['performer']))
@@ -83,7 +84,7 @@ def render(template, lessons, prefix):
 
 
 def site_files(lesson):
-    return ('index.html','cover.jpg') + (('opening.svg',) if lesson['instrument']=='euphonium' else ())
+    return ('index.html','cover.jpg') + (('opening.svg',) if lesson['instrument'] in PROGRAMS else ())
 
 
 def refresh_library(root, lessons, built):

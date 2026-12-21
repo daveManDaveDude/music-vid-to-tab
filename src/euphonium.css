@@ -1,0 +1,12 @@
+#valves{display:block;width:100%;height:100%;min-height:0;stroke:none;fill:none;overflow:visible}
+.piston{transition:transform 65ms cubic-bezier(.21,.34,.42,1)}
+.down .piston{transform:translateY(22px)}
+.buttonCap{fill:url(#silver)}
+.down .buttonCap{fill:url(#lit)}
+.digit{fill:#f3f2ed;font:700 20px "Segoe UI",sans-serif;text-anchor:middle}
+.down .digit{fill:white}
+.halo{fill:#282a28;stroke:#979a96;stroke-width:1.35}
+.down .halo{fill:#eb4c1f;stroke:#ffa883}
+.rim{fill:#c4c6c3}
+.down .rim{fill:#ff733d}
+@media(prefers-reduced-motion:reduce){.piston{transition:none}}

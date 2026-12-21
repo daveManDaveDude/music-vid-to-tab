@@ -7,6 +7,8 @@ from pathlib import Path
 import imageio_ffmpeg
 from lesson import ROOT, TUNING, PITCHES, MAX_FRET, check
 import euphonium
+import brass
+import trombone
 
 def probe(path):
     check(path.is_file(),f'No local media at {path}')
@@ -23,12 +25,12 @@ def probe(path):
     w,height=map(int,sizes[-1])
     return w,height,round((h*3600+m*60+s)*1000)
 
-def brass_candidates(x, sr, count):
+def brass_candidates(x, sr, count=4, instrument='euphonium'):
     """Track the harmonic series through slurs, then find re-tongued notes."""
     import numpy as np
     size,hop=sr*80//1000,sr//100
     frames=np.lib.stride_tricks.sliding_window_view(np.pad(x,size//2),size)[::hop]
-    keys=np.array(euphonium.PITCHES)
+    keys=np.array(brass.PITCHES)
     harmonics=np.arange(1,8)
     bins=np.rint(440*2**((keys[:,None]-69)/12)*harmonics*8192/sr).astype(int)
     pitch=[]
@@ -56,9 +58,14 @@ def brass_candidates(x, sr, count):
                 cuts.append(t)
         regions.extend((i,j,key) for i,j in zip(cuts,cuts[1:]+[b]))
     for a,b,key in regions:
-        valves=euphonium.fingering(key,count)
-        yield [a*10,b*10,euphonium.NAMES[key%12]+str(key//12-1),
-               '+'.join(map(str,valves)) or 'open',round(float(np.median(db[a:b])),1)]
+        if instrument=='trombone':
+            options=[str(p) for p in trombone.positions(key)]
+            options.extend('V'+str(p) for p in trombone.positions(key,True))
+            suggestion='/'.join(options)
+        else:
+            suggestion='+'.join(map(str,euphonium.fingering(key,count))) or 'open'
+        yield [a*10,b*10,brass.NAMES[key%12]+str(key//12-1),
+               suggestion,round(float(np.median(db[a:b])),1)]
 
 
 def analyse(path,slug,instrument='bass',valve_count=4):
@@ -73,13 +80,15 @@ def analyse(path,slug,instrument='bass',valve_count=4):
     pcm=subprocess.check_output(source+['-map','0:a:0','-vn','-ac','1','-ar',str(sr),'-f','s16le','-'])
     x=np.frombuffer(pcm,dtype='<i2').astype(float)/32768
     check(len(x)>sr//2 and np.max(np.abs(x))>.0001,'No usable audio')
-    if instrument=='euphonium':
+    if instrument in brass.PROGRAMS:
+        field='slide_positions' if instrument=='trombone' else 'suggested_valves'
         with (folder/'attacks.csv').open('w',newline='',encoding='utf8') as f:
             writer=csv.writer(f)
-            writer.writerow(['source_ms','end_ms','concert_pitch','suggested_valves','rms_db'])
-            writer.writerows(brass_candidates(x,sr,valve_count))
+            writer.writerow(['source_ms','end_ms','concert_pitch',field,'rms_db'])
+            writer.writerows(brass_candidates(x,sr,valve_count,instrument))
         print(f'{w} x {h} displayed pixels, {duration} ms. {folder}/attacks.csv')
-        print('Check repeated articulations, partial changes and actual valve choices against the video.')
+        controls='slide and trigger (V)' if instrument=='trombone' else 'valve choices'
+        print(f'Check repeated articulations, partial changes and actual {controls} against the video.')
         return
     # 20 ms spectral windows, 5 ms hops. Limit working memory on long takes.
     frames=np.lib.stride_tricks.sliding_window_view(x,240)[::60]
@@ -116,7 +125,7 @@ if __name__=='__main__':
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('video',type=Path)
     parser.add_argument('id')
-    parser.add_argument('--instrument',choices=['bass','euphonium'],default='bass')
+    parser.add_argument('--instrument',choices=['bass',*brass.PROGRAMS],default='bass')
     parser.add_argument('--valve-count',choices=[3,4],type=int,default=4)
     args=parser.parse_args()
     analyse(args.video.expanduser(),args.id,args.instrument,args.valve_count)

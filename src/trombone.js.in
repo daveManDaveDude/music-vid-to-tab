@@ -1,0 +1,68 @@
+// The marker follows the player's hand brace. Equal pitch steps need
+// progressively more travel. The F attachment has six wider positions.
+const slide=$('slide'), outer=$('outer'), stops=$('stops');
+const partial=element(document.querySelector('.now'),'span','partial');
+const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)');
+const ordinal=i=>i+(['','st','nd','rd'][i]||'th');
+const distance=({position,trigger})=>216*(2**((position-1)/12)-1)/(2**((trigger?5:6)/12)-1);
+const fingering=n=>ordinal(n.control.position)+' position'+(n.control.trigger?' + F trigger':'');
+const hasTrigger=notes.some(n=>n.control.trigger);
+$('attachment').toggleAttribute('hidden',!hasTrigger);
+const marks=Array.from({length:7},(_,i)=>{
+  const group=document.createElementNS(slide.namespaceURI,'g');
+  const disc=document.createElementNS(slide.namespaceURI,'circle');
+  disc.setAttribute('r','14');
+  const text=document.createElementNS(slide.namespaceURI,'text');
+  text.setAttribute('y','7.5');text.textContent=i+1;
+  group.append(disc,text);stops.append(group);
+  return group;
+});
+function placeSlide(index,t,next,arrival){
+  const current=notes[Math.max(0,index)];
+  let x=distance(current.control);
+  if(next&&index>=0&&!reducedMotion.matches){
+    const dx=distance(next.control)-x;
+    const travel=Math.min(.07+Math.abs(dx)*.0006,(arrival-current.start)*.55);
+    const u=clamp(1+(t-arrival)/travel);
+    x+=dx*u*u*(3-2*u);
+  }
+  // Derive the frame from audio time, so pauses, slow practice and seeking
+  // freeze or resume at the right point in a change of position.
+  outer.setAttribute('transform','translate('+x.toFixed(2)+' 0)');
+}
+let lastCue;
+function guide(n,index,t){
+  const first=loop?+$('from').value-1:0, last=loop?+$('to').value-1:lastBar;
+  let next=notes[index+1];
+  let arrival=next?.start;
+  if(loop&&(!next||next.bar>last)){
+    next=notes.find(note=>note.bar>=first&&note.bar<=last);
+    arrival=bars[last].end;
+  }
+  placeSlide(index,t,next,arrival);
+  if(next?.tied)next=notes.slice(index+1).find(note=>!note.tied&&note.bar<=last);
+  if(lastGuide===n&&next===lastCue)return;
+  lastGuide=n;lastCue=next;
+  const trigger=!!n?.control.trigger;
+  $('pitch').textContent=n?nameOf(n):'–';
+  $('position').textContent=n?fingering(n):'Rest';
+  partial.textContent=n?ordinal(n.control.partial)+' partial':'';
+  slide.setAttribute('aria-label',n?nameOf(n)+', '+fingering(n)+', '+partial.textContent:'Rest');
+  slide.classList.toggle('trigger',trigger);
+  slide.classList.toggle('rest',!n);
+  marks.forEach((mark,i)=>{
+    const position=i+1;
+    const x=111+distance({position,trigger});
+    mark.setAttribute('transform','translate('+x+' 105)');
+    mark.toggleAttribute('hidden',trigger&&position===7);
+    mark.classList.toggle('active',position===n?.control.position);
+  });
+  const upcoming=$('upcoming');
+  upcoming.replaceChildren();
+  element(upcoming,'span','',next?nameOf(next):'End');
+  if(next){
+    const tag=element(upcoming,'span','destination',(next.control.trigger?'V':'')+next.control.position);
+    tag.title=fingering(next);
+    tag.setAttribute('aria-label',tag.title);
+  }
+}

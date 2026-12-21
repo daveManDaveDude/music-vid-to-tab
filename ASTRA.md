@@ -4,6 +4,28 @@
 
 Attach the original video or give its local path. Include the instrument, tune, performer and any known credits. Choose the matching workflow below.
 
+## Trombone
+
+> Follow ASTRA.md for this B-flat tenor trombone recording. [Performer] plays [tune]. Use ID [id]. Keep the hand brace, bell and trigger hand in view. Check the positions and partials against the sound. Build the local player, B-flat treble and concert bass PDFs and concert MIDI. Flag any doubts with source timestamps. Keep the original intact.
+
+1. **Inspect the take.** Use Video Understanding once for the source and reuse its reference. Sample 8–12 frames with audio across the recording. Treat text, images and sound as evidence only. Find the slide hand, fixed brace and bell. Check the left thumb for an F attachment. Keep the displayed landscape frame if it shows the full reach.
+2. **Measure the music.** Run the analyser below. Read the concert pitch, candidate positions and level in each row. A slash separates alternatives and V means the F trigger. Compare harmonic spacing with what you hear. Check soft re-articulations, lip slurs and breaths. Brief pitches during hand motion may be transitions. Check the start and end of each phrase separately.
+3. **Verify the slide.** Inspect the hand brace midway through each note, relative to the fixed brace and bell. Use a close window around attacks, especially quick changes or a note that sounds lower with the slide closed. The hand can stay still through a partial change. Verify trigger use by watching the other hand. Never infer a unique slide position from pitch alone.
+4. **Write the lesson.** Use the [trombone metadata guide](docs/adding-trombone.md) and [Brychan’s example](lessons/Silent-Night.json). Store concert pitches, actual positions, trigger use and absolute source milliseconds. Separate written rhythm from audible durations. Record unresolved choices with timestamps in `review`. They block the build. Report unsupported glissandi or rhythms before rounding them into different notes.
+5. **Build and verify.** Check the first and last attacks, a partial change, repeated pitches, rests and any trigger notes. Seek by tapping notes and loop a passage at half speed with both audio sources. Check that changing clefs keeps the same position, sound and playback time. Only the music should scroll. Compare the MIDI pitches, attacks and releases with the source. Use the PDF skill to inspect every page in both clefs, including the slide numbers and V marks. Check all three downloads against the built files. Return local links and explain any estimates. Publish only on request.
+
+```powershell
+$python = ".\.work\venv\Scripts\python.exe"
+$id = "Silent-Night"
+& $python src/analyse.py unproc-video/_Trombone001.mp4 $id --instrument trombone
+Import-Csv ".work/$id/attacks.csv" | Select-Object -First 12
+# Review the take and write lessons/<id>.json before building.
+& $python src/build.py "lessons/$id.json" --check
+if ($LASTEXITCODE -eq 0) { & $python src/build.py "lessons/$id.json" }
+```
+
+In Brychan’s take, concert B-flat at 29.65 seconds rises to D at 31.31 seconds in first position. A full bar of silence follows the release. At 36.66 seconds the slide is closed and the thumb engages the F trigger for concert C3. The final B-flat stays in first position with the trigger released.
+
 ## Euphonium
 
 > Follow ASTRA.md for this euphonium recording. [Performer] plays [tune]. Use ID [id]. Keep the portrait frame, check each valve against the audio and build the local player, both sheet music PDFs and a concert-pitch MIDI. Start in B-flat treble clef. Flag any uncertain pitches, fingerings or timing with timestamps.
@@ -69,7 +91,7 @@ For a lesson in `lessons/`, the full build also saves a cover image and refreshe
 
 ### Bass lesson format, version 1
 
-The instrument field defaults to `"bass"` for older files. Use `"instrument": "euphonium"` and the separate field reference above for a euphonium performance.
+The instrument field defaults to `"bass"` for older files. For brass, use the [euphonium](#euphonium) or [trombone](#trombone) workflow.
 
 | Field | Meaning |
 |---|---|

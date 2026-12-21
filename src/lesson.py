@@ -4,6 +4,8 @@ import math
 import re
 from pathlib import Path
 import euphonium
+import trombone
+from brass import PROGRAMS, number as concert_key, part
 
 TUNING = dict(E=28, A=33, D=38, G=43)
 MAX_FRET = 24
@@ -16,7 +18,7 @@ def pitch(play):
     return TUNING[play[0]] + int(play[1:])
 
 def note_key(n):
-    return euphonium.number(n['pitch']) if 'pitch' in n else pitch(n['play'])
+    return concert_key(n['pitch']) if 'pitch' in n else pitch(n['play'])
 
 def check(ok, message):
     if not ok:
@@ -36,19 +38,21 @@ def load_lesson(path):
     d=json.loads(Path(path).read_text('utf-8-sig'))
     check(isinstance(d,dict),'lesson must be an object')
     instrument=d.setdefault('instrument','bass')
-    check(instrument in ('bass','euphonium'),'Unknown instrument')
-    brass=instrument=='euphonium'
+    check(instrument in ('bass',*PROGRAMS),'Unknown instrument')
+    brass=instrument in PROGRAMS
+    extra={'bass':'','euphonium':' valve_count notation','trombone':' notation'}
     fields(d,'version instrument id song artist performer video crop meter end_ms bars'+('' if brass else ' bassist tuning'),
-           'gain_db style sharps flats review'+(' valve_count notation' if brass else ''),'lesson')
+           'gain_db style sharps flats review'+extra[instrument],'lesson')
     check(d['version']==1,'Unknown lesson version')
     if brass:
-        check(d['meter'] in ('2/4','3/4','4/4'),'Euphonium supports 2/4, 3/4 or 4/4')
+        check(d['meter'] in ('2/4','3/4','4/4'),'Brass supports 2/4, 3/4 or 4/4')
         check(d.setdefault('notation','treble') in ('treble','bass'),'Choose treble or bass notation')
-        check(d.setdefault('valve_count',4) in (3,4) and type(d['valve_count']) is int,'Choose 3 or 4 valves')
+        if instrument=='euphonium':
+            check(d.setdefault('valve_count',4) in (3,4) and type(d['valve_count']) is int,'Choose 3 or 4 valves')
     else:
         check(d['meter']=='4/4' and d['tuning']=='EADG','Bass requires 4/4 and four-string EADG tuning')
     full_slots=int(d['meter'][0])*2
-    d.setdefault('style','Euphonium' if brass else 'Electric bass')
+    d.setdefault('style',instrument.title() if brass else 'Electric bass')
     d.setdefault('gain_db',1)
     d.setdefault('sharps',0)
     d.setdefault('flats',0)
@@ -59,7 +63,7 @@ def load_lesson(path):
     check(type(d['sharps']) is int and 0<=d['sharps']<=4,'sharps must be 0 through 4')
     check(type(d['flats']) is int and 0<=d['flats']<=4 and not (d['flats'] and d['sharps']),
           'Use either 0–4 flats or 0–4 sharps')
-    if brass:euphonium.part(d,'treble')
+    if brass:part(d,'treble')
     check(number(d['gain_db']) and -12<=d['gain_db']<=12,'Invalid gain_db')
     check(isinstance(d['crop'],list) and len(d['crop'])==4 and all(type(v) is int and v>=0 and v%2==0 for v in d['crop']) and min(d['crop'][2:])>=32,'crop needs even x, y, width, height in pixels')
     check(isinstance(d.get('review',[]),list) and not d.get('review'), f"Resolve the review items first: {d.get('review')}")
@@ -87,7 +91,8 @@ def load_lesson(path):
         for j,n in enumerate(b['notes']):
             ref=f'{loc} note {j+1}'
             if brass:
-                fields(n,'slot pitch at_ms length_ms units','velocity valves tie_units',ref)
+                controls='position trigger' if instrument=='trombone' else 'valves'
+                fields(n,'slot pitch at_ms length_ms units','velocity tie_units '+controls,ref)
             else:
                 fields(n,'slot play at_ms length_ms units','tech velocity slide_to tie_units fall_ms',ref)
                 n.setdefault('tech','F')
@@ -108,7 +113,8 @@ def load_lesson(path):
                 check(type(slot) is int,ref+' expected whole slot')
             next_slot=slot+n['units']
             if brass:
-                key=euphonium.validate_note(n,d['valve_count'],ref)
+                key=(trombone.validate_note(n,ref) if instrument=='trombone'
+                     else euphonium.validate_note(n,d['valve_count'],ref))
                 voice='brass'
             else:
                 play=n['play']

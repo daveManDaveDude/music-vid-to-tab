@@ -1,0 +1,189 @@
+{
+  "version": 1,
+  "id": "Silent-Night",
+  "instrument": "trombone",
+  "song": "Silent Night",
+  "artist": "",
+  "performer": "Brychan",
+  "style": "Christmas carol",
+  "video": "../unproc-video/_Trombone001.mp4",
+  "crop": [
+    0,
+    0,
+    854,
+    480
+  ],
+  "gain_db": 1.5,
+  "meter": "3/4",
+  "flats": 2,
+  "notation": "treble",
+  "end_ms": 38910,
+  "review": [],
+  "bars": [
+    {
+      "start_ms": 1720,
+      "notes": [
+        {"slot": 0, "pitch": "F3", "position": 1, "units": 3, "at_ms": 1720, "length_ms": 814, "velocity": 98},
+        {"slot": 3, "pitch": "G3", "position": 4, "units": 1, "at_ms": 2565, "length_ms": 231, "velocity": 97},
+        {"slot": 4, "pitch": "F3", "position": 1, "units": 2, "at_ms": 2815, "length_ms": 505, "velocity": 100}
+      ]
+    },
+    {
+      "start_ms": 3340,
+      "notes": [
+        {"slot": 0, "pitch": "D3", "position": 4, "units": 6, "at_ms": 3340, "length_ms": 1530, "velocity": 96}
+      ]
+    },
+    {
+      "start_ms": 4895,
+      "notes": [
+        {"slot": 0, "pitch": "F3", "position": 1, "units": 3, "at_ms": 4895, "length_ms": 687, "velocity": 90},
+        {"slot": 3, "pitch": "G3", "position": 4, "units": 1, "at_ms": 5630, "length_ms": 234, "velocity": 88},
+        {"slot": 4, "pitch": "F3", "position": 1, "units": 2, "at_ms": 5912, "length_ms": 512, "velocity": 96}
+      ]
+    },
+    {
+      "start_ms": 6450,
+      "notes": [
+        {"slot": 0, "pitch": "D3", "position": 4, "units": 4, "at_ms": 6450, "length_ms": 1020, "velocity": 81}
+      ]
+    },
+    {
+      "start_ms": 8073,
+      "notes": [
+        {"slot": 0, "pitch": "C4", "position": 3, "units": 4, "at_ms": 8073, "length_ms": 1060, "velocity": 104},
+        {"slot": 4, "pitch": "C4", "position": 3, "units": 2, "at_ms": 9160, "length_ms": 510, "velocity": 102}
+      ]
+    },
+    {
+      "start_ms": 9690,
+      "notes": [
+        {"slot": 0, "pitch": "A3", "position": 2, "units": 6, "at_ms": 9690, "length_ms": 1551, "velocity": 95}
+      ]
+    },
+    {
+      "start_ms": 11259,
+      "notes": [
+        {"slot": 0, "pitch": "Bb3", "position": 1, "units": 4, "at_ms": 11259, "length_ms": 1038, "velocity": 112},
+        {"slot": 4, "pitch": "Bb3", "position": 1, "units": 2, "at_ms": 12320, "length_ms": 518, "velocity": 109}
+      ]
+    },
+    {
+      "start_ms": 12865,
+      "notes": [
+        {"slot": 0, "pitch": "F3", "position": 1, "units": 4, "at_ms": 12865, "length_ms": 965, "velocity": 97}
+      ]
+    },
+    {
+      "start_ms": 14478,
+      "notes": [
+        {"slot": 0, "pitch": "G3", "position": 4, "units": 4, "at_ms": 14478, "length_ms": 998, "velocity": 90},
+        {"slot": 4, "pitch": "G3", "position": 4, "units": 2, "at_ms": 15500, "length_ms": 512, "velocity": 87}
+      ]
+    },
+    {
+      "start_ms": 16032,
+      "notes": [
+        {"slot": 0, "pitch": "Bb3", "position": 1, "units": 3, "at_ms": 16032, "length_ms": 705, "velocity": 105},
+        {"slot": 3, "pitch": "A3", "position": 2, "units": 1, "at_ms": 16760, "length_ms": 233, "velocity": 93},
+        {"slot": 4, "pitch": "G3", "position": 4, "units": 2, "at_ms": 17018, "length_ms": 472, "velocity": 93}
+      ]
+    },
+    {
+      "start_ms": 17505,
+      "notes": [
+        {"slot": 0, "pitch": "F3", "position": 1, "units": 3, "at_ms": 17505, "length_ms": 694, "velocity": 100},
+        {"slot": 3, "pitch": "G3", "position": 4, "units": 1, "at_ms": 18225, "length_ms": 222, "velocity": 89},
+        {"slot": 4, "pitch": "F3", "position": 1, "units": 2, "at_ms": 18475, "length_ms": 472, "velocity": 97}
+      ]
+    },
+    {
+      "start_ms": 19010,
+      "notes": [
+        {"slot": 0, "pitch": "D3", "position": 4, "units": 4, "at_ms": 19010, "length_ms": 1010, "velocity": 83}
+      ]
+    },
+    {
+      "start_ms": 20604,
+      "notes": [
+        {"slot": 0, "pitch": "G3", "position": 4, "units": 4, "at_ms": 20604, "length_ms": 950, "velocity": 94},
+        {"slot": 4, "pitch": "G3", "position": 4, "units": 2, "at_ms": 21583, "length_ms": 507, "velocity": 95}
+      ]
+    },
+    {
+      "start_ms": 22116,
+      "notes": [
+        {"slot": 0, "pitch": "Bb3", "position": 1, "units": 3, "at_ms": 22116, "length_ms": 726, "velocity": 109},
+        {"slot": 3, "pitch": "A3", "position": 2, "units": 1, "at_ms": 22859, "length_ms": 221, "velocity": 94},
+        {"slot": 4, "pitch": "G3", "position": 4, "units": 2, "at_ms": 23101, "length_ms": 498, "velocity": 90}
+      ]
+    },
+    {
+      "start_ms": 23619,
+      "notes": [
+        {"slot": 0, "pitch": "F3", "position": 1, "units": 3, "at_ms": 23619, "length_ms": 666, "velocity": 92},
+        {"slot": 3, "pitch": "G3", "position": 4, "units": 1, "at_ms": 24341, "length_ms": 238, "velocity": 91},
+        {"slot": 4, "pitch": "F3", "position": 1, "units": 2, "at_ms": 24605, "length_ms": 429, "velocity": 92}
+      ]
+    },
+    {
+      "start_ms": 25085,
+      "notes": [
+        {"slot": 0, "pitch": "D3", "position": 4, "units": 4, "at_ms": 25085, "length_ms": 840, "velocity": 78}
+      ]
+    },
+    {
+      "start_ms": 26529,
+      "notes": [
+        {"slot": 0, "pitch": "C4", "position": 3, "units": 4, "at_ms": 26529, "length_ms": 986, "velocity": 111},
+        {"slot": 4, "pitch": "C4", "position": 3, "units": 2, "at_ms": 27547, "length_ms": 499, "velocity": 114}
+      ]
+    },
+    {
+      "start_ms": 28066,
+      "notes": [
+        {"slot": 0, "pitch": "Eb4", "position": 3, "units": 3, "at_ms": 28066, "length_ms": 744, "velocity": 110},
+        {"slot": 3, "pitch": "C4", "position": 3, "units": 1, "at_ms": 28829, "length_ms": 212, "velocity": 103},
+        {"slot": 4, "pitch": "A3", "position": 2, "units": 2, "at_ms": 29087, "length_ms": 539, "velocity": 93}
+      ]
+    },
+    {
+      "start_ms": 29649,
+      "notes": [
+        {"slot": 0, "pitch": "Bb3", "position": 1, "units": 6, "at_ms": 29649, "length_ms": 1638, "velocity": 97}
+      ]
+    },
+    {
+      "start_ms": 31310,
+      "notes": [
+        {"slot": 0, "pitch": "D4", "position": 1, "units": 6, "at_ms": 31310, "length_ms": 1389, "velocity": 76}
+      ]
+    },
+    {
+      "start_ms": 32700,
+      "notes": []
+    },
+    {
+      "start_ms": 34039,
+      "notes": [
+        {"slot": 0, "pitch": "Bb3", "position": 1, "units": 3, "at_ms": 34039, "length_ms": 697, "velocity": 92},
+        {"slot": 3, "pitch": "F3", "position": 1, "units": 1, "at_ms": 34814, "length_ms": 205, "velocity": 86},
+        {"slot": 4, "pitch": "D3", "position": 4, "units": 2, "at_ms": 35099, "length_ms": 491, "velocity": 81}
+      ]
+    },
+    {
+      "start_ms": 35616,
+      "notes": [
+        {"slot": 0, "pitch": "F3", "position": 1, "units": 3, "at_ms": 35616, "length_ms": 672, "velocity": 90},
+        {"slot": 3, "pitch": "Eb3", "position": 3, "units": 1, "at_ms": 36354, "length_ms": 239, "velocity": 82},
+        {"slot": 4, "pitch": "C3", "position": 1, "trigger": true, "units": 2, "at_ms": 36657, "length_ms": 475, "velocity": 85}
+      ]
+    },
+    {
+      "start_ms": 37185,
+      "notes": [
+        {"slot": 0, "pitch": "Bb2", "position": 1, "units": 6, "at_ms": 37185, "length_ms": 1611, "velocity": 82}
+      ]
+    }
+  ]
+}
