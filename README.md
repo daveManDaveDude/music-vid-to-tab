@@ -6,7 +6,7 @@ Turn a recorded bass performance into an offline practice player, a MIDI file an
 
 ## Try the player
 
-Open [the library](index.html) in a browser or visit the [live site](https://fluorescent-adolescent-bass-tab.davemandave.chatgpt.site/). Choose **Fluorescent Adolescent** by Arctic Monkeys, played here by Jack, or **Untitled 001**, played by Janet. Nick O’Malley played the original bass line on *Fluorescent Adolescent*.
+Open [the library](index.html) in a browser or visit the [live site](https://music-practice.davemandave.chatgpt.site/). Choose **Fluorescent Adolescent** by Arctic Monkeys, played here by Jack, or **Untitled 001**, played by Janet. Nick O’Malley played the original bass line on *Fluorescent Adolescent*.
 
 Search by tune, artist or player, sort by title, player or tempo, and use the heart to save favourites in this browser. Each card shows the opening bar. Select a card to open the player, then choose **Library** to return.
 
