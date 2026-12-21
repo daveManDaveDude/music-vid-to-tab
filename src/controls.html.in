@@ -1,0 +1,39 @@
+    <div class="controls">
+      <div class="buttons">
+        <button id="restart" class="icon" title="Return to start (Home)" aria-label="Return to start"><svg viewBox="0 0 24 24"><path d="M5 5v14" stroke-width="2.5"/><path d="M19 5 8 12l11 7z" fill="currentColor"/></svg></button>
+        <button id="play" aria-label="Play" title="Play (Space)">
+          <svg class="play" viewBox="0 0 24 24"><path d="M6 3.9Q6 2.3 7.6 3.2l13 7.9q1.35.9 0 1.8l-13 7.9Q6 21.7 6 20z"/></svg>
+          <svg class="pause" viewBox="0 0 24 24"><path d="M5 4h4v16H5zM15 4h4v16h-4z"/></svg>
+        </button>
+        <button id="loop" class="icon" title="Loop bars (L)" aria-label="Loop bars" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="m16 2 4 4-4 4M4 12v-2a4 4 0 0 1 4-4h12M8 22l-4-4 4-4m12-2v2a4 4 0 0 1-4 4H4"/></svg></button>
+      </div>
+      <div class="progress">
+        <time id="elapsed">0:00</time>
+        <div class="scrub">
+          <canvas id="wave" aria-hidden="true"></canvas>
+          <input type="range" id="seek" min="0" max="16" value="0" step="0.001" aria-label="Playback position">
+        </div>
+        <time id="duration">0:00</time>
+      </div>
+      <div class="options">
+        <div class="mode" role="group" aria-label="Audio source">
+          <button id="take" aria-pressed="true" title="Play the video performance">@TAKE@</button>
+          <button id="synth" aria-pressed="false" title="Play MIDI">MIDI</button>
+        </div>
+        <div class="speed">
+          <select id="speed" aria-label="Playback speed" title="Playback speed">
+            <option value="0.5">0.5×</option><option value="0.65">0.65×</option><option value="0.75">0.75×</option>
+            <option value="0.9">0.9×</option><option value="1" selected>1×</option><option value="1.25">1.25×</option>
+          </select>
+          <svg viewBox="0 0 20 20"><path d="m5 7 5 5 5-5"/></svg>
+        </div>
+      </div>
+    </div>
+    <div id="range" class="loop-on" hidden>
+      <span>Loop</span>
+      <div class="speed"><select id="from" aria-label="First bar"></select><svg viewBox="0 0 20 20"><path d="m5 7 5 5 5-5"/></svg></div>
+      <span>to</span>
+      <div class="speed"><select id="to" aria-label="Last bar"></select><svg viewBox="0 0 20 20"><path d="m5 7 5 5 5-5"/></svg></div>
+      <button id="clear">Clear loop</button>
+    </div>
+    <p id="error" role="alert" hidden></p>

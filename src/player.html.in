@@ -5,22 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>@TITLE@</title>
 <style>
-:root{
-  color-scheme:light;--page:#f6f5f1;--ink:#22221f;--gray:#6c6b65;--muted:#807f78;
-  --line:#deddd7;--orange:#f04b1e;--brick:#c73812;--tint:#fff0e8;--mono:Consolas,"SFMono-Regular",monospace;
-  font-family:"Segoe UI",system-ui,sans-serif;color:var(--ink);background:var(--page);
-  -webkit-font-smoothing:antialiased;font-synthesis:none
-}
-*{box-sizing:border-box}
-body{margin:0}
-button,select,input,a{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
-button,a,select{cursor:pointer}
-button{border:none;background:none;padding:0}
-a{text-decoration:none}
-:focus-visible{outline:3px solid #fa7c50;outline-offset:4px}
-svg{display:block;fill:none;stroke:currentColor;stroke-width:1.85;stroke-linecap:round;stroke-linejoin:round;width:19px;height:19px;flex-shrink:0}
+@COMMON@
 main{width:min(1152px,93%);margin:clamp(21px,4.2vh,58px) auto 18px}
-header,nav,.title,.meta,.panel-top,.controls,.buttons,.progress,.options,.mode,.speed,.readout,.hints,.hint,.loop-on{display:flex;align-items:center}
 header,.panel-top,.hints{justify-content:space-between}
 header{margin-bottom:25px;gap:20px}
 .title{gap:13px}
@@ -33,37 +19,8 @@ nav{gap:9px}
 nav a{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:0 17px;font-size:14px;font-weight:600;background:#fff;height:41px;border:1px solid #d5d4ce;border-radius:10px;box-shadow:0 1px 2px #211b1107;transition:background .14s}
 nav a:hover{background:#fffaf6;border-color:#c6c3b9}
 nav svg{width:17px;height:17px}
-.panel{background:white;border-radius:18px;box-shadow:0 0 0 1px #29241414,0 3px 5px #352a1905,0 10px 28px #40332605}
 .player{position:relative;z-index:3}
 #neck{display:block;width:100%;height:clamp(176px,23vh,220px);border-radius:18px 18px 0 0;background:#232220}
-.controls{padding:18px 25px;gap:26px}
-.buttons{gap:14px}
-.icon{display:grid;place-items:center;min-width:34px;height:38px;border-radius:9px}
-.icon:hover{background:#efefeb}
-#restart svg{width:21px;height:21px}
-#play{background:var(--orange);color:white;display:grid;place-items:center;width:52px;height:52px;border-radius:50%;box-shadow:0 3px 6px #de471528;transition:transform .14s,background .14s}
-#play:hover{background:#db3e10;transform:scale(1.04)}
-#play:active{transform:scale(.96)}
-#play svg{width:23px;height:23px;stroke-width:1.5;fill:currentColor}
-#play:not(.on) .pause,#play.on .play{display:none}
-#loop[aria-pressed=true]{background:var(--tint);color:var(--brick)}
-#loop svg{width:22px;height:22px}
-.progress{flex:1;gap:14px;min-width:0}
-time{font:600 13px var(--mono);font-variant-numeric:tabular-nums;color:#585852}
-#elapsed{color:var(--ink)}
-.scrub{position:relative;flex:1;height:44px;min-width:58px}
-#wave{width:100%;height:100%;display:block}
-#seek{position:absolute;inset:0;border:0;opacity:0;cursor:pointer;width:100%;height:100%;margin:0;touch-action:none}
-.scrub:focus-within{outline:2px solid #fe9268;border-radius:5px}
-.options{gap:11px;font-size:13px;font-weight:600}
-.mode{padding:4px;border-radius:10px;background:#f0f0ec;gap:2px}
-.mode button{height:32px;padding:0 14px;color:#61615b;border-radius:7px}
-.mode button[aria-pressed=true]{box-shadow:0 1px 4px #26221722,0 0 0 1px #17110908;background:white;color:var(--ink)}
-.speed{position:relative}
-select{appearance:none;border:1px solid var(--line);background:white;border-radius:9px;height:39px;font-size:14px;font-weight:600;padding:0 29px 0 13px}
-select:hover{background:#fafaf7}
-.speed svg{width:15px;position:absolute;right:9px;pointer-events:none}
-#speed{width:81px}
 .score{isolation:isolate;margin-top:21px;padding:21px 30px 25px}
 .panel-top{gap:12px;margin-bottom:10px;min-height:34px}
 h2{font-size:22px;font-weight:700;letter-spacing:-.65px}
@@ -105,11 +62,6 @@ h2{font-size:22px;font-weight:700;letter-spacing:-.65px}
 kbd{font:600 12px "Segoe UI",sans-serif;border:1px solid #d5d4ce;border-bottom-width:2px;border-radius:5px;background:#fdfcf9;padding:1px 6px;line-height:17px;color:#585852}
 .hint kbd:nth-child(2){margin-left:-3px}
 .hints .hint:last-child{margin-left:auto}
-.loop-on{justify-content:center;gap:10px;border-top:1px solid var(--line);padding:11px 15px;font-weight:600;font-size:13px}
-.loop-on select{font-size:13px;background-color:var(--tint);color:var(--brick);border:1px solid #fbd7c9;height:33px}
-.loop-on button{font-weight:600;color:#6b6962;font-size:13px;text-decoration:underline;text-underline-offset:3px;margin-left:5px}
-[hidden]{display:none!important}
-#error{color:var(--brick);padding:10px;text-align:center}
 @media(min-width:1500px) and (min-height:950px){.score{padding:27px 35px 32px}#tab{--space:28px}.system{margin-top:35px}}
 @media(min-width:901px) and (max-height:800px){
   main{margin-top:19px}header{margin-bottom:17px}h1{font-size:32px}.meta{margin-top:6px}
@@ -378,45 +330,7 @@ header{margin:0}
     </div>
     <video id="hands" muted playsinline controlslist="nodownload" preload="auto" aria-label="@PLAYER@ playing the bass, with both hands visible"></video>
     <canvas id="neck" role="img" aria-label="Bass fretboard, standard tuning"></canvas>
-    <div class="controls">
-      <div class="buttons">
-        <button id="restart" class="icon" title="Return to start (Home)" aria-label="Return to start"><svg viewBox="0 0 24 24"><path d="M5 5v14" stroke-width="2.5"/><path d="M19 5 8 12l11 7z" fill="currentColor"/></svg></button>
-        <button id="play" aria-label="Play" title="Play (Space)">
-          <svg class="play" viewBox="0 0 24 24"><path d="M6 3.9Q6 2.3 7.6 3.2l13 7.9q1.35.9 0 1.8l-13 7.9Q6 21.7 6 20z"/></svg>
-          <svg class="pause" viewBox="0 0 24 24"><path d="M5 4h4v16H5zM15 4h4v16h-4z"/></svg>
-        </button>
-        <button id="loop" class="icon" title="Loop bars (L)" aria-label="Loop bars" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="m16 2 4 4-4 4M4 12v-2a4 4 0 0 1 4-4h12M8 22l-4-4 4-4m12-2v2a4 4 0 0 1-4 4H4"/></svg></button>
-      </div>
-      <div class="progress">
-        <time id="elapsed">0:00</time>
-        <div class="scrub">
-          <canvas id="wave" aria-hidden="true"></canvas>
-          <input type="range" id="seek" min="0" max="16" value="0" step="0.001" aria-label="Playback position">
-        </div>
-        <time id="duration">0:00</time>
-      </div>
-      <div class="options">
-        <div class="mode" role="group" aria-label="Audio source">
-          <button id="take" aria-pressed="true" title="Play the video performance">@TAKE@</button>
-          <button id="synth" aria-pressed="false" title="Play the MIDI bass">MIDI</button>
-        </div>
-        <div class="speed">
-          <select id="speed" aria-label="Playback speed" title="Playback speed">
-            <option value="0.5">0.5×</option><option value="0.65">0.65×</option><option value="0.75">0.75×</option>
-            <option value="0.9">0.9×</option><option value="1" selected>1×</option><option value="1.25">1.25×</option>
-          </select>
-          <svg viewBox="0 0 20 20"><path d="m5 7 5 5 5-5"/></svg>
-        </div>
-      </div>
-    </div>
-    <div id="range" class="loop-on" hidden>
-      <span>Loop</span>
-      <div class="speed"><select id="from" aria-label="First bar"></select><svg viewBox="0 0 20 20"><path d="m5 7 5 5 5-5"/></svg></div>
-      <span>to</span>
-      <div class="speed"><select id="to" aria-label="Last bar"></select><svg viewBox="0 0 20 20"><path d="m5 7 5 5 5-5"/></svg></div>
-      <button id="clear">Clear loop</button>
-    </div>
-    <p id="error" role="alert" hidden></p>
+@CONTROLS@
   </section>
   <section class="panel score" aria-label="Interactive bass notation">
     <div class="panel-top">
@@ -438,20 +352,10 @@ header{margin:0}
 </main>
 <script>
 "use strict";
-const $=id=>document.getElementById(id);
-const clamp=(v,min=0,max=1)=>Math.max(min,Math.min(max,v));
-function decode64(data){return Uint8Array.from(atob(data),ch=>ch.charCodeAt(0))}
-const bytes=decode64("@MID@");
-function url(data,type){return URL.createObjectURL(new Blob([data],{type}))}
-$('midi').href=url(bytes,'audio/midi');
+@PLAYBACK@
 $('pdf').href=url(decode64('@PDF@'),'application/pdf');
 $('scorePdf').href=url(decode64('@SCORE@'),'application/pdf');
 $('bothPdf').href=url(decode64('@COMBINED@'),'application/pdf');
-const hands=$('hands');
-hands.src=hands.canPlayType('video/mp4; codecs="avc1.42E01E"')
-  ? url(decode64('@VIDEO@'),'video/mp4')
-  : url(decode64('@WEBM@'),'video/webm');
-hands.muted=true;
 function showVideo(show){
   document.querySelector('.player').classList.toggle('film',show);
   $('showVideo').setAttribute('aria-pressed',show);
@@ -460,57 +364,9 @@ function showVideo(show){
 }
 $('showVideo').onclick=()=>showVideo(true);
 $('showNeck').onclick=()=>showVideo(false);
-function syncVideo(t,force=false){
-  if($('showVideo').getAttribute('aria-pressed')!=='true'||hands.error)return;
-  // A second paused seek must supersede the previous one, even while decoding.
-  if(force||((!playing||!hands.seeking)&&Math.abs(hands.currentTime-t)>(playing?.085:.008)))hands.currentTime=t;
-  if(hands.playbackRate!==speed)hands.playbackRate=speed;
-  if(playing&&hands.paused&&t<duration-.04)hands.play().catch(e=>{if(e.name!=='AbortError')showVideo(false)});
-}
-hands.onerror=()=>showVideo(false);
+function videoVisible(){return $('showVideo').getAttribute('aria-pressed')==='true'}
+function videoFailed(){showVideo(false)}
 const art=@ART@, staffY=@STAFF_Y@;
-const recordingBytes=decode64('@WAV@');
-const original=new Audio(url(recordingBytes,'audio/wav'));
-original.preservesPitch=true;
-original.preload='auto';
-const peaks=@WAVEFORM@;
-
-// Interpret the very same format-0 file that the MIDI download supplies.
-function parseMidi(data){
-  let i=0;
-  function read(n){let v=0;while(n--) v=v*256+data[i++];return v}
-  function vlq(){let v=0,b;do{b=read(1);v=v*128+(b&127)}while(b&128);return v}
-  if(read(4)!==0x4d546864||read(4)!==6||read(2)!==0||read(2)!==1)throw Error("Expected a single MIDI track");
-  const ppq=read(2);
-  if(read(4)!==0x4d54726b)throw Error("Missing track");
-  const size=read(4),end=i+size;
-  let tick=0,sec=0,tempo=500000,status,bendRange=2;
-  const notes=[],held=new Map();
-  while(i<end){
-    const delta=vlq();
-    tick+=delta;sec+=delta*tempo/(ppq*1e6);
-    if(data[i]&128) status=read(1);
-    if(status===255){
-      const tag=read(1),len=vlq();
-      if(tag===81)tempo=read(len);else i+=len;
-      continue;
-    }
-    const op=status>>4,a=read(1),b=op===12||op===13?0:read(1);
-    if(op===9 && b){
-      const n={start:sec,key:a,velocity:b,bends:[],grid:Math.round(tick*2/ppq)};
-      held.set(a,n);notes.push(n);
-    }else if(op===8||op===9){
-      held.get(a).stop=sec;held.delete(a);
-    }else if(op===11 && a===6){
-      bendRange=b;
-    }else if(op===14){
-      const shift=((a+b*128)-8192)*bendRange/8192;
-      for(const n of held.values()) n.bends.push({time:sec,shift});
-    }
-  }
-  return {notes,duration:sec}
-}
-const {notes:midiNotes,duration}=parseMidi(bytes);
 const strings='GDAE',open=[43,38,33,28],pitchNames=['C','C♯','D','D♯','E','F','F♯','G','G♯','A','A♯','B'];
 for(const pc of @FLATS@)pitchNames[pc]=pitchNames[pc+1]+'♭';
 const nameOf=k=>pitchNames[k%12]+(Math.floor(k/12)-1);
@@ -530,19 +386,9 @@ const notes=bars.flatMap(b=>b.notes);
 const lastBar=bars.length-1;
 const maxFret=Math.max(7,...notes.flatMap(n=>[n.fret,n.fret+Math.round(n.bends.at(-1)?.shift||0)]));
 const at=t=>notes.findLastIndex(n=>n.start<=t+.0001);
-const fmt=s=>Math.floor(s/60)+':'+String(Math.floor(s)%60).padStart(2,'0');
-$('seek').max=duration;
-$('duration').textContent=fmt(Math.round(duration));
 for(let j=1;j<=bars.length;j++)for(const which of ['from','to'])$(which).add(new Option('Bar '+j,j));
 $('to').value=String(bars.length);
 
-function element(parent,tag,cls,content){
-  const node=document.createElement(tag);
-  if(cls)node.className=cls;
-  if(content!==undefined)node.textContent=content;
-  parent.append(node);
-  return node;
-}
 const cursor=document.createElement('div');
 cursor.className='cursor';
 let columns,previousBar,previousNote,litTarget,music=true,paired=true;
@@ -665,13 +511,6 @@ function percent(bar,slot){
 // Pre-render the stationary wood, metal and string textures at screen resolution.
 let board,layout,lastFrame='';
 const orange='#ff572b';
-function surface(canvas){
-  const ratio=Math.min(devicePixelRatio||1,2.5),w=canvas.clientWidth,h=canvas.clientHeight;
-  canvas.width=Math.round(w*ratio);canvas.height=Math.round(h*ratio);
-  const ctx=canvas.getContext('2d');
-  ctx.scale(ratio,ratio);
-  return {ctx,w,h,ratio}
-}
 function gradient(ctx,x,y,u,v,colors){
   const g=ctx.createLinearGradient(x,y,u,v);
   colors.forEach((c,i)=>g.addColorStop(i/(colors.length-1),c));return g;
@@ -776,27 +615,9 @@ function renderNeck(n,slide,live){
   c.fillStyle='white';c.font='bold '+(phone?14:17)+'px Consolas,monospace';
   c.fillText(Math.round(n.fret+slide),x,sy+.8);
 }
-let wave;
-function drawWave(t){
-  const {ctx:c,w,h}=wave,p=t/duration;
-  c.clearRect(0,0,w,h);
-  const num=Math.min(peaks.length,Math.floor(w/4)),max=Math.max(...peaks);
-  const [a,b]=bounds();
-  for(let i=0;i<num;i++){
-    const r=(i+.5)/num,sub=peaks.slice(Math.floor(i*peaks.length/num),Math.floor((i+1)*peaks.length/num));
-    const size=3+(h-10)*Math.pow(Math.max(...sub)/max,1.55);
-    c.fillStyle=r*duration<a||r*duration>b?'#ecebe7':r<=p?'#f45225':'#bbbcb5';
-    c.beginPath();c.roundRect(r*w-1.25,(h-size)/2,2.5,size,1.25);c.fill();
-  }
-  const x=clamp(p*w,1.4,w-1.4);
-  c.fillStyle='#ee491a';c.beginPath();c.roundRect(x-1.4,1,2.8,h-2,1.4);c.fill();
-}
-
 // Sample the short fret noise for each key from the 24 kHz PCM take.
 // Two high-pass filters isolate the attack. Synthesize pitch and sustain
 // from MIDI so that tempo changes keep the same pitch and string tone.
-let ctx;
-const patches=new Map();
 function attackFor(key){
   const pcm=new Int16Array(recordingBytes.buffer,44);
   const reference=midiNotes.filter(n=>n.key===key).sort((a,b)=>b.velocity-a.velocity)[0];
@@ -844,144 +665,6 @@ function makeSample(key){
   for(let i=0;i<samples.length;i++)samples[i]*=(pop?.75:.9)/peak;
   patches.set(key,buf);
   return buf;
-}
-let playing=false,mode='original',speed=1,pos=0,loop=false;
-let stamp=0,anchor=0,channel=null,scheduledUntil=0,revision=0,raf=0;
-function bounds(){
-  return loop?[bars[+$('from').value-1].start,bars[+$('to').value]?.start??duration]:[0,duration]
-}
-function clock(){
-  if(!playing)return pos;
-  if(mode==='original')return original.currentTime;
-  const t=anchor+Math.max(0,ctx.currentTime-stamp)*speed;
-  const [a,b]=bounds();
-  if(t>=b && loop)return a+(t-b)%(b-a);
-  return Math.min(b,t);
-}
-function schedule(from,to,when){
-  for(const n of midiNotes){
-    if(n.stop<=from+.001||n.start>=to-.0001)continue;
-    const t=when+Math.max(0,(n.start-from)/speed);
-    const stop=when+(Math.min(n.stop,to)-from)/speed;
-    const len=stop-t;
-    if(len<.003)continue;
-    const osc=ctx.createBufferSource(),gain=ctx.createGain();
-    osc.buffer=makeSample(n.key);osc.connect(gain).connect(channel);
-    const level=.7*Math.pow(n.velocity/112,1.3);
-    gain.gain.setValueAtTime(0,t);
-    gain.gain.linearRampToValueAtTime(level,t+Math.min(len*.2,.002));
-    const release=n.mark==='fall'?(n.stop-n.bends[0].time)/speed:.027;
-    gain.gain.setValueAtTime(level,stop-Math.min(release,len*.8));
-    gain.gain.linearRampToValueAtTime(0,stop);
-    if(n.bends.length){
-      osc.detune.setValueAtTime(100*bendAt(n,Math.max(n.start,from)),t);
-      for(const b of n.bends)if(b.time>from)osc.detune.linearRampToValueAtTime(100*b.shift,when+(b.time-from)/speed);
-    }
-    osc.start(t,Math.max(0,(from-n.start)/speed));osc.stop(stop+.003);
-  }
-  scheduledUntil=when+(to-from)/speed;
-}
-function bendAt(n,t){
-  if(!n.bends.length)return 0;
-  const next=n.bends.findIndex(b=>b.time>=t);
-  if(next<0)return n.bends.at(-1).shift;
-  if(!next)return 0;
-  const a=n.bends[next-1],b=n.bends[next];
-  return a.shift+(b.shift-a.shift)*clamp((t-a.time)/(b.time-a.time));
-}
-function stopAudio(){
-  revision++;
-  cancelAnimationFrame(raf);
-  original.pause();
-  hands.pause();
-  if(channel){
-    const prev=channel;
-    prev.gain.setTargetAtTime(0,ctx.currentTime,.003);
-    setTimeout(()=>prev.disconnect(),32);
-    channel=null;
-  }
-  playing=false;
-}
-function setPlay(){
-  $('play').classList.toggle('on',playing);
-  const caption=playing?'Pause':'Play';
-  $('play').title=caption+' (Space)';
-  $('play').setAttribute('aria-label',caption);
-}
-function start(){
-  stopAudio();
-  $('error').hidden=true;
-  const [a,b]=bounds();
-  if(pos<a || pos>=b-.001) pos=a;
-  const token=revision;
-  function failed(err){
-    if(token!==revision)return;
-    stopAudio();setPlay();
-    $('error').textContent='Playback could not start. Try pressing Play again or switch the audio source.';
-    $('error').hidden=false;console.error(err);
-  }
-  try{
-    if(mode==='original'){
-      original.currentTime=pos;
-      original.playbackRate=speed;
-      original.play().catch(failed);
-    }else{
-      if(!ctx)ctx=new AudioContext({latencyHint:'interactive'});
-      if(ctx.state!=='running')ctx.resume().catch(failed);
-      for(const n of notes)makeSample(n.key);
-      channel=ctx.createGain();channel.connect(ctx.destination);
-      anchor=pos;stamp=ctx.currentTime+.022;
-      schedule(anchor,b,stamp);
-    }
-    playing=true;setPlay();render(pos);keepVisible(previousBar);raf=requestAnimationFrame(frame);
-  }catch(e){failed(e)}
-}
-function pause(){
-  pos=clock();stopAudio();setPlay();render(pos);
-}
-function toggle(){if(playing)pause();else start()}
-function frame(){
-  if(!playing)return;
-  const [a,b]=bounds();
-  pos=clock();
-  if(mode==='midi' && loop && scheduledUntil-ctx.currentTime<.26){
-    if(scheduledUntil<ctx.currentTime){start();return}
-    schedule(a,b,scheduledUntil);
-  }
-  if(pos>=b-.0001 || mode==='original' && original.ended){
-    if(loop){
-      pos=a;
-      if(mode==='original')original.currentTime=a;
-    }else{
-      pos=duration;stopAudio();setPlay();render(pos);return;
-    }
-  }
-  render(pos);raf=requestAnimationFrame(frame);
-}
-function jump(t){
-  pos=clamp(t,0,duration);
-  const [a,b]=bounds();
-  if(loop&&(pos<a||pos>=b))setLoop(false);
-  if(playing && pos>=duration-.001){stopAudio();setPlay()}
-  if(playing)start();else render(pos);
-}
-function changeSource(value){
-  if(mode===value)return;
-  pos=clock();mode=value;
-  $('synth').setAttribute('aria-pressed',mode==='midi');
-  $('take').setAttribute('aria-pressed',mode==='original');
-  if(playing)start();
-}
-function setLoop(on){
-  loop=on;
-  $('range').hidden=!on;
-  $('loop').setAttribute('aria-pressed',on);
-}
-function toggleLoop(){
-  pos=clock();setLoop(!loop);
-  const [a,b]=bounds();
-  if(loop&&(pos>=b||pos<a))pos=a;
-  jump(pos);
 }
 function keepVisible(bar){
   const tab=$('tab');
@@ -1045,34 +728,7 @@ function resize(){
   buildTab();buildNeck();wave=surface($('wave'));render(pos);
   if(previousBar)keepVisible(previousBar);
 }
-$('play').onclick=toggle;
-$('restart').onclick=()=>jump(bounds()[0]);
-$('synth').onclick=()=>changeSource('midi');
-$('take').onclick=()=>changeSource('original');
-$('speed').onchange=e=>{pos=clock();speed=+e.target.value;if(playing)start()};
-$('loop').onclick=$('clear').onclick=toggleLoop;
-for(const id of ['from','to'])$(id).onchange=()=>{
-  if(+$('from').value>+$('to').value)$(id==='from'?'to':'from').value=$(id).value;
-  jump(bounds()[0]);
-};
-let resumeAfterSeek=false;
-$('seek').onpointerdown=()=>{resumeAfterSeek=playing;if(playing)pause()};
-$('seek').oninput=e=>jump(+e.target.value);
-function finishSeek(){if(resumeAfterSeek){resumeAfterSeek=false;start()}}
-window.addEventListener('pointerup',finishSeek);
-window.addEventListener('pointercancel',finishSeek);
-window.addEventListener('keydown',e=>{
-  if(e.ctrlKey||e.metaKey||e.altKey||e.target.tagName==='SELECT')return;
-  if(e.code==='Space'){
-    if(e.target.matches('button:focus-visible')&&e.target.id!=='play'&&e.target.id!=='restart')return;
-    e.preventDefault();if(!e.repeat)toggle();
-  }else if(e.code==='KeyL'&&!e.repeat)toggleLoop();
-  else if(e.target.tagName!=='INPUT' && ['ArrowRight','ArrowLeft','Home'].includes(e.code)){
-    e.preventDefault();
-    const bar=notes[Math.max(0,at(clock()))].bar;
-    jump(e.code==='Home'?bounds()[0]:bars[clamp(bar+(e.code==='ArrowLeft'?-1:1),0,lastBar)].start);
-  }
-});
+
 resize();
 const observer=new ResizeObserver(resize);
 observer.observe($('neck'));observer.observe($('wave'));observer.observe($('tab'));

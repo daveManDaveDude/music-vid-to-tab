@@ -4,6 +4,7 @@ import array
 import base64
 import html
 import json
+import re
 import subprocess
 import tempfile
 import wave
@@ -21,7 +22,8 @@ from reportlab.pdfbase.ttfonts import TTFont
 from reportlab.graphics import renderPDF, renderSVG
 from reportlab.graphics.shapes import Drawing, Group, Ellipse, Line, Path as ShapePath
 
-from lesson import EXAMPLE, ROOT, TECH, PITCHES, check, load_lesson, pitch
+import euphonium
+from lesson import EXAMPLE, ROOT, TECH, PITCHES, check, load_lesson, pitch, note_key
 from analyse import probe
 from library import discover, refresh_library, tempo
 
@@ -29,11 +31,14 @@ PPQ=960
 
 def midi_bytes(d,title):
     bars=d['bars']
+    brass=d.get('instrument')=='euphonium'
     starts=[b['start_ms'] for b in bars]+[d['end_ms']]
     tempos=[round((starts[i+1]-starts[i])*2000/b['slots']) for i,b in enumerate(bars)]
+    ticks=[0]
+    for b in bars:ticks.append(ticks[-1]+b['slots']*PPQ//2)
     def tick(ms):
         i=min(len(bars)-1,bisect_right(starts,ms)-1)
-        return i*4*PPQ+round((ms-starts[i])*1000*PPQ/tempos[i])
+        return ticks[i]+round((ms-starts[i])*1000*PPQ/tempos[i])
     midi=MidiFile(type=0,ticks_per_beat=PPQ,charset='utf-8')
     track=MidiTrack()
     midi.tracks.append(track)
@@ -43,17 +48,21 @@ def midi_bytes(d,title):
         events.append((t,cls(kind,**kw)))
     add(0,'track_name',name=title)
     if d['performer']:add(0,'text',text='Video performance by '+d['performer'])
-    add(0,'time_signature',numerator=4,denominator=4)
-    techniques={n['tech'] for b in bars for n in b['notes']}
-    add(0,'program_change',program=36 if techniques&{'T','P'} else 34 if 'K' in techniques else 33)
+    add(0,'time_signature',numerator=int(d['meter'][0]),denominator=4)
+    techniques={n.get('tech') for b in bars for n in b['notes']}
+    if brass:
+        add(0,'key_signature',key=['Ab','Eb','Bb','F','C','G','D','A','E'][4+d['sharps']-d['flats']])
+    add(0,'program_change',program=58 if brass else 36 if techniques&{'T','P'} else 34 if 'K' in techniques else 33)
     bend_range=max([2]+[int(n['play'][1:]) for b in bars for n in b['notes'] if 'fall_ms' in n])
-    for cc,v in [(101,0),(100,0),(6,bend_range),(38,0),(101,127),(100,127)]:
-        add(0,'control_change',control=cc,value=v)
+    if not brass:
+        for cc,v in [(101,0),(100,0),(6,bend_range),(38,0),(101,127),(100,127)]:
+            add(0,'control_change',control=cc,value=v)
+    pickup=bars[0]['slots']<int(d['meter'][0])*2 and brass
     for i,b in enumerate(bars):
-        add(i*4*PPQ,'set_tempo',tempo=tempos[i])
-        add(i*4*PPQ,'marker',text=f'Bar {i+1}')
+        add(ticks[i],'set_tempo',tempo=tempos[i])
+        add(ticks[i],'marker',text='Pickup' if pickup and i==0 else f'Bar {i+1-pickup}')
         for n in b['notes']:
-            key=pitch(n['play'])
+            key=note_key(n)
             ms=n['at_ms']
             stop=ms+n['length_ms']
             add(tick(ms),'note_on',note=key,velocity=n['velocity'])
@@ -88,11 +97,15 @@ def written_bars(d):
     carry=[]
     for source in d['bars']:
         notes=carry+source['notes']
-        carry=[dict(slot=0,play=n['play'],units=n['tie_units'],tied=True)
+        carry=[dict({k:n[k] for k in ('play','pitch','valves') if k in n},slot=0,units=n['tie_units'],tied=True)
                for n in notes if 'tie_units' in n]
         columns=sorted(set(range(source['slots'])) | {n['slot'] for n in notes})
         bars.append(dict(source,notes=notes,columns=columns))
     for i,bar in enumerate(bars):
+        if d.get('instrument')=='euphonium':
+            bar['treble']=d.get('treble',d['notation']=='treble')
+            bar['clef']=(-1 if i==0 else -2)-(2 if bar['treble'] else 0)
+            continue
         keys=[pitch(n['play']) for n in bar['notes']]
         keys.extend(pitch(n['play'][0]+str(n['slide_to'])) for n in bar['notes'] if 'slide_to' in n)
         bar['treble']=max(keys,default=0)>=53
@@ -157,7 +170,18 @@ def engraving(d,index):
         for j,y in enumerate(signature):sharp(42+j*9,y)
         for j,y in enumerate(flat_signature):flat(42+j*9,y)
         if first:
-            for y in (1,21):
+            if d['meter']=='3/4':
+                shape([(79,5),(80,0,92,-1,92,5),(92,8,89,10,87,10),
+                       (96,11,93,20,85,19),(81,19,78,17,79,14),(81,14),
+                       (83,21,90,17,87,12),(86,11,84,11,83,11),(83,9),
+                       (88,9,89,3,86,3),(84,2,82,3,81,5)])
+                oval(81,5,2,2);oval(81,15,2,2)
+            elif d['meter']=='2/4':
+                shape([(79,6),(79,-1,92,-1,92,6),(92,11,85,11,81,15),
+                       (90,15),(92,13),(91,19),(79,19),(79,16),
+                       (81,12,88,9,88,5),(88,2,82,1,81,6)])
+                oval(81,6,2,2)
+            for y in ((1,21) if d['meter']=='4/4' else (21,)):
                 shape([(79,y+12),(86,y),(90,y),(80.5,y+12),(92,y+12),(92,y+14),(79,y+14)])
                 shape([(86,y+8),(90,y+4),(90,y+18),(86,y+18)])
         return drawing
@@ -189,12 +213,12 @@ def engraving(d,index):
     occupied=set()
     for slot,n in notes.items():
         x=13+26*bar['columns'].index(slot)
-        key=pitch(n['play'])
+        key=note_key(n)+d.get('offset',0)
         y=position(key)
         head(x,key,whole=n['units']>=4)
         occupied.update(c for c in bar['columns'] if slot<=c<slot+n['units'])
         if n['units']<8:stems[slot]=(x,y)
-        if n['units']==3:oval(x+11,y-5 if y%10==0 else y,1.7,1.7)
+        if n['units'] in (3,6):oval(x+11,y-5 if y%10==0 else y,1.7,1.7)
         if 'tie_units' in n or n.get('tied'):
             sign=1 if y>20 else -1
             a,b=(0,x-2) if n.get('tied') else (x+2,width)
@@ -248,10 +272,12 @@ def pdf_bytes(d,title,art,kind,bpm):
     stream=BytesIO()
     w,h=A4
     c=Canvas(stream,pagesize=A4,pageCompression=1)
-    c.setTitle(title)
+    brass=d.get('instrument')=='euphonium'
+    c.setTitle(title+' · '+d['part_label'] if brass else title)
     c.setAuthor(d['artist'] or d['performer'])
     credit='Video performance by '+d['performer'] if d['performer'] else 'Performer unknown'
-    c.setSubject(f"Electric bass • {kind} • {credit}")
+    instrument='Euphonium' if brass else 'Electric bass'
+    c.setSubject(f"{instrument} • {kind} • {credit}")
     ink='#1B1D21'; gray='#59626A'; rule='#D4D7D7'; accent='#C74019'
     def txt(x,y,s,sz=10,f='Text',color=ink,align='left',limit=515):
         c.setFillColor(HexColor(color))
@@ -262,22 +288,30 @@ def pdf_bytes(d,title,art,kind,bpm):
         c.line(x,h-y,u,h-v)
     bars=d['bars']
     rows=systems(bars)
+    pickup=brass and bars[0]['slots']<int(d['meter'][0])*2
+    if brass:
+        per_line=4 if d['meter']!='4/4' else 3
+        rows=[list(range(i,min(i+per_line,len(bars)))) for i in range(int(pickup),len(bars),per_line)]
+        if pickup:
+            if not rows:rows.append([])
+            rows[0].insert(0,0)
     used={n.get('tech') for b in bars for n in b['notes']}
     legend='      '.join(f'{code}  {name}' for code,name in TECH.items() if code in used)
     if kind!='Sheet music' and any(n.get('tied') for b in bars for n in b['notes']):legend+='      ( )  Hold previous note'
     if any('fall_ms' in n for b in bars for n in b['notes']):legend+='      \\  Slide off'
-    for page in range(0,len(rows),4):
+    per_page=5 if brass and len(rows)>4 else 4
+    for page in range(0,len(rows),per_page):
         for j,a in enumerate([3,6,10,5,8,3]):
             line(41+j*4,42+a,41+j*4,42-a,accent,2.7)
         txt(73,45,'    /    '.join(filter(None,[d['artist'].upper(),kind.upper()])),10,'Bold',accent,limit=320)
         txt(w-39,45,d['style'].upper(),10,'Bold',gray,'right',150)
         txt(38,84,title,22,'Strong')
-        txt(w-39,113,f'4/4     •     ≈ {bpm} BPM',10.5,'Bold',ink,'right')
-        txt(39,113,'Standard tuning   E A D G',10.5,'Bold',gray)
+        txt(w-39,113,f"{d['meter']}     •     ≈ {bpm} BPM",10.5,'Bold',ink,'right')
+        txt(39,113,d['part_label'] if brass else 'Standard tuning   E A D G',10.5,'Bold',gray)
         txt(w/2+12,113,credit,10.5,'Text',gray,'mid',190)
         line(39,129,w-39,129,ink,1.3)
-        for row,group in enumerate(rows[page:page+4]):
-            y=168+row*153
+        for row,group in enumerate(rows[page:page+per_page]):
+            y=(194+row*610/per_page) if brass else (168+row*153)
             show_staff=kind!='Bass tab'
             show_tab=kind!='Sheet music'
             prefix=bars[group[0]]['clef']
@@ -299,8 +333,12 @@ def pdf_bytes(d,title,art,kind,bpm):
                     txt(x-12,tab+j*gap+3,s,9,'Bold',gray,'mid')
             for i in group:
                 width=art[i].width*scale
-                txt(x+3,y-23,str(i+1).zfill(2),9,'Bold',accent)
+                label='Pickup' if pickup and i==0 else str(i+1-pickup).zfill(2)
+                txt(x+3,y-35 if brass else y-23,label,9,'Bold',accent)
                 if show_staff:draw_art(i)
+                if brass:
+                    x+=width
+                    continue
                 if show_tab:
                     for j in range(4):line(x,tab+j*gap,x+width,tab+j*gap,gray,.55)
                     line(x,tab,x,tab+gap*3,ink,1)
@@ -329,9 +367,13 @@ def pdf_bytes(d,title,art,kind,bpm):
                 line(x,tab,x,tab+gap*3,ink,2 if group[-1]==len(bars)-1 else 1)
                 if group[-1]==len(bars)-1:line(x-4,tab,x-4,tab+gap*3,ink,1)
         line(39,762,w-39,762,rule)
-        txt(39,782,legend,10,'Bold')
-        txt(39,804,'Electric bass sounds one octave below the written notes.' if show_staff else '0   Open string      /   Slide up      \\   Slide down',9,'Text',gray)
-        txt(w-39,804,f'{page//4+1} / {(len(rows)+3)//4}',9,'Bold',gray,'right')
+        if brass:
+            txt(39,782,'Euphonium   /   '+d['part_label'],10,'Bold')
+            txt(39,804,'Written a major ninth above concert pitch.' if d['treble'] else 'Notes sound as written.',9,'Text',gray)
+        else:
+            txt(39,782,legend,10,'Bold')
+            txt(39,804,'Electric bass sounds one octave below the written notes.' if show_staff else '0   Open string      /   Slide up      \\   Slide down',9,'Text',gray)
+        txt(w-39,804,f'{page//per_page+1} / {(len(rows)+per_page-1)//per_page}',9,'Bold',gray,'right')
         c.showPage()
     c.save()
     return stream.getvalue()
@@ -376,14 +418,27 @@ def media(d,movie):
 def encode(data):
     return base64.b64encode(data).decode('ascii')
 
-def build(d,movie,out,assets_only):
-    bars=d['bars']
-    first=bars[0]['start_ms']
-    bpm=tempo(d)
-    title=d['song']+' — '+(d['bassist']+'’s bass line' if d['bassist'] else 'Bass line')
-    for label,font in [('Text','segoeui'),('Bold','segoeuib'),('Strong','seguibl'),('Mono','consolab')]:
-        pdfmetrics.registerFont(TTFont(label,'C:/Windows/Fonts/'+font+'.ttf'))
-    files={'MID':midi_bytes(d,title)}
+def svg_art(art):
+    return {i:encode(renderSVG.drawToString(img).encode()) for i,img in art.items()}
+
+def opening_staff(art,prefix,count):
+    """Lightweight library preview using the same glyphs as the lesson."""
+    items=[art[prefix]]
+    for i in range(count):
+        if i and sum(item.width for item in items)+art[i].width>520:break
+        items.append(art[i])
+    drawing=Drawing(sum(item.width for item in items),104)
+    x=0
+    for item in items:
+        group=Group()
+        group.translate(x,0)
+        for obj in item.contents:group.add(obj)
+        drawing.add(group)
+        x+=item.width
+    return renderSVG.drawToString(drawing)
+
+def bass_score(d,title,bpm,files):
+    first=d['bars'][0]['start_ms']
     bars=written_bars(d)
     d=dict(d,bars=bars)
     art={i:engraving(d,i) for i in range(-4,len(bars))}
@@ -391,32 +446,75 @@ def build(d,movie,out,assets_only):
         files[code]=pdf_bytes(d,title,art,kind,bpm)
     names={key:d['id']+'-Bass'+suffix for key,suffix in
            [('MID','.mid'),('PDF','-Tab.pdf'),('SCORE','-Sheet-Music.pdf'),('COMBINED','-Combined.pdf')]}
+    public=[dict(start=(b['start_ms']-first)/1000, slots=b['slots'],columns=b['columns'],clef=b['clef'],
+                 notes=[[n['slot'],n['play'],TECH.get(n.get('tech'),'Hold'),n['units'],
+                         'tie' if n.get('tied') else 'fall' if 'fall_ms' in n else ''] for n in b['notes']]) for b in bars]
+    return names,{'LESSON':json.dumps(public),'ART':json.dumps(svg_art(art)),
+                  'STAFF_Y':json.dumps({i:staff_y(i,d['flats']) for i in PITCHES}),
+                  'FLATS':json.dumps(FLATS[:d['flats']])},None
+
+def euphonium_score(d,title,bpm,files):
+    first=d['bars'][0]['start_ms']
+    stem=d['id']+'-Euphonium'
+    names={'MID':stem+'.mid'}
+    parts={}
+    for clef in ('treble','bass'):
+        part=euphonium.part(d,clef)
+        bars=part['bars']=written_bars(part)
+        prefix=-3 if part['treble'] else -1
+        art={i:engraving(part,i) for i in [prefix,prefix-1,*range(len(bars))]}
+        if d['notation']==clef:preview=opening_staff(art,prefix,len(bars))
+        files[clef.upper()]=pdf_bytes(part,title,art,'Sheet music',bpm)
+        names[clef.upper()]=stem+('-Bb-Treble.pdf' if part['treble'] else '-Concert-Bass.pdf')
+        positions={}
+        for key in euphonium.PITCHES:
+            written=key+part['offset']+12
+            pc=written%12
+            base='C C# D D# E F F# G G# A A# B'.split()
+            name=base[pc+1]+'♭' if pc in FLATS[:part['flats']] else base[pc].replace('#','♯')
+            positions[key]=[name+str(written//12-1),staff_y(written-12,part['flats'])+(60 if part['treble'] else 0)]
+        parts[clef]=dict(art=svg_art(art),prefix=prefix,positions=positions)
+    public=[dict(start=(b['start_ms']-first)/1000,slots=b['slots'],columns=b['columns'],
+                 notes=[[n['slot'],note_key(n),n['valves'],n['units'],n.get('tied',False)] for n in b['notes']])
+            for b in bars]
+    return names,{'LESSON':json.dumps(public),'PARTS':json.dumps(parts),'NOTATION':d['notation'],
+                  'VALVES':str(d['valve_count']),'METER':d['meter'],'SONG':html.escape(d['song'])},preview
+
+def template(name):
+    return Path(__file__).with_name(name).read_text('utf8')
+
+def build(d,movie,out,assets_only):
+    bpm=tempo(d)
+    brass=d.get('instrument')=='euphonium'
+    title=d['song']+' — '+('Euphonium' if brass else d['bassist']+'’s bass line' if d['bassist'] else 'Bass line')
+    for label,font in [('Text','segoeui'),('Bold','segoeuib'),('Strong','seguibl'),('Mono','consolab')]:
+        pdfmetrics.registerFont(TTFont(label,'C:/Windows/Fonts/'+font+'.ttf'))
+    files={'MID':midi_bytes(d,title)}
+    names,score,preview=(euphonium_score if brass else bass_score)(d,title,bpm,files)
     if not assets_only:
         wav,peaks,video,webm,cover=media(d,movie)
-        public=[dict(start=(b['start_ms']-first)/1000, slots=b['slots'],columns=b['columns'],clef=b['clef'],
-                     notes=[[n['slot'],n['play'],TECH.get(n.get('tech'),'Hold'),n['units'],
-                             'tie' if n.get('tied') else 'fall' if 'fall_ms' in n else ''] for n in b['notes']]) for b in bars]
         player=html.escape(d['performer'])
         values={'TITLE':html.escape(title),'ARTIST':html.escape(d['artist']+' · ' if d['artist'] else ''),
                 'CREDIT':'Video performance by '+player if player else 'Performer unknown',
                 'HANDS':player+'’s hands' if player else 'Hands',
                 'TAKE':player+'’s take' if player else 'Recording',
-                'PLAYER':player or 'Performer','BPM':str(bpm),'LESSON':json.dumps(public),
-                'ART':json.dumps({i:encode(renderSVG.drawToString(img).encode()) for i,img in art.items()}),
-                'STAFF_Y':json.dumps({i:staff_y(i,d['flats']) for i in PITCHES}),
-                'FLATS':json.dumps(FLATS[:d['flats']]),
+                'PLAYER':player or 'Performer','BPM':str(bpm),**score,
                 'VIDEO':encode(video),'WEBM':encode(webm),'WAV':encode(wav),'WAVEFORM':json.dumps(peaks)}
         values.update({k:encode(v) for k,v in files.items()})
         values.update({k+'_NAME':v for k,v in names.items()})
-        template=(ROOT/'src/player.html.in').read_text('utf8')
-        import re
-        page=re.sub(r'@([A-Z_]+)@',lambda m:values[m[1]],template)
+        source=template('euphonium.html.in' if brass else 'player.html.in')
+        if brass:
+            source=source.replace('@PISTONS@',template('valves.svg')).replace('@GUIDE@',template('euphonium.js.in'))
+        for key,name in [('CONTROLS','controls.html.in'),('PLAYBACK','playback.js.in'),('COMMON','common.css')]:
+            source=source.replace('@'+key+'@',template(name))
+        page=re.sub(r'@([A-Z_]+)@',lambda m:values[m[1]],source)
     out.mkdir(exist_ok=True,parents=True)
     for key,data in files.items():
         (out/names[key]).write_bytes(data)
     if not assets_only:
         (out/'index.html').write_text(page,'utf8')
         (out/'cover.jpg').write_bytes(cover)
+        if preview:(out/'opening.svg').write_text(preview,'utf8')
     print('Built',out)
 
 def main():

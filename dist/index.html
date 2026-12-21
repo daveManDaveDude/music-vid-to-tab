@@ -3,7 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Bass lines — Practice library</title>
+<title>Music Practice</title>
+<meta name="description" content="Choose a tune by instrument or player. Follow the performance with synchronised sheet music, slow down a passage or loop it, and download the score or MIDI.">
+<meta property="og:title" content="Music Practice">
+<meta property="og:description" content="Practise with real performances, interactive scores and MIDI.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 38 38'%3E%3Cpath stroke='%23f04b1e' stroke-width='3.6' stroke-linecap='round' d='M4 15v8m6-13v18m6-24v30m6-22v14m6-19v24m6-16v8'/%3E%3C/svg%3E">
 <style>
 :root{
   color-scheme:light;--paper:#f6f5f1;--ink:#22221f;--orange:#f04b1e;--brick:#bf3611;
@@ -20,30 +24,34 @@ button{background:none;border:0;padding:0}
 a{text-decoration:none}
 :focus-visible{outline:3px solid #ed633c;outline-offset:4px}
 svg{width:20px;height:20px;display:block;flex:none;fill:none;stroke:currentColor;stroke-width:1.85;stroke-linecap:round;stroke-linejoin:round}
-main{width:min(1080px,92%);margin:clamp(32px,7vh,80px) auto 48px}
-header,h1,.search,.toolbar,.filter,.sort,.detail,.stats,.stats span{display:flex;align-items:center}
-header,.detail{justify-content:space-between;gap:16px}
+main{width:min(1216px,92%);margin:clamp(32px,7vh,80px) auto 48px;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center}
+h1,.search,.toolbar,.filter,.sort,.detail,.stats,.stats span,.instrument{display:flex;align-items:center}
+header{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between}
+.detail{justify-content:space-between;gap:12px}
 h1{font-size:clamp(36px,4vw,48px);line-height:1.15;letter-spacing:-.05em;gap:14px;font-weight:750}
 h1 svg{width:43px;height:43px;stroke-width:3.6;color:var(--orange)}
-.search{border:1px solid #d5d4cc;border-radius:13px;background:white;width:min(36%,344px);padding:0 14px;gap:10px;color:var(--muted)}
+.search{border:1px solid #d5d4cc;border-radius:13px;background:white;width:min(42vw,370px);padding:0 14px;gap:10px;color:var(--muted);justify-self:end}
 .search:focus-within{outline:2px solid var(--orange)}
 input{background:none;outline:0!important;min-width:0;width:100%;height:46px;border:0;color:var(--ink);padding:0}
 input::placeholder{color:#73736d}
-.toolbar{margin:32px 0 26px;border-bottom:1px solid #d6d5cd;gap:30px;color:var(--muted)}
-.filter{gap:8px;font-weight:600;height:54px;position:relative}
+.toolbar,.sort{margin:30px 0 26px;border-bottom:1px solid #d6d5cd;height:56px}
+.toolbar{gap:30px;color:var(--muted);overflow-x:auto;scrollbar-width:thin}
+.filter{gap:8px;font-weight:600;height:100%;position:relative;flex:none}
+.filter:focus-visible{outline-offset:-3px}
 .filter[aria-pressed=true],.filter:hover{color:var(--ink)}
-.filter[aria-pressed=true]::after{content:"";position:absolute;bottom:-1px;left:0;right:0;height:3px;border-radius:4px;background:var(--orange)}
-#count{background:#e8e7e2;border-radius:7px;font-size:14px;min-width:24px;padding:2px 6px;font-variant-numeric:tabular-nums}
-[aria-pressed=true] #count{color:var(--brick);background:#ffe4d6}
-.sort{position:relative;margin-left:auto;font-size:15px;font-weight:600;color:var(--ink)}
-.sort svg{position:absolute;left:0;pointer-events:none}
+.filter[aria-pressed=true]::after{content:"";position:absolute;bottom:0;left:0;right:0;height:3px;border-radius:4px;background:var(--orange)}
+.count{background:#e8e7e2;border-radius:7px;font-size:14px;min-width:24px;padding:2px 6px;font-variant-numeric:tabular-nums}
+[aria-pressed=true] .count{color:var(--brick);background:#ffe4d6}
+.sort{position:relative;justify-content:flex-end;font-size:15px;font-weight:600;color:var(--ink)}
+.sort svg{position:absolute;right:80px;pointer-events:none}
 .sort svg:last-child{left:auto;right:1px;width:16px}
-select{appearance:none;background:none;border:0;border-radius:4px;height:42px;padding:0 24px 0 28px}
-#tunes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:26px}
+select{appearance:none;background:none;border:0;border-radius:4px;height:42px;width:104px;padding:0 21px 0 28px}
+#tunes,#empty{grid-column:1/-1}
+#tunes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px}
 article{position:relative;border-radius:20px;background:#fff;box-shadow:0 0 0 1px #2e2a1a17,0 3px 6px #352a1906,0 12px 28px #40332606;transition:box-shadow .18s}
 article:hover{box-shadow:0 0 0 1px #2e2a1a22,0 8px 25px #352a1914}
 article a{display:block;border-radius:inherit;height:100%}
-.shot{position:relative;aspect-ratio:2.88;background:#2a2825;border-radius:20px 20px 0 0;overflow:hidden}
+.shot{position:relative;aspect-ratio:2.2;background:#2a2825;border-radius:20px 20px 0 0;overflow:hidden}
 img{display:block;width:100%;height:100%;object-fit:cover}
 .heart,time{position:absolute;color:white;background:#151513ab;display:grid;place-items:center}
 .heart{right:13px;top:13px;width:42px;height:42px;border-radius:50%;backdrop-filter:blur(7px)}
@@ -52,14 +60,16 @@ img{display:block;width:100%;height:100%;object-fit:cover}
 .heart[aria-pressed=true]{background:#fff;color:var(--orange)}
 .heart[aria-pressed=true] svg{fill:currentColor}
 time{right:15px;bottom:12px;border-radius:6px;padding:4px 7px;font:600 14px var(--mono)}
-.info{padding:21px 25px 24px}
-h2{font-size:clamp(23px,2.2vw,29px);line-height:1.18;letter-spacing:-.04em;font-weight:700;overflow-wrap:anywhere}
-.detail p{color:var(--muted);margin-top:6px;line-height:1.4;overflow-wrap:anywhere}
-.play{display:grid;place-items:center;flex:none;width:50px;height:50px;background:var(--orange);border-radius:50%;color:white;box-shadow:0 3px 7px #de471526;transition:background .15s}
+.info{padding:18px 20px 22px}
+.instrument{gap:7px;font-size:14px;font-weight:650;color:var(--brick);margin-bottom:9px}
+.instrument svg{height:22px;width:22px;stroke-width:1.7}
+h2{font-size:clamp(22px,1.85vw,25px);line-height:1.18;letter-spacing:-.04em;font-weight:700;overflow-wrap:anywhere}
+.detail p{color:var(--muted);margin-top:6px;line-height:1.4;overflow-wrap:anywhere;font-size:15px}
+.play{display:grid;place-items:center;flex:none;width:46px;height:46px;background:var(--orange);border-radius:50%;color:white;box-shadow:0 3px 7px #de471526;transition:background .15s}
 .play svg{fill:currentColor;width:23px;height:23px}
 a:hover .play{background:#d63b11}
-.stats{gap:22px;flex-wrap:wrap;margin-top:19px;font-size:14px;color:#55554f;font-weight:500}
-.stats span{gap:6px}
+.stats{gap:16px;flex-wrap:wrap;margin-top:18px;font-size:14px;color:#55554f;font-weight:500}
+.stats span{gap:5px}
 .stats svg{width:18px;height:18px;color:#74746d}
 .opening{margin-top:21px;border-top:1px solid #e9e8e2;padding:27px 0 9px 24px;font:600 16px var(--mono)}
 .strings{height:60px;position:relative;border-inline:1px solid #aeaea6}
@@ -70,50 +80,77 @@ a:hover .play{background:#d63b11}
 .strings i::before{content:attr(data-string);position:absolute;left:-23px;top:0;transform:translateY(-50%);font:600 14px var(--mono);color:#75756f}
 .strings b{position:absolute;transform:translate(-50%,-50%);background:white;line-height:20px;min-width:19px;text-align:center}
 .strings b:first-of-type{background:var(--orange);color:#fff;border-radius:50%;min-width:23px;line-height:23px}
+[data-instrument=euphonium] .shot img{object-position:center 30%}
+[data-instrument=euphonium] .opening{padding:0;height:97px}
+.opening img{object-fit:contain}
 #empty{text-align:center;color:var(--muted);padding:60px 0}
 #reset{font-weight:600;color:var(--brick);padding:12px}
-@media(max-width:940px){
+@media(max-width:1160px){
   #tunes{gap:18px}.info{padding:18px}.detail{gap:10px}.detail p{font-size:15px}
   .stats{gap:12px}.stats span{gap:4px}.play{width:44px;height:44px}
 }
+@media(max-width:1100px){
+  #tunes{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .toolbar{gap:21px}.shot{aspect-ratio:2.6}
+}
 @media(max-width:760px){
-  main{width:min(92%,540px);margin-top:28px}
-  header{align-items:stretch;flex-direction:column;gap:20px}
-  h1{gap:10px}h1 svg{width:34px;height:34px}
-  .search{width:100%}input{height:42px}
-  .toolbar{margin:12px 0 20px;gap:22px;font-size:15px}
+  header{display:contents}
+  main{width:min(92%,540px);margin-top:26px;column-gap:10px}
+  h1{grid-column:1/-1;gap:10px;margin-bottom:18px}h1 svg{width:34px;height:34px}
+  .search{width:100%;padding:0 10px;gap:8px}input{height:42px}
+  .sort{grid-column:2;grid-row:2;margin:0;border:1px solid #d5d4cc;border-radius:12px;background:white;height:44px}
+  .sort svg{right:76px}.sort svg:last-child{right:8px}select{padding:0 25px 0 29px;width:103px}
+  .toolbar{grid-column:1/-1;margin:10px 0 17px;gap:18px;font-size:15px;height:50px}
+  .count{display:none}#count{display:inline}
   #tunes{grid-template-columns:100%;gap:22px}
   .heart{top:9px;right:9px;width:40px;height:40px}
   time{right:10px;bottom:9px}
   .stats{gap:16px;margin-top:14px}
   .opening{margin-top:17px;padding-top:23px}.strings{height:54px}
 }
+@media(max-width:530px){
+  #saved{margin-left:auto;padding:0 6px}#saved span{display:none}
+  .search input::placeholder{font-size:14px}
+  .sort{font-size:14px}.sort svg:first-child{display:none}select{padding-left:10px;width:83px}
+}
 @media(max-width:420px){
-  .toolbar{gap:15px}.filter{gap:5px}.sort{font-size:14px}
-  .sort svg:first-child{display:none}select{padding:0 19px 0 3px}
+  .toolbar{gap:14px}.filter{gap:5px}.search{padding-inline:9px;gap:6px}
   h2{font-size:22px}.info{padding:16px}.stats{gap:11px;font-size:13px}
   .stats svg{width:16px;height:16px}
 }
 @media(max-width:365px){
-  .filter svg,.stats svg{display:none}h2{font-size:20px}
-  .toolbar{font-size:14px;gap:10px}.detail p{font-size:14px}
+  .stats svg,#count,.sort svg:first-child{display:none}h2{font-size:20px}
+  .toolbar{font-size:14px;gap:10px}.detail p{font-size:14px}.search svg{display:none}
+  h1{font-size:31px}
 }
 </style>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute;width:0;height:0" aria-hidden="true">
+  <defs>
+    <g id="icon-bass">
+      <path d="M13.5 9.5c-2.7-2.1-5.2-.7-5.4 1.6-.1 1.3-1.2 2-2.5 2.2-3.3.4-4.2 3.8-1.7 6.4s5.9 1.8 6.7-1.7c.3-1.3.9-2 2.1-2.2 2.4-.2 3.6-2.5 1.9-4.7M7 16l1 1m2-4 1 1M12 11l7.5-7.5 1.7 1.7-7.6 7.6M17 4l1 1m1-3 1 1"/>
+    </g>
+    <g id="icon-euphonium">
+      <path d="M14 3h8c-2 3.1-2.4 5.8-2.4 10.2v2.6a6.2 6.2 0 0 1-6.2 6.2h-3A6.4 6.4 0 0 1 4 15.6V8a4.2 4.2 0 0 1 8.2-1.2M14 3c2 3.1 2.6 6.8 2.6 10.2v2.1a3.4 3.4 0 0 1-3.4 3.4H11M7 11h7M7 14h7M8 9v7m2.6-7v7m2.6-7v7"/>
+    </g>
+  </defs>
+</svg>
 <main>
   <header>
-    <h1><svg viewBox="0 0 38 38" aria-hidden="true"><path d="M4 15v8m6-13v18m6-24v30m6-22v14m6-19v24m6-16v8"/></svg>Bass lines</h1>
+    <h1><svg viewBox="0 0 38 38" aria-hidden="true"><path d="M4 15v8m6-13v18m6-24v30m6-22v14m6-19v24m6-16v8"/></svg>Music Practice</h1>
     <label class="search">
       <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></svg>
-      <input type="search" id="query" aria-label="Search tunes or players" placeholder="Search tunes or players" autocomplete="off">
+      <input type="search" id="query" aria-label="Search tunes, players or instruments" placeholder="Search tunes or players" autocomplete="off">
     </label>
   </header>
   <div class="toolbar" role="group" aria-label="Browse tunes">
-    <button class="filter" id="all" aria-pressed="true">All tunes <span id="count">2</span></button>
-    <button class="filter" id="saved" aria-pressed="false">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path id="heart" d="M12 21 3.9 13C-2.2 6.4 6.3-.5 12 6.7 17.7-.5 26.2 6.4 20.1 13Z"/></svg>Favourites
+    <button class="filter" data-group="all" id="all" aria-pressed="true">All tunes <span class="count" id="count">3</span></button>
+    <button class="filter" data-group="bass" aria-pressed="false">Bass guitar <span class="count">2</span></button><button class="filter" data-group="euphonium" aria-pressed="false">Euphonium <span class="count">1</span></button>
+    <button class="filter" data-group="saved" id="saved" aria-label="Favourites" aria-pressed="false">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path id="heart" d="M12 21 3.9 13C-2.2 6.4 6.3-.5 12 6.7 17.7-.5 26.2 6.4 20.1 13Z"/></svg><span>Favourites</span>
     </button>
+  </div>
     <label class="sort">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16M4 12h11M4 19h6"/></svg>
       <select id="sort" aria-label="Sort tunes by">
@@ -121,12 +158,31 @@ a:hover .play{background:#d63b11}
       </select>
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
     </label>
-  </div>
-  <section id="tunes" aria-label="Bass lessons">
-    <article data-id="Fluorescent-Adolescent" data-player="Jack" data-bassist="Nick O’Malley" data-tempo="124">
-      <a href="lessons/Fluorescent-Adolescent/index.html" aria-label="Open Fluorescent Adolescent. Arctic Monkeys · Played by Jack">
+  <section id="tunes" aria-label="Music lessons">
+    <article data-id="Away-in-a-Manger" data-instrument="euphonium" data-player="Janet" data-bassist="" data-tempo="90">
+      <a href="lessons/Away-in-a-Manger/index.html" aria-label="Open Away in a Manger. Euphonium · Played by Janet">
+        <div class="shot"><img src="lessons/Away-in-a-Manger/cover.jpg" loading="lazy" alt=""><time>0:32</time></div>
+        <div class="info">
+          <div class="instrument"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-euphonium"/></svg>Euphonium</div>
+          <div class="detail">
+            <div><h2>Away in a Manger</h2><p>Played by Janet</p></div>
+            <span class="play"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.9Q6 2.3 7.6 3.2l13 7.9q1.35.9 0 1.8l-13 7.9Q6 21.7 6 20z"/></svg></span>
+          </div>
+          <div class="stats">
+            <span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.5 8 14 3h-4L4 21h16l-2-6M4.8 18h14.4M12 15l8-12m-2 3 3 2"/></svg>90 BPM</span>
+            <span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6m4.5-10v14M12 3v18m4.5-14v10M21 9v6"/></svg>Christmas carol</span>
+            <span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 17V5l11-2v12M9 9l11-2"/><ellipse cx="6" cy="18" rx="3" ry="2.5"/><ellipse cx="17" cy="16" rx="3" ry="2.5"/></svg>52 notes</span>
+          </div>
+          <div class="opening" aria-hidden="true"><img src="lessons/Away-in-a-Manger/opening.svg" alt="" loading="lazy"></div>
+        </div>
+      </a>
+      <button class="heart" aria-label="Favourite Away in a Manger" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#heart"/></svg></button>
+    </article>
+<article data-id="Fluorescent-Adolescent" data-instrument="bass" data-player="Jack" data-bassist="Nick O’Malley" data-tempo="124">
+      <a href="lessons/Fluorescent-Adolescent/index.html" aria-label="Open Fluorescent Adolescent. Bass guitar · Arctic Monkeys · Played by Jack">
         <div class="shot"><img src="lessons/Fluorescent-Adolescent/cover.jpg" loading="lazy" alt=""><time>0:16</time></div>
         <div class="info">
+          <div class="instrument"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-bass"/></svg>Bass guitar</div>
           <div class="detail">
             <div><h2>Fluorescent Adolescent</h2><p>Arctic Monkeys · Played by Jack</p></div>
             <span class="play"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.9Q6 2.3 7.6 3.2l13 7.9q1.35.9 0 1.8l-13 7.9Q6 21.7 6 20z"/></svg></span>
@@ -136,17 +192,16 @@ a:hover .play{background:#d63b11}
             <span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6m4.5-10v14M12 3v18m4.5-14v10M21 9v6"/></svg>Slap &amp; pop</span>
             <span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 17V5l11-2v12M9 9l11-2"/><ellipse cx="6" cy="18" rx="3" ry="2.5"/><ellipse cx="17" cy="16" rx="3" ry="2.5"/></svg>49 notes</span>
           </div>
-          <div class="opening" aria-hidden="true">
-            <div class="strings"><i data-string="G"></i><i data-string="D"></i><i data-string="A"></i><i data-string="E"></i><b style="left:6.250%;top:100.000%">0</b><b style="left:31.250%;top:33.333%">2</b><b style="left:56.250%;top:100.000%">0</b><b style="left:68.750%;top:100.000%">2</b><b style="left:81.250%;top:100.000%">4</b><b style="left:93.750%;top:66.667%">2</b></div>
-          </div>
+          <div class="opening" aria-hidden="true"><div class="strings"><i data-string="G"></i><i data-string="D"></i><i data-string="A"></i><i data-string="E"></i><b style="left:6.250%;top:100.000%">0</b><b style="left:31.250%;top:33.333%">2</b><b style="left:56.250%;top:100.000%">0</b><b style="left:68.750%;top:100.000%">2</b><b style="left:81.250%;top:100.000%">4</b><b style="left:93.750%;top:66.667%">2</b></div></div>
         </div>
       </a>
       <button class="heart" aria-label="Favourite Fluorescent Adolescent" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#heart"/></svg></button>
     </article>
-<article data-id="Bass-001" data-player="Janet" data-bassist="" data-tempo="119">
-      <a href="lessons/Bass-001/index.html" aria-label="Open Untitled 001. Played by Janet">
+<article data-id="Bass-001" data-instrument="bass" data-player="Janet" data-bassist="" data-tempo="119">
+      <a href="lessons/Bass-001/index.html" aria-label="Open Untitled 001. Bass guitar · Played by Janet">
         <div class="shot"><img src="lessons/Bass-001/cover.jpg" loading="lazy" alt=""><time>0:28</time></div>
         <div class="info">
+          <div class="instrument"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-bass"/></svg>Bass guitar</div>
           <div class="detail">
             <div><h2>Untitled 001</h2><p>Played by Janet</p></div>
             <span class="play"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.9Q6 2.3 7.6 3.2l13 7.9q1.35.9 0 1.8l-13 7.9Q6 21.7 6 20z"/></svg></span>
@@ -156,9 +211,7 @@ a:hover .play{background:#d63b11}
             <span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6m4.5-10v14M12 3v18m4.5-14v10M21 9v6"/></svg>Fingerstyle</span>
             <span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 17V5l11-2v12M9 9l11-2"/><ellipse cx="6" cy="18" rx="3" ry="2.5"/><ellipse cx="17" cy="16" rx="3" ry="2.5"/></svg>92 notes</span>
           </div>
-          <div class="opening" aria-hidden="true">
-            <div class="strings"><i data-string="G"></i><i data-string="D"></i><i data-string="A"></i><i data-string="E"></i><b style="left:6.250%;top:66.667%">5</b><b style="left:18.750%;top:66.667%">5</b><b style="left:31.250%;top:100.000%">3</b><b style="left:43.750%;top:100.000%">5</b><b style="left:68.750%;top:66.667%">5</b><b style="left:81.250%;top:100.000%">5</b><b style="left:93.750%;top:100.000%">3</b></div>
-          </div>
+          <div class="opening" aria-hidden="true"><div class="strings"><i data-string="G"></i><i data-string="D"></i><i data-string="A"></i><i data-string="E"></i><b style="left:6.250%;top:66.667%">5</b><b style="left:18.750%;top:66.667%">5</b><b style="left:31.250%;top:100.000%">3</b><b style="left:43.750%;top:100.000%">5</b><b style="left:68.750%;top:66.667%">5</b><b style="left:81.250%;top:100.000%">5</b><b style="left:93.750%;top:100.000%">3</b></div></div>
         </div>
       </a>
       <button class="heart" aria-label="Favourite Untitled 001" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#heart"/></svg></button>
@@ -172,17 +225,18 @@ const $=id=>document.getElementById(id);
 const cards=Array.from($('tunes').children);
 const key='bass-lines.favourites';
 const clean=text=>text.toLowerCase().replace(/[’']/g,'').trim();
-let favourites=new Set(), savedOnly=false;
+const filters=document.querySelectorAll('[data-group]');
+let favourites=new Set(), group='all';
 try{favourites=new Set(JSON.parse(localStorage.getItem(key)))}catch{}
 function filter(){
   const words=clean($('query').value).split(/\s+/);
-  $('all').setAttribute('aria-pressed',!savedOnly);
-  $('saved').setAttribute('aria-pressed',savedOnly);
+  for(const button of filters)button.setAttribute('aria-pressed',button.dataset.group===group);
   for(const card of cards){
     const favourite=favourites.has(card.dataset.id);
     card.querySelector('button').setAttribute('aria-pressed',favourite);
-    const text=clean(card.textContent+' '+card.dataset.bassist);
-    card.hidden=(savedOnly&&!favourite)||!words.every(word=>text.includes(word));
+    const text=clean(card.textContent+' '+card.dataset.bassist+' '+card.dataset.instrument);
+    const included=group==='all'||card.dataset.instrument===group||(group==='saved'&&favourite);
+    card.hidden=!included||!words.every(word=>text.includes(word));
   }
   $('empty').hidden=cards.some(card=>!card.hidden);
   $('empty').querySelector('p').textContent=!cards.length?'No tunes yet.':
@@ -207,8 +261,7 @@ function sort(){
   });
   $('tunes').append(...cards);
 }
-$('all').onclick=()=>{savedOnly=false;filter()};
-$('saved').onclick=()=>{savedOnly=true;filter()};
+for(const button of filters)button.onclick=()=>{group=button.dataset.group;filter()};
 $('reset').onclick=()=>{$('query').value='';$('all').click();$('all').focus()};
 $('query').oninput=filter;
 $('sort').onchange=sort;

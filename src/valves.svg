@@ -1,0 +1,52 @@
+<svg id="valves" viewBox="0 0 306 241" role="img" aria-label="Euphonium valves" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="silver">
+      <stop stop-color="#585957"/><stop offset=".07" stop-color="#abadaa"/><stop offset=".15" stop-color="#686866"/>
+      <stop offset=".29" stop-color="#d0cec7"/><stop offset=".38" stop-color="#fafaf9"/><stop offset=".46" stop-color="#eeedea"/>
+      <stop offset=".55" stop-color="#a6a8ac"/><stop offset=".68" stop-color="#676969"/><stop offset=".79" stop-color="#393937"/>
+      <stop offset=".87" stop-color="#7d7d7a"/><stop offset=".95" stop-color="#d7d7d5"/><stop offset="1" stop-color="#82827e"/>
+    </linearGradient>
+    <linearGradient id="lit">
+      <stop stop-color="#ab2b0b"/><stop offset=".16" stop-color="#ff8853"/><stop offset=".34" stop-color="#ffb586"/>
+      <stop offset=".54" stop-color="#f8662c"/><stop offset=".79" stop-color="#e64413"/><stop offset="1" stop-color="#ff8a58"/>
+    </linearGradient>
+    <linearGradient id="pipe" x1="0" x2="0" y2="1">
+      <stop stop-color="#555750"/><stop offset=".09" stop-color="#a3a29d"/><stop offset=".28" stop-color="#e4e3df"/>
+      <stop offset=".48" stop-color="#aeafab"/><stop offset=".72" stop-color="#444440"/><stop offset=".91" stop-color="#999991"/><stop offset="1" stop-color="#454644"/>
+    </linearGradient>
+    <g id="casing" fill="url(#silver)">
+      <rect x="-18" y="77" width="36" height="103" rx="6"/>
+      <rect x="-20" y="73" width="40" height="13" rx="4"/>
+      <rect x="-19" y="170" width="38" height="12" rx="4"/>
+      <ellipse cy="74" rx="19" ry="3" fill="#cccac5"/>
+      <ellipse cy="74" rx="10" ry="1.8" fill="#333"/>
+      <path d="M-20 81h40m-39 5h38m-37 4h36m-36 76h36m-36 4h36m-36 7h36" stroke="#151715" opacity=".68" stroke-width="1"/>
+      <path d="M-19 82.5h38m-36 9h34m-35 86.5h36" stroke="white" opacity=".65" stroke-width="1"/>
+    </g>
+    <g id="tubes">
+      <path d="M82 115H57c-18 0-18 33 0 33h26m126-38h34c28 0 28 48 0 48h-33M167 153v60c0 26 46 26 46 0v-33"/>
+      <path d="M104 160v30c0 28 38 28 38 0v-30"/>
+    </g>
+    <g id="unit">
+      <use href="#casing"/>
+      <g class="piston">
+        <path fill="url(#silver)" d="M-6 41H6V73Q0 76-6 73Z"/>
+        <rect class="buttonCap" x="-20" y="38" width="40" height="11" rx="4"/>
+        <ellipse class="rim" cy="38" rx="19.5" ry="3.7"/>
+        <ellipse cy="38" rx="16" ry="2.6" fill="#fff" opacity=".74"/>
+        <path d="M-18 46h36" opacity=".55" stroke="#322d27" stroke-width="1"/>
+      </g>
+      <use href="#casing" clip-path="url(#front)"/>
+    </g>
+    <clipPath id="front"><rect x="-24" y="75" width="48" height="110"/></clipPath>
+  </defs>
+  <g transform="translate(22 1)">
+    <g fill="none" stroke-width="13">
+      <use href="#tubes" stroke="#626462"/>
+      <use href="#tubes" stroke="#bdbeba" stroke-width="8"/>
+      <use href="#tubes" stroke="#e9e9e5" stroke-width="2.5" transform="translate(-1.7 -1.6)"/>
+    </g>
+    <path d="M79 99h132v14H79zm0 43h132v14H79z" fill="url(#pipe)"/>
+    <g id="pistons"></g>
+  </g>
+</svg>

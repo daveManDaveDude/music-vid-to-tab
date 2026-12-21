@@ -6,6 +6,8 @@ from string import Template
 
 from lesson import check, load_lesson
 
+INSTRUMENT_NAMES = {'bass': 'Bass guitar', 'euphonium': 'Euphonium'}
+
 
 def discover(directory, *, strict=False):
     lessons = {}
@@ -42,7 +44,8 @@ def preview(bar):
         x = 100 * (columns.index(note['slot']) + .5) / len(columns)
         y = 100 * 'GDAE'.index(string) / 3
         frets.append(f'<b style="left:{x:.3f}%;top:{y:.3f}%">{fret}</b>')
-    return ''.join(frets)
+    strings = ''.join(f'<i data-string="{name}"></i>' for name in 'GDAE')
+    return f'<div class="strings">{strings}{"".join(frets)}</div>'
 
 
 def render(template, lessons, prefix):
@@ -50,19 +53,37 @@ def render(template, lessons, prefix):
     block, after = block.split('<!-- /tune -->')
     card = Template(block.strip())
     cards = []
+    counts = {}
     for d in sorted(lessons, key=lambda item: (item['song'].casefold(), item['id'])):
         minutes, seconds = divmod(round(duration(d) / 1000), 60)
+        base = prefix + 'lessons/' + d['id'] + '/'
+        instrument = d['instrument']
+        name = INSTRUMENT_NAMES[instrument]
+        counts[instrument] = counts.get(instrument, 0) + 1
+        brass = instrument == 'euphonium'
         credit = [escape(d['artist'])] if d['artist'] else []
         if d['performer']:
             credit.append('Played by ' + escape(d['performer']))
         cards.append(card.substitute(
-            id=d['id'], base=prefix + 'lessons/' + d['id'] + '/',
+            id=d['id'], base=base, instrument=instrument, instrument_name=name,
+            description=' · '.join([name, *credit]),
             title=escape(d['song']), credit=' · '.join(credit),
-            performer=escape(d['performer']), bassist=escape(d['bassist']),
+            performer=escape(d['performer']), bassist=escape(d.get('bassist','')),
             style=escape(d['style']), bpm=tempo(d), time=f'{minutes}:{seconds:02}',
-            preview=preview(d['bars'][0]), notes=sum(len(b['notes']) for b in d['bars'])
+            preview=f'<img src="{base}opening.svg" alt="" loading="lazy">' if brass else preview(d['bars'][0]),
+            notes=sum(len(b['notes']) for b in d['bars'])
         ))
-    return before.replace('@COUNT@', str(len(cards))) + '\n'.join(cards) + after
+    filters = ''.join(
+        f'<button class="filter" data-group="{key}" aria-pressed="false">'
+        f'{INSTRUMENT_NAMES[key]} <span class="count">{counts[key]}</span></button>'
+        for key in sorted(counts, key=INSTRUMENT_NAMES.get)
+    )
+    before = before.replace('@COUNT@', str(len(cards))).replace('@INSTRUMENTS@', filters)
+    return before + '\n'.join(cards) + after
+
+
+def site_files(lesson):
+    return ('index.html','cover.jpg') + (('opening.svg',) if lesson['instrument']=='euphonium' else ())
 
 
 def refresh_library(root, lessons, built):
@@ -74,14 +95,14 @@ def refresh_library(root, lessons, built):
     for d in built:
         folder = Path('lessons') / d['id']
         (site / folder).mkdir(parents=True, exist_ok=True)
-        for name in ('index.html', 'cover.jpg'):
+        for name in site_files(d):
             copyfile(out / folder / name, site / folder / name)
 
     # A checkout can reuse existing players without having their raw recordings.
     playable = []
     for d in lessons:
         folder = site / 'lessons' / d['id']
-        if (folder / 'index.html').is_file() and (folder / 'cover.jpg').is_file():
+        if all((folder / name).is_file() for name in site_files(d)):
             playable.append(d)
         else:
             print(f"Build {d['id']} with its video to include it in the library")

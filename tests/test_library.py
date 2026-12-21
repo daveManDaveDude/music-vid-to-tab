@@ -9,7 +9,7 @@ from unittest.mock import patch
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'src'))
 import build
 from lesson import EXAMPLE, ROOT
-from library import discover
+from library import discover, render
 
 
 class Library(unittest.TestCase):
@@ -71,6 +71,23 @@ class Library(unittest.TestCase):
         (self.lessons / 'other.json').write_text(json.dumps(dict(self.data, id='tune-1')), 'utf8')
         with self.assertRaisesRegex(ValueError, 'Duplicate lesson ID'):
             discover(self.lessons)
+
+    def test_instrument_filters_follow_the_built_lessons(self):
+        template = (ROOT / 'src/library.html.in').read_text('utf8')
+        self.add('First')
+        self.add('Second')
+        brass = ROOT / 'lessons/Away-in-a-Manger.json'
+        (self.lessons / brass.name).write_bytes(brass.read_bytes())
+        data = list(discover(self.lessons).values())
+        home = render(template, data, '')
+        self.assertIn('<title>Music Practice</title>', home)
+        self.assertIn('Bass guitar <span class="count">2</span>', home)
+        self.assertIn('Euphonium <span class="count">1</span>', home)
+        self.assertEqual(home.count('data-instrument="bass"'), 2)
+        self.assertEqual(home.count('data-instrument="euphonium"'), 1)
+        only_bass = render(template, [d for d in data if d['instrument']=='bass'], '')
+        self.assertNotIn('data-group="euphonium"', only_bass)
+        self.assertNotIn('data-group="bass"', render(template, [], ''))
 
     def test_assets_and_checks_leave_home_unchanged(self):
         self.add('Only')

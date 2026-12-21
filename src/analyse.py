@@ -6,6 +6,7 @@ import subprocess
 from pathlib import Path
 import imageio_ffmpeg
 from lesson import ROOT, TUNING, PITCHES, MAX_FRET, check
+import euphonium
 
 def probe(path):
     check(path.is_file(),f'No local media at {path}')
@@ -22,7 +23,45 @@ def probe(path):
     w,height=map(int,sizes[-1])
     return w,height,round((h*3600+m*60+s)*1000)
 
-def analyse(path,slug):
+def brass_candidates(x, sr, count):
+    """Track the harmonic series through slurs, then find re-tongued notes."""
+    import numpy as np
+    size,hop=sr*80//1000,sr//100
+    frames=np.lib.stride_tricks.sliding_window_view(np.pad(x,size//2),size)[::hop]
+    keys=np.array(euphonium.PITCHES)
+    harmonics=np.arange(1,8)
+    bins=np.rint(440*2**((keys[:,None]-69)/12)*harmonics*8192/sr).astype(int)
+    pitch=[]
+    for i in range(0,len(frames),250):
+        spectrum=np.abs(np.fft.rfft(frames[i:i+250]*np.hanning(size),8192))
+        score=spectrum[:,bins]**.65 @ (harmonics**-.35)
+        pitch.extend(keys[score.argmax(axis=1)])
+    pitch=np.array(pitch)
+    db=20*np.log10(np.std(frames[:,size//2-180:size//2+180],axis=1)+1e-7)
+    pitch[db<np.percentile(db,95)-21]=0
+    # Ignore brief unstable partials. A dip between two sustained notes
+    # of the same pitch is evidence for another attack, even without a rest.
+    edges=np.r_[0,np.flatnonzero(np.diff(pitch))+1,len(pitch)]
+    regions=[]
+    for a,b in zip(edges,edges[1:]):
+        key=pitch[a]
+        if not key or b-a<12:continue
+        if regions and regions[-1][2]==key and a-regions[-1][1]<12:
+            a=regions.pop()[0]
+        cuts=[a]
+        for t in range(a+13,b-12):
+            if t-cuts[-1]<14 or db[t]!=min(db[t-7:t+8]):continue
+            shoulders=(np.median(db[t-12:t-4])+np.median(db[t+4:t+12]))/2
+            if shoulders-db[t]>4.5:
+                cuts.append(t)
+        regions.extend((i,j,key) for i,j in zip(cuts,cuts[1:]+[b]))
+    for a,b,key in regions:
+        valves=euphonium.fingering(key,count)
+        yield [a*10,b*10,euphonium.NAMES[key%12]+str(key//12-1),
+               '+'.join(map(str,valves)) or 'open',round(float(np.median(db[a:b])),1)]
+
+
+def analyse(path,slug,instrument='bass',valve_count=4):
     import numpy as np
     check(re.fullmatch('[a-zA-Z0-9_-]+',slug),'Invalid identifier')
     w,h,duration=probe(path)
@@ -34,6 +73,14 @@ def analyse(path,slug):
     pcm=subprocess.check_output(source+['-map','0:a:0','-vn','-ac','1','-ar',str(sr),'-f','s16le','-'])
     x=np.frombuffer(pcm,dtype='<i2').astype(float)/32768
     check(len(x)>sr//2 and np.max(np.abs(x))>.0001,'No usable audio')
+    if instrument=='euphonium':
+        with (folder/'attacks.csv').open('w',newline='',encoding='utf8') as f:
+            writer=csv.writer(f)
+            writer.writerow(['source_ms','end_ms','concert_pitch','suggested_valves','rms_db'])
+            writer.writerows(brass_candidates(x,sr,valve_count))
+        print(f'{w} x {h} displayed pixels, {duration} ms. {folder}/attacks.csv')
+        print('Check repeated articulations, partial changes and actual valve choices against the video.')
+        return
     # 20 ms spectral windows, 5 ms hops. Limit working memory on long takes.
     frames=np.lib.stride_tricks.sliding_window_view(x,240)[::60]
     flux=[]
@@ -69,6 +116,8 @@ if __name__=='__main__':
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('video',type=Path)
     parser.add_argument('id')
+    parser.add_argument('--instrument',choices=['bass','euphonium'],default='bass')
+    parser.add_argument('--valve-count',choices=[3,4],type=int,default=4)
     args=parser.parse_args()
-    analyse(args.video.expanduser(),args.id)
+    analyse(args.video.expanduser(),args.id,args.instrument,args.valve_count)
 

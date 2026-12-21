@@ -1,6 +1,8 @@
-# Add a new bass tune
+# Add a new tune
 
 A lesson needs an original recording and one reviewed JSON file. The ID determines the output directory, so use a new ID for each performance you want to keep. For example, use `First-Groove` and `First-Groove-Take-02` for two takes of the same piece.
+
+**For euphonium, follow [the euphonium guide](adding-euphonium.md).** It covers the portrait video, valve animation, two clefs and concert MIDI. The steps below cover four-string bass.
 
 ## 1. Record the take
 

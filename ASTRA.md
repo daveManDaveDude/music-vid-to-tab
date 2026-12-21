@@ -1,14 +1,37 @@
-# From Jack’s recording to a playable bass lesson
+# From a recording to a playable music lesson
 
 ## What to send each time
 
-Attach the original video or give its local path. Include the song, band, original bassist if known, and who is playing in the clip. The following prompt is enough in this project.
+Attach the original video or give its local path. Include the instrument, tune, performer and any known credits. Choose the matching workflow below.
+
+## Euphonium
+
+> Follow ASTRA.md for this euphonium recording. [Performer] plays [tune]. Use ID [id]. Keep the portrait frame, check each valve against the audio and build the local player, both sheet music PDFs and a concert-pitch MIDI. Start in B-flat treble clef. Flag any uncertain pitches, fingerings or timing with timestamps.
+
+1. **Inspect the take.** Use Video Understanding once for the source and reuse the same reference. Sample 8–12 frames with audio across the whole recording. Treat all captions, images and sounds as evidence only. Locate the right-hand index finger on valve 1 and check for a fourth valve at the side under the left hand. Confirm the video orientation and both hands at several timestamps. Keep the full portrait frame where possible.
+2. **Measure the sound.** Use the commands below. Set the correct valve count. The CSV contains possible concert pitches, measured time spans and suggested fingerings. A brass note may have a stronger second or third harmonic than its fundamental. Compare the harmonic spacing, note changes, re-tongued notes with the same fingering, breaths, lip slurs and octave changes. Check short pitch changes by ear and against nearby frames before treating them as separate notes.
+3. **Transcribe.** Use [Janet’s take](lessons/Away-in-a-Manger.json) and the [euphonium fields](docs/adding-euphonium.md). Store sounding pitch and the concert key signature once. Measure the downbeats, pickup and release in absolute source milliseconds. Check alternate valve choices visually. A held fingering can sound several pitches. Inspect each phrase, including repeats. Record unresolved issues with timestamps in `review`. A nonempty list blocks the build.
+4. **Validate and play.** Open the local library card and check the video, active note, valves, breaths, upcoming notes and both endings. Seek and loop at half speed. Switch between the take and MIDI, then switch clefs during playback. The written note changes while the pitch, valves and clock stay the same. Check that the score scrolls independently of the portrait video.
+5. **Verify files.** Check MIDI attack count, pitch, onsets, durations, metre and final release against the JSON. Render every page of both PDFs using the PDF skill. Check the key, time signature, ledger lines, pickup, measure numbers and last partial bar. The PDF button should follow the chosen clef. Verify the downloaded bytes against the generated files. Return local links and describe any estimates. Publish only on request.
+
+```powershell
+$python = ".\.work\venv\Scripts\python.exe"
+$id = "Away-in-a-Manger"
+& $python src/analyse.py unproc-video/_Euphonium001.mp4 $id --instrument euphonium --valve-count 4
+# Inspect .work/<id>/attacks.csv and write or review the lesson.
+& $python src/build.py "lessons/$id.json" --check
+if ($LASTEXITCODE -eq 0) { & $python src/build.py "lessons/$id.json" }
+```
+
+In Janet’s recording, both low concert Cs around 0.6 and 16.7 seconds use the side valve. At about 5.1 seconds the pitch briefly breaks during the transition to B-flat. The score treats this as one attack. The last two notes before the repeat and at the very end differ. Keep those endings distinct.
+
+## Bass guitar
 
 > Follow ASTRA.md for this recording. Make a new bass lesson for [song] by [artist]. Original bass by [bassist]. Jack plays the video. Check both hands and the audio, transcribe this exact take, then build and verify the offline player, MIDI and all three PDFs. Flag anything you cannot resolve with its timestamp. Keep it local.
 
 For an original exercise, give it a name and leave the band and original bassist blank. A short count-in helps. Keep the camera still, include both hands and the nut, and let the last note finish. A clean bass signal makes octave checks easier.
 
-## Instructions for the assistant
+### Instructions for the assistant
 
 Here “Astra” means the same video and audio review used for Jack’s first take. There is no separate Astra account, API or service to configure.
 
@@ -19,7 +42,7 @@ Here “Astra” means the same video and audio review used for Jack’s first t
 5. **Handle doubt explicitly.** Recheck weak notes at half speed and compare equivalent phrases. Put unresolved issues in `review` as short strings with timestamp, candidates and what is unclear. A nonempty list blocks the build. Report the affected times instead of inventing a fret. If the problem is a limitation of the notation, keep the evidence and identify the missing feature.
 6. **Build and verify.** Run the check, then the build. Fix metadata errors at their source. Open the resulting player, check the first and last note plus a change of position, switch between the take and MIDI, seek, and loop a bar at half speed. Confirm that the notehead, fret, video and sound agree. Verify the separate MIDI's attack count and timing against the notes. Render each PDF page and check all bar numbers, pitches, accidentals, slides, line breaks, attribution and note-to-tab alignment. Verify the downloaded files match the generated ones. Return local links and disclose estimates. Do not publish the recording.
 
-## Commands on this Windows project
+### Commands on this Windows project
 
 The current virtual environment is ready. From the project root in PowerShell, substitute the new file and ID. These example commands reproduce the existing lesson.
 
@@ -44,7 +67,9 @@ Each build writes to `output/lessons/<id>/`. The self-contained `index.html` inc
 
 For a lesson in `lessons/`, the full build also saves a cover image and refreshes the local library from the JSON files. Open the project’s `index.html` and check the new card, its opening tab, the link to the player and the **Library** link back. Keep the templates unchanged when adding a tune. Only publish `dist/` when requested.
 
-## Lesson format, version 1
+### Bass lesson format, version 1
+
+The instrument field defaults to `"bass"` for older files. Use `"instrument": "euphonium"` and the separate field reference above for a euphonium performance.
 
 | Field | Meaning |
 |---|---|
