@@ -95,6 +95,8 @@ The lesson ID determines its URL and download names. For example, [Janet’s Smo
 
 To rename an existing lesson, rename its JSON file and change its `id` to match. Set `previous_id` to the old ID so the library can transfer saved favourites. Move the corresponding folders under `dist/lessons/` and `output/lessons/` to the new name before rebuilding. Keep the original recording path unchanged.
 
+To keep old bookmarks working, add `/dist/lessons/<previous_id>/index.html` to `.gitignore` using the old ID. Run `python src/library.py` in the Sites checkout before packaging. It creates a forwarding page for each previous ID without copying any recordings.
+
 To check metadata without video, combine `--check --assets-only`. To export only MIDI and the PDFs, use `--assets-only`. That leaves any older HTML in place. To use a moved recording without changing the JSON, append `--video "D:/Music/First-Groove.mov"` to both the check and build commands.
 
 For a quiet recording, set `gain_db` in the lesson JSON and run the full build again. The default is +1 dB. Janet’s take uses +5 dB. The builder limits gain to protect the peaks, leaving the original recording and MIDI unchanged.

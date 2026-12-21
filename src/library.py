@@ -4,7 +4,7 @@ from pathlib import Path
 from shutil import copyfile
 from string import Template
 
-from lesson import check, load_lesson
+from lesson import ROOT, check, load_lesson
 from brass import PROGRAMS
 
 INSTRUMENT_NAMES = {'bass': 'Bass guitar', **{name: name.title() for name in PROGRAMS}}
@@ -115,3 +115,32 @@ def refresh_library(root, lessons, built):
     for directory, prefix in [(site, ''), (root, 'dist/'), (out, '../dist/')]:
         (directory / 'index.html').write_text(render(template, playable, prefix), 'utf8')
     print('Updated library:', len(playable), 'tunes')
+
+
+def write_bookmark_redirects(root):
+    """Include old URLs in the static site without tracking a second player."""
+    players = root / 'dist/lessons'
+    marker = '<!doctype html>\n<!-- Generated lesson redirect -->'
+    for lesson in discover(root / 'lessons').values():
+        old = lesson.get('previous_id')
+        if not old:
+            continue
+        current = lesson['id']
+        check((players / current / 'index.html').is_file(), f'Missing player for {current}')
+        page = players / old / 'index.html'
+        check(not page.exists() or page.read_text('utf8').startswith(marker),
+              f'Refusing to overwrite an existing player at {old}')
+        url = f'/lessons/{current}/'
+        page.parent.mkdir(parents=True, exist_ok=True)
+        page.write_text(f'''{marker}
+<html lang="en"><meta charset="utf-8"><meta name="robots" content="noindex">
+<title>{escape(lesson['song'])} · Music Practice</title>
+<link rel="canonical" href="{url}">
+<script>location.replace("{url}" + location.search + location.hash)</script>
+<noscript><meta http-equiv="refresh" content="0;url={url}"></noscript>
+<a href="{url}">Open {escape(lesson['song'])}</a></html>
+''', 'utf8')
+
+
+if __name__ == '__main__':
+    write_bookmark_redirects(ROOT)

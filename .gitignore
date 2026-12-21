@@ -6,3 +6,6 @@ output/index.html
 recordings/
 unproc-video/
 
+# Forwarding pages generated when packaging the public site
+/dist/lessons/Bass-001/index.html
+

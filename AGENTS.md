@@ -6,4 +6,6 @@ For an ordinary new lesson, add only a new JSON file in `lessons/` and build its
 
 ## Git commits and GitHub
 
+When publishing the website, run `python src/library.py` in the Sites checkout before packaging to generate forwarding pages for old lesson bookmarks.
+
 Whenever the user asks to commit changes to Git, also push the commit to the branch’s GitHub upstream unless the user explicitly requests a local-only commit. In this checkout, local `master` tracks `origin/main`, so use `git push origin HEAD:main` on `master`. Verify that GitHub has the commit before reporting success. If the push fails, keep the local commit and report the issue. Publish the website only when separately requested.

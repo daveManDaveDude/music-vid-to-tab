@@ -9,7 +9,7 @@ from unittest.mock import patch
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'src'))
 import build
 from lesson import EXAMPLE, ROOT
-from library import discover, render
+from library import discover, render, write_bookmark_redirects
 
 
 class Library(unittest.TestCase):
@@ -81,6 +81,25 @@ class Library(unittest.TestCase):
         self.add('Second', previous_id='first')
         with self.assertRaisesRegex(ValueError, 'Duplicate lesson ID'):
             discover(self.lessons)
+
+    def test_public_bookmarks_follow_renames_without_overwriting_players(self):
+        self.add('New', previous_id='Old', song='A & B')
+        site = self.root / 'dist/lessons'
+        (site / 'New').mkdir(parents=True)
+        with self.assertRaisesRegex(ValueError, 'Missing player'):
+            write_bookmark_redirects(self.root)
+        (site / 'New/index.html').write_text('Current player', 'utf8')
+        write_bookmark_redirects(self.root)
+        write_bookmark_redirects(self.root)
+        page = site / 'Old/index.html'
+        html = page.read_text('utf8')
+        self.assertIn('location.replace("/lessons/New/" + location.search + location.hash)', html)
+        self.assertIn('content="0;url=/lessons/New/"', html)
+        self.assertIn('href="/lessons/New/">Open A &amp; B</a>', html)
+        page.write_text('Existing player', 'utf8')
+        with self.assertRaisesRegex(ValueError, 'Refusing to overwrite'):
+            write_bookmark_redirects(self.root)
+        self.assertEqual(page.read_text('utf8'), 'Existing player')
 
     def test_instrument_filters_follow_the_built_lessons(self):
         template = (ROOT / 'src/library.html.in').read_text('utf8')
