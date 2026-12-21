@@ -32,7 +32,7 @@ const bars=plan.map((bar,i)=>{
 });
 if(eventIndex!==midiNotes.length)throw Error('Unexpected MIDI attack');
 const notes=midiNotes,lastBar=bars.length-1;
-$('to').value=String(bars.length);
+initSections();
 
 // Synthesize a struck string, with a short hammer transient and faster decay
 // in the upper partials. Neither the take's tuning nor playback speed sets pitch.
@@ -183,7 +183,7 @@ function buildSheet(){
     system.style.maxWidth=width*Math.min(1.32,Math.max(.46,(score.clientHeight-26)/height))+'px';
     bar.system=system;
     const box=bar.cell=cell(system,bar.index,bar.width,'measure');
-    element(box,'span','label',bar.number?String(bar.number).padStart(2,'0'):'Pickup');
+    barLabel(box,bar.index,bar.number?String(bar.number).padStart(2,'0'):'Pickup');
     box.onclick=()=>jump(bar.start);
     for(const group of bar.groups){
       const x=xAt(bar,group.slot)+'%';
@@ -211,6 +211,7 @@ function render(t){
   syncVideo(t);
   const bar=bars.findLast(b=>b.start<=t+.0001)||bars[0];
   if(previousBar!==bar){
+    markSection(bar.index);
     previousBar?.cell.classList.remove('current');
     bar.cell.classList.add('current');bar.cell.append(cursor);
     previousBar=bar;keepVisible(bar);

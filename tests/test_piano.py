@@ -87,6 +87,8 @@ class Piano(unittest.TestCase):
                 dict(slot=1,hand='R',pitches=['F#4'],at_ms=1730,length_ms=330,units=2)])])
         del self.data['style']
         del self.data['title_note']
+        del self.data['badly_tuned']
+        del self.data['sections']
         d=self.validate()
         self.assertEqual(d['style'],'Piano')
         folder=self.root/'output/lessons/Duet'

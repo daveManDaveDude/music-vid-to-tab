@@ -19,7 +19,7 @@ const bars=plan.map((bar,index)=>{
 if(eventIndex!==midiNotes.length)throw Error('Unexpected MIDI attack');
 const notes=bars.flatMap(b=>b.notes), lastBar=bars.length-1;
 const at=t=>notes.findLastIndex(n=>n.start<=t+.0001);
-$('to').value=String(bars.length);
+initSections();
 function videoVisible(){return !hands.hidden}
 function videoFailed(){
   hands.hidden=true;
@@ -117,7 +117,7 @@ function buildSheet(){
   let width=0;
   for(const bar of bars){
     const barWidth=26*bar.columns.length;
-    if(!groups.length||bar.cadenza||width+barWidth>Math.max(420,score.clientWidth*1.08)){
+    if(!groups.length||sectionStarts.has(bar.index)||width+barWidth>Math.max(420,score.clientWidth*1.08)){
       groups.push([]);width=bar.index===0?96:76;
     }
     groups.at(-1).push(bar);width+=barWidth;
@@ -135,7 +135,7 @@ function buildSheet(){
       const cell=b.cell=artwork(system,b.index,b.columns.length*26,'measure');
       if(!b.number)cell.classList.add('pickup');
       const label=b.number?String(b.number).padStart(2,'0'):'Pickup';
-      element(cell,'span','label',label+(b.cadenza?' · Cadenza':''));
+      barLabel(cell,b.index,label);
       cell.onclick=()=>jump(b.start);
       for(const n of b.notes){
         const hit=n.el=element(cell,'button','note');
@@ -160,6 +160,7 @@ function render(t){
   const rest=!n||n.bar!==bar.index||(t>=n.stop&&((next?.start??bar.end)-n.stop>.13));
   const active=rest?null:n.el;
   if(previousBar!==bar){
+    markSection(bar.index);
     previousBar?.cell.classList.remove('current');
     bar.cell.classList.add('current');
     bar.cell.append(cursor);

@@ -21,6 +21,9 @@
   "notation": "treble",
   "end_ms": 22405,
   "review": [],
+  "sections": [
+    {"name": "Cadenza", "start_bar": 9}
+  ],
   "bars": [
     {
       "start_ms": 490,
@@ -106,7 +109,6 @@
     },
     {
       "start_ms": 14112,
-      "cadenza": true,
       "notes": [
         {"slot": 0, "pitch": "Bb2", "valves": [], "units": 2, "at_ms": 14112, "length_ms": 453, "velocity": 100}
       ]

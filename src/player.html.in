@@ -387,7 +387,7 @@ const lastBar=bars.length-1;
 const maxFret=Math.max(7,...notes.flatMap(n=>[n.fret,n.fret+Math.round(n.bends.at(-1)?.shift||0)]));
 const at=t=>notes.findLastIndex(n=>n.start<=t+.0001);
 for(let j=1;j<=bars.length;j++)for(const which of ['from','to'])$(which).add(new Option('Bar '+j,j));
-$('to').value=String(bars.length);
+initSections();
 
 const cursor=document.createElement('div');
 cursor.className='cursor';
@@ -444,7 +444,7 @@ function buildTab(){
     cell.style.setProperty('--cells',bar.columns.length);
     cell.style.flexGrow=bar.columns.length*(music?26:1);
     cell.setAttribute('aria-label',end?'Ending':'Bar '+(i+1));
-    element(cell,'span','name'+(end?' end':''),end?'END':String(i+1).padStart(2,'0'));
+    barLabel(cell,i,end?'END':String(i+1).padStart(2,'0'),'name'+(end?' end':''));
     const staff=bar.staff=element(cell,'div','staff');
     const lower=paired?element(cell,'div','lower'):staff;
     if(music)artwork(staff,i);
@@ -685,6 +685,7 @@ function render(t){
   const scan=bar.index===n.bar?n.slot+fraction*travel:
     (t-bar.start)*bar.slots/((bars[bar.index+1]?.start??duration)-bar.start);
   if(previousBar!==bar){
+    markSection(bar.index);
     if(previousBar)previousBar.cell.classList.remove('current');
     bar.cell.classList.add('current');
     bar.staff.append(cursor);

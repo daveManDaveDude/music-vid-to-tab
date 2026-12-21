@@ -45,5 +45,44 @@ select:hover{background:#fafaf7}
 .loop-on{justify-content:center;gap:10px;border-top:1px solid var(--line);padding:11px 15px;font-weight:600;font-size:13px}
 .loop-on select{font-size:13px;background-color:var(--tint);color:var(--brick);border:1px solid #fbd7c9;height:33px}
 .loop-on button{font-weight:600;color:#6b6962;font-size:13px;text-decoration:underline;text-underline-offset:3px;margin-left:5px}
+.title:has(.practice-title),.title:has(.practice-title)>div{min-width:0}
+.practice-title,.section-list,.practice-section{display:flex;align-items:center;min-width:0}
+.practice-title{flex-wrap:wrap;gap:5px 12px;max-width:100%}
+.section-list{gap:7px;max-width:100%;overflow-x:auto;scrollbar-width:thin;overscroll-behavior-x:contain}
+.practice-section{flex:none;white-space:nowrap;border-radius:18px;color:var(--brick);
+  background:#fff;box-shadow:inset 0 0 0 1px #e0ddd6;font-size:14px;font-weight:600}
+.practice-section button{height:33px;outline-offset:-3px}
+.section-jump{border-radius:18px 0 0 18px;padding:0 11px 0 13px;max-width:45vw;text-overflow:ellipsis;overflow:hidden}
+.section-loop{display:grid;place-items:center;width:36px;border-radius:0 18px 18px 0;border-left:1px solid #e7dbd1}
+.section-loop svg{width:17px;height:17px;stroke-width:2}
+.practice-section:has([aria-current=true]){background:var(--tint);box-shadow:inset 0 0 0 1px #f6c9b6}
+.section-loop[aria-pressed=true]{background:var(--brick);border-color:var(--brick);color:white}
+@media(hover:hover){
+  .practice-section button:hover{color:white;background:var(--brick)}
+}
+.section-label{max-width:calc(100% - 5px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.section-picker{border-radius:18px;padding:6px 12px;background:var(--tint);color:var(--brick);
+  font-size:14px;font-weight:600;box-shadow:inset 0 0 0 1px #efc7b6}
+.sections-dialog{width:min(92vw,408px);max-height:85dvh;border:none;border-radius:18px;
+  padding:20px;color:var(--ink);box-shadow:0 12px 42px #17131024;overscroll-behavior:contain}
+.sections-dialog::backdrop{background:#1b1a1870}
+.sections-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.sections-head h2{margin:0;font-size:20px}.sections-head button{font-size:14px;font-weight:600;color:var(--brick);padding:6px}
+.sections-dialog p{font-size:14px;line-height:1.45;color:var(--gray);margin:6px 0 14px}
+.sections-dialog .section-list{display:grid;gap:9px}
+.sections-dialog .practice-section{border-radius:12px;white-space:normal}
+.sections-dialog .section-jump{flex:1;min-width:0;max-width:none;height:auto;padding:9px 12px;
+  border-radius:12px 0 0 12px;text-align:left;overflow-wrap:anywhere;font-size:15px}
+.sections-dialog .section-jump:after{display:block;content:attr(data-range);font-size:12px;margin-top:2px;font-weight:500}
+.sections-dialog .section-loop{height:auto;align-self:stretch;width:52px;border-radius:0 12px 12px 0}
+.sections-dialog .section-loop svg{width:20px;height:20px}
+.sections-dialog .section-list button:focus-visible{outline-offset:-4px}
+@media(max-width:560px),(max-height:740px){
+  .practice-title{gap:4px 8px}
+  .practice-section{font-size:13px}
+  .practice-section button{height:30px}
+  .section-jump{padding:0 9px 0 11px}
+  .section-loop{width:33px}
+}
 [hidden]{display:none!important}
 #error{color:var(--brick);padding:10px;text-align:center}

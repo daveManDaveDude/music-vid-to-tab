@@ -14,29 +14,7 @@ const register=element(tuningStrip,'strong');
 const sounding=element(tuningStrip,'span','sounding');
 const frequency=element(tuningStrip,'span','frequency');
 
-const cadenza=bars.find(b=>b.cadenza);
-const loopingCadenza=()=>loop&&+$('from').value===cadenza.index+1&&+$('to').value===bars.length;
-if(cadenza){
-  const title=document.querySelector('h1');
-  const row=document.createElement('div');
-  row.className='tune';
-  title.before(row);row.append(title);
-  const button=element(row,'button','','Cadenza');
-  button.id='cadenza';
-  button.title='Loop the cadenza from '+cadenza.label.toLowerCase();
-  button.setAttribute('aria-label',button.title);
-  button.prepend($('loop').firstElementChild.cloneNode(true));
-  button.onclick=()=>{
-    if(loopingCadenza()){toggleLoop();return}
-    $('from').value=cadenza.index+1;
-    $('to').value=bars.length;
-    setLoop(true);jump(cadenza.start);
-  };
-}
 function guide(n,index){
-  if(cadenza&&$('cadenza').getAttribute('aria-pressed')!==String(loopingCadenza())){
-    $('cadenza').setAttribute('aria-pressed',loopingCadenza());
-  }
   if(lastGuide===n)return;
   lastGuide=n;
   const valves=n?.control.valves,partial=n?.control.partial;

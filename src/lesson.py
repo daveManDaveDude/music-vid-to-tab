@@ -75,6 +75,45 @@ def validate_piano(bar,loc,end,finish,active):
             cursor=slot+size
         check(cursor%1==0,f'{loc} unpaired sixteenth in hand {hand}')
 
+def first_bar(d):
+    """A pickup is bar 0. The first full bar is always bar 1."""
+    return 0 if d['instrument']!='bass' and d['bars'][0]['slots']<2*int(d['meter'][0]) else 1
+
+
+def validate_sections(d):
+    bars=d['bars']
+    first=first_bar(d)
+    last=first+len(bars)-1
+    # Accept older tuba files, but give every downstream consumer one format.
+    legacy=[i+first for i,b in enumerate(bars) if b.pop('cadenza',False)]
+    if legacy:
+        check(len(legacy)==1 and 'sections' not in d,'Replace the cadenza flag with a named section')
+        d['sections']=[dict(name='Cadenza',start_bar=legacy[0])]
+    sections=d.get('sections',[])
+    check(isinstance(sections,list),'sections must be an array')
+    next_bar=last+1
+    for i in reversed(range(len(sections))):
+        s=sections[i]
+        loc=f'section {i+1}'
+        fields(s,'name start_bar','end_bar',loc)
+        name=s['name']
+        check(isinstance(name,str) and name.isprintable() and name.strip(),loc+' needs a name')
+        s['name']=name.strip()
+        start=s['start_bar']
+        check(type(start) is int and first<=start<next_bar,
+              f'{loc} start_bar must be in score order, from {first} to {last}')
+        end=s.setdefault('end_bar',next_bar-1)
+        check(type(end) is int and start<=end<=last,f'{loc} end_bar must be from {start} to {last}')
+        next_bar=start
+
+
+def section_ranges(d):
+    """Convert inclusive printed numbers to zero-based, half-open bar ranges."""
+    first=first_bar(d)
+    return [dict(name=s['name'],start=s['start_bar']-first,stop=s['end_bar']-first+1)
+            for s in d.get('sections',[])]
+
+
 def load_lesson(path):
     d=json.loads(Path(path).read_text('utf-8-sig'))
     check(isinstance(d,dict),'lesson must be an object')
@@ -84,8 +123,9 @@ def load_lesson(path):
     extra={'bass':'','piano':'','euphonium':' valve_count notation','trombone':' notation',
            'tuba':' valve_count notation tuba_key'}
     fields(d,'version instrument id song artist performer video crop meter end_ms bars'+(' bassist tuning' if instrument=='bass' else ''),
-           'gain_db style sharps flats review download_stem previous_id title_note'+extra[instrument],'lesson')
+           'gain_db style sharps flats review download_stem previous_id title_note sections badly_tuned'+extra[instrument],'lesson')
     check(d['version']==1,'Unknown lesson version')
+    check(type(d.get('badly_tuned',False)) is bool,'badly_tuned must be true or false')
     if instrument!='bass':
         check(d['meter'] in ('2/4','3/4','4/4'),'Choose 2/4, 3/4 or 4/4')
     if brass:
@@ -130,7 +170,7 @@ def load_lesson(path):
         check(type(slots) is int and (slots==full_slots or (partial and 0<slots<full_slots and (instrument!='bass' or slots%2==0))),
               f'bar {i+1} invalid length for {d["meter"]}')
         check(isinstance(b['notes'],list),f'bar {i+1} needs a notes array')
-    check(sum(b.get('cadenza',False) for b in bars)<=1,'Choose one starting bar for the ending cadenza')
+    validate_sections(d)
     check(number(d['end_ms']),'end_ms is required in milliseconds')
     active={}
     last=-1

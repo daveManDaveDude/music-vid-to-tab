@@ -27,6 +27,7 @@ import tuba
 import piano
 from brass import PROGRAMS, PITCHES as BRASS_PITCHES, TUBA_PITCHES, part as written_part
 from lesson import EXAMPLE, ROOT, TECH, PITCHES, check, load_lesson, pitch, note_key, lesson_title
+from lesson import first_bar, section_ranges
 from analyse import probe
 from library import discover, refresh_library, tempo, note_count
 
@@ -62,11 +63,12 @@ def midi_bytes(d,title):
     if instrument=='bass':
         for cc,v in [(101,0),(100,0),(6,bend_range),(38,0),(101,127),(100,127)]:
             add(0,'control_change',control=cc,value=v)
-    pickup=bars[0]['slots']<int(d['meter'][0])*2 and instrument!='bass'
+    pickup=first_bar(d)==0
+    markers={s['start']:s['name'] for s in section_ranges(d)}
     for i,b in enumerate(bars):
         add(ticks[i],'set_tempo',tempo=tempos[i])
         add(ticks[i],'marker',text='Pickup' if pickup and i==0 else f'Bar {i+1-pickup}')
-        if b.get('cadenza'):add(ticks[i],'marker',text='Cadenza')
+        if i in markers:add(ticks[i],'marker',text=markers[i])
         for n in b['notes']:
             ms=n['at_ms']
             stop=ms+n['length_ms']
@@ -394,7 +396,8 @@ def pdf_bytes(d,title,art,kind,bpm):
         c.line(x,h-y,u,h-v)
     bars=d['bars']
     rows=systems(bars)
-    pickup=(brass or keyboard) and bars[0]['slots']<int(d['meter'][0])*2
+    pickup=first_bar(d)==0
+    sections={s['start']:s['name'] for s in section_ranges(d)}
     if keyboard:
         rows=[list(range(i,min(i+2,len(bars)))) for i in range(0,len(bars),2)]
     if brass:
@@ -402,7 +405,7 @@ def pdf_bytes(d,title,art,kind,bpm):
         rows=[]
         separate_pickup=pickup and d['instrument']!='tuba'
         for i in range(int(separate_pickup),len(bars)):
-            if not rows or len(rows[-1])>=per_line or bars[i].get('cadenza'):rows.append([])
+            if not rows or len(rows[-1])>=per_line or i in sections:rows.append([])
             rows[-1].append(i)
         if separate_pickup:
             if not rows:rows.append([])
@@ -450,9 +453,9 @@ def pdf_bytes(d,title,art,kind,bpm):
             for i in group:
                 width=art[i].width*scale
                 label='Pickup' if pickup and i==0 else str(i+1-pickup).zfill(2)
-                if bars[i].get('cadenza'):label+='   Cadenza'
+                if i in sections:label+='   '+sections[i]
                 label_y=14 if keyboard else 25 if d['instrument'] in ('trombone','tuba') else 35 if brass else 23
-                txt(x+3,y-label_y,label,9,'Bold',accent)
+                txt(x+3,y-label_y,label,9,'Bold',accent,limit=max(12,width-5))
                 if show_staff:draw_art(i)
                 if keyboard:
                     x+=width
@@ -634,7 +637,6 @@ def brass_score(d,title,bpm,files):
             return dict(valves=n['valves'],partial=tuba.partial(note_key(n),tuning,n['valves']))
         return trombone.guide(n) if instrument=='trombone' else n['valves']
     public=[dict(start=(b['start_ms']-first)/1000,slots=b['slots'],columns=b['columns'],
-                 cadenza=b.get('cadenza',False),
                  notes=[[n['slot'],note_key(n),controls(n),n['units'],n.get('tied',False)] for n in b['notes']])
             for b in bars]
     return names,{'LESSON':json.dumps(public),'PARTS':json.dumps(parts),'NOTATION':d['notation'],
@@ -686,6 +688,9 @@ def build(d,movie,out,assets_only):
                 'CREDIT':'Video performance by '+player if player else 'Performer unknown',
                 'HANDS':player+'’s hands' if player else 'Hands',
                 'TAKE':player+'’s take' if player else 'Recording',
+                'TAKE_SELECTED':'false' if d.get('badly_tuned') else 'true',
+                'MIDI_SELECTED':'true' if d.get('badly_tuned') else 'false',
+                'SECTIONS':json.dumps(section_ranges(d)).replace('<',r'\u003c'),
                 'PLAYER':player or 'Performer','BPM':str(bpm),**score,
                 'VIDEO':encode(video),'WEBM':encode(webm),'WAV':encode(wav),'WAVEFORM':json.dumps(peaks)}
         values.update({k:encode(v) for k,v in files.items()})

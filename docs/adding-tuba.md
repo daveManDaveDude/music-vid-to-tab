@@ -40,12 +40,13 @@ Save the following example as `lessons/Pedal-Study.json` and replace the example
   "flats": 2,
   "end_ms": 4500,
   "review": [],
+  "sections": [{"name": "Cadenza", "start_bar": 2}],
   "bars": [
     {"start_ms": 500, "notes": [
       {"slot": 0, "pitch": "Bb2", "units": 2, "at_ms": 500, "length_ms": 750},
       {"slot": 2, "pitch": "F2", "units": 2, "at_ms": 1500, "length_ms": 870}
     ]},
-    {"start_ms": 2500, "cadenza": true, "notes": [
+    {"start_ms": 2500, "notes": [
       {"slot": 0, "pitch": "Bb1", "units": 2, "at_ms": 2500, "length_ms": 450, "staccato": true},
       {"slot": 2, "pitch": "Bb0", "units": 2, "at_ms": 3500, "length_ms": 820}
     ]}
@@ -64,7 +65,7 @@ Save the following example as `lessons/Pedal-Study.json` and replace the example
 | `slot`, `units` | Written onset from zero and length in eighths. Use 1, 2, 3, 4, 6, 8 or paired 0.5 units. Leave gaps for rests. |
 | `start_ms`, `at_ms`, `length_ms`, `end_ms` | Absolute source bar start, note attack, sounding duration and lesson end. Preserve breaths and rubato. |
 | `velocity`, `staccato`, `tie_units` | MIDI strength from 1 to 127, optional printed dot and optional continuation into the next bar without another attack. |
-| `cadenza` | Set to `true` on the first bar of an ending cadenza. This adds a MIDI marker, score label and shortcut to loop from there to the end. Leave it out for ordinary pieces. |
+| `sections` | Define [named sections](../README.md#practice-sections) using the printed bar numbers. In *Troika*, the cadenza starts at bar 9 after a pickup and eight full bars. |
 | `review` | Record unresolved pitches, fingerings and timestamps here. A nonempty list blocks building. |
 
 A written middle C sounds E♭2 on E♭ bass or B♭1 on B♭ bass in [brass band treble notation](https://www.ibew.org.uk/dvarch/DV01735.pdf#page=20). MIDI always uses the concert pitch. Under an **8vb** bracket, play an octave below the printed note. The player's pitch label already accounts for that octave. The frequency display gives the standard concert frequency for the note in either clef.

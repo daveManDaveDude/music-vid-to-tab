@@ -17,8 +17,8 @@
       </div>
       <div class="options">
         <div class="mode" role="group" aria-label="Audio source">
-          <button id="take" aria-pressed="true" title="Play the video performance">@TAKE@</button>
-          <button id="synth" aria-pressed="false" title="Play MIDI">MIDI</button>
+          <button id="take" aria-pressed="@TAKE_SELECTED@" title="Play the video performance">@TAKE@</button>
+          <button id="synth" aria-pressed="@MIDI_SELECTED@" title="Play MIDI">MIDI</button>
         </div>
         <div class="speed">
           <select id="speed" aria-label="Playback speed" title="Playback speed">

@@ -10,16 +10,36 @@ Open [the library](index.html) in a browser or visit [Music Practice](https://mu
 
 Brychan plays [Silent Night](lessons/Silent-Night.json) on trombone. Janet plays [Away in a Manger](lessons/Away-in-a-Manger.json) on euphonium and [Smooth Operator](lessons/Smooth-Operator.json) by Sade on bass. Jack plays Nick O’Malley’s bass line from [Fluorescent Adolescent](lessons/Fluorescent-Adolescent.json) by Arctic Monkeys. Select a card to open the player, then choose **Library** to return.
 
-- Hear the recording by default, or switch to MIDI.
+- Hear the recording by default. A lesson marked `badly_tuned` starts with MIDI selected. You can switch between the two at any time.
 - For piano, follow both hands on an animated keyboard and a grand staff. Teal indicates the left hand and orange indicates the right. Choose **Keys** for a larger view. [Sue’s Jingle Bells](lessons/Jingle-Bells.json) demonstrates standard-tuned MIDI for an out-of-tune recording.
 - For bass, watch the hands or animated fretboard. Read standard notation above matching fret numbers, or use either view alone.
 - For euphonium, follow the animated valves beside the portrait video.
 - For trombone, match the moving hand brace to the numbered positions. Follow the partial and F trigger, then look ahead to the next note and position.
-- For tuba, follow the valves and watch the partial change. In [Ceirion’s Troika](lessons/Troika.json), choose **Cadenza** to loop the ending down to pedal B♭.
+- For tuba, follow the valves and watch the partial change. In [Ceirion’s Troika](lessons/Troika.json), use the repeat icon beside **Cadenza** to loop the ending down to pedal B♭.
 - Click a note to jump to it, slow the recording down or loop selected bars.
 - Download the MIDI and the score. Brass players can switch between transposed treble and concert bass clef. The PDF follows the selected clef. Bass guitar also offers tab and combined PDFs.
 
 Space plays or pauses, the arrow keys move between bars, and L toggles looping.
+
+## Practice sections
+
+For any instrument, add an optional `sections` list to the lesson JSON alongside `bars`. These are the practice settings for Sue’s [Jingle Bells](lessons/Jingle-Bells.json).
+
+```json
+{
+  "badly_tuned": true,
+  "sections": [
+    {"name": "Verse", "start_bar": 1, "end_bar": 8},
+    {"name": "Chorus", "start_bar": 9, "end_bar": 16}
+  ]
+}
+```
+
+Use the bar numbers shown on the score. Bar 0 refers to a pickup, when present. List sections in increasing order of start bar. The end bar is included. Omit `end_bar` to continue to the next section or the end of the tune. For example, `{"name": "Cadenza", "start_bar": 9}` covers bars 9–13 in *Troika*. Section names appear above the music, in the PDFs and as markers in the MIDI file.
+
+Select a name to jump there and clear any active loop. Select its repeat icon to loop those bars. Select the icon again to clear the loop, or adjust the bar selectors to practise a smaller passage. If the buttons don’t fit beside the title, open **Sections** to see all the names and ranges. Playback continues if it was running and stays paused if you were reading the score.
+
+Set `"badly_tuned": true` at the top level to start with MIDI selected. Omit it or use `false` for the recorded audio. This setting is independent of the title, the instrument and the pitches in the MIDI file. Rebuild the lesson after editing its JSON.
 
 ## Build the example without a video
 
@@ -72,7 +92,7 @@ The MIDI follows measured attacks and changing bar lengths. Bass and brass use s
 | [src/brass.py](src/brass.py), [src/brass.html.in](src/brass.html.in) and [src/brass.js.in](src/brass.js.in) | Shared transposition, score, clef controls and brass synthesis. |
 | [src/euphonium.py](src/euphonium.py), [src/euphonium.js.in](src/euphonium.js.in) and [src/valves.svg](src/valves.svg) | Fingering checks and moving valves. |
 | [src/trombone.py](src/trombone.py), [src/trombone.js.in](src/trombone.js.in) and [src/slide.svg](src/slide.svg) | Positions, partials and the moving slide and trigger. |
-| [src/tuba.py](src/tuba.py), [src/tuba.js.in](src/tuba.js.in) and [src/valves.js.in](src/valves.js.in) | Tuba fingerings, partials, pedal display, cadenza loop and shared piston animation. |
+| [src/tuba.py](src/tuba.py), [src/tuba.js.in](src/tuba.js.in) and [src/valves.js.in](src/valves.js.in) | Tuba fingerings, partials, pedal display and shared piston animation. |
 | [src/library.py](src/library.py) and [src/library.html.in](src/library.html.in) | Discover lessons and render the searchable library. |
 | [tests/test_lessons.py](tests/test_lessons.py) | Checks example timing, a second score and invalid inputs. |
 

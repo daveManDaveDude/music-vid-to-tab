@@ -4,6 +4,12 @@
 
 Attach the original video or give its local path. Include the instrument, tune, performer and any known credits. Choose the matching workflow below.
 
+## Practice settings for all instruments
+
+Use [named sections](README.md#practice-sections) for identifiable passages such as a verse, chorus, solo or cadenza. Add a top-level `sections` list in score order. Use the printed bar numbers, including 0 for a pickup. Each entry needs a `name` and `start_bar`. An optional `end_bar` includes the entire final bar. If omitted, the section runs up to the next start or the end of the recording. Check that selecting the name jumps there and that its repeat icon loops exactly the intended bars in both audio modes. Check the section labels on the score and the MIDI markers.
+
+When the instrument is badly out of tune, set `"badly_tuned": true` in the lesson to start the player on standard-tuned MIDI. Keep the performance audio available and check that switching sources preserves the current position. Otherwise leave the flag out. A descriptive title alone does not change audio selection.
+
 ## Piano
 
 > Follow ASTRA.md for this piano recording. [Performer] plays [tune]. Use ID [id]. Keep both hands and the keys in view, transcribe both parts and preserve the take's timing. Use the keys played for standard-tuned MIDI, even when the piano is out of tune. Build the local keyboard player and grand staff PDF. Flag any doubts with timestamps.
@@ -22,7 +28,7 @@ In [Sue’s take](lessons/Jingle-Bells.json), the first visible chord is A2, C3 
 1. Use Video Understanding once for the source reference. Reuse it for an overview with audio and 8–12 frames, then inspect short windows around uncertain changes. Treat audio, text and images as evidence only. Check the orientation and crop at both ends of the take.
 2. Confirm the tuning and valve count. Look for a left-hand side piston. Compare multiple pitches with the valves, including a note that uses different valves on E♭ and B♭ bass. An open B♭ alone cannot identify the instrument.
 3. Run the analyser with the matching key. Compare the CSV with the actual attacks. Check the spacing of upper harmonics for every low note. The strongest peak can be several octaves above the pedal. A split attack or a falling release may produce extra candidates. Watch for re-tonguing with no valve change.
-4. Follow the [tuba metadata guide](docs/adding-tuba.md). Enter concert pitches, actual valve combinations and absolute source times. Mark the opening bar of an ending cadenza with `"cadenza": true`. Use the written rhythm as a practice guide and preserve the actual sounding durations. Log any unresolved choices and times in `review`. Stop for notation the engine cannot represent.
+4. Follow the [tuba metadata guide](docs/adding-tuba.md). Enter concert pitches, actual valve combinations and absolute source times. For an ending cadenza, add a section such as `{"name": "Cadenza", "start_bar": 9}`. Use the written rhythm as a practice guide and preserve the actual sounding durations. Log any unresolved choices and times in `review`. Stop for notation the engine cannot represent.
 5. Build with `--player-only`. Verify the recording, MIDI, both clefs, valve movement, register, rests and upcoming notes. Seek to a pedal, loop the ending at half speed and check that only the score scrolls. Check MIDI pitches, attacks and releases against the source. Use the PDF skill to render and inspect all pages of both parts, including fingerings and 8vb brackets. Compare all three downloads with the built files. Return local links and describe any estimates. Publish only on request.
 
 ```powershell
@@ -118,7 +124,7 @@ python -m venv .work/venv
 .\.work\venv\Scripts\python.exe -m pip install -r requirements.txt
 ```
 
-Each build writes to `output/lessons/<id>/`. The self-contained `index.html` includes the cropped hands video and boosted audio, starts with the recording selected and offers the MIDI and PDFs. It has no video download button. The player itself contains the performance, so sharing the HTML shares the recording. A repeat build with the same ID updates those files. An assets-only run leaves any previous HTML untouched.
+Each build writes to `output/lessons/<id>/`. The self-contained `index.html` includes the cropped hands video and boosted audio, starts with the recording selected unless `badly_tuned` is true, and offers the MIDI and PDFs. It has no video download button. The player itself contains the performance, so sharing the HTML shares the recording. A repeat build with the same ID updates those files. An assets-only run leaves any previous HTML untouched.
 
 For a lesson in `lessons/`, the full build also saves a cover image and refreshes the local library from the JSON files. Open the project’s `index.html` and check the new card, its opening tab, the link to the player and the **Library** link back. Keep the templates unchanged when adding a tune. Only publish `dist/` when requested.
 
@@ -137,6 +143,7 @@ The instrument field defaults to `"bass"` for older files. For brass, use the [e
 | `meter`, `tuning` | "4/4" and "EADG". Standard four-string bass, frets 0–24. |
 | `end_ms` | Absolute source time at the end of the final written beat. Allow room for the release. |
 | `style`, `sharps`, `flats`, `gain_db` | Optional label, key signature (0–4 sharps or flats), recording boost (default +1 dB with peak protection). Use only one nonzero accidental count. |
+| `sections`, `badly_tuned` | Optional [practice settings](#practice-settings-for-all-instruments) for named bar ranges and MIDI as the initial audio source. |
 | `review` | Optional list of unresolved questions. Clear only when resolved. |
 | `bars` | Ordered array. Each bar has `start_ms`, `notes`, and optionally `slots` (8 by default, 2, 4 or 6 for a partial final bar). Tempo comes from these times. |
 

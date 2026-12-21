@@ -94,7 +94,8 @@ function drawWave(t){
 
 let ctx;
 const patches=new Map();
-let playing=false,mode='original',speed=1,pos=0,loop=false;
+let playing=false,speed=1,pos=0,loop=false;
+let mode=$('synth').getAttribute('aria-pressed')==='true'?'midi':'original';
 let stamp=0,anchor=0,channel=null,scheduledUntil=0,revision=0,raf=0;
 function bounds(){
   return loop?[bars[+$('from').value-1].start,bars[+$('to').value]?.start??duration]:[0,duration]
@@ -209,6 +210,8 @@ function frame(){
   if(pos>=b-.0001 || mode==='original' && original.ended){
     if(loop){
       pos=a;
+      // At the physical end of the recording a seek alone leaves audio paused.
+      if(mode==='original'&&original.paused){start();return}
       if(mode==='original')original.currentTime=a;
     }else{
       pos=duration;stopAudio();setPlay();render(pos);return;
@@ -230,10 +233,90 @@ function changeSource(value){
   $('take').setAttribute('aria-pressed',mode==='original');
   if(playing)start();
 }
+
+// Sections use the same start-inclusive, stop-exclusive indices as the bar loop.
+const sections=@SECTIONS@;
+const sectionStarts=new Map(sections.map(s=>[s.start,s.name]));
+function barLabel(cell,index,text,cls='label'){
+  const name=sectionStarts.get(index);
+  const el=element(cell,'span',cls,text);
+  if(name){
+    el.classList.add('section-label');
+    el.title=name;
+    el.textContent+=' · '+name;
+  }
+}
+function initSections(){
+  $('to').value=String(bars.length);
+  if(!sections.length)return;
+  const title=document.querySelector('h1');
+  const row=document.createElement('div');
+  row.className='practice-title';
+  title.before(row);row.append(title);
+  const list=element(row,'div','section-list');
+  list.setAttribute('role','group');
+  list.setAttribute('aria-label','Practice sections');
+  let picker;
+  for(const s of sections){
+    const first=$('from').options[s.start].text,last=$('to').options[s.stop-1].text;
+    const range=first===last?first:first+' through '+last;
+    const pair=element(list,'div','practice-section');
+    const go=s.go=element(pair,'button','section-jump',s.name);
+    const repeat=s.repeat=element(pair,'button','section-loop');
+    go.title='Jump to '+s.name+' · '+range;
+    go.dataset.range=range;
+    repeat.title='Loop '+s.name+' · '+range;
+    go.setAttribute('aria-label',go.title);
+    repeat.setAttribute('aria-label',repeat.title);
+    repeat.append($('loop').firstElementChild.cloneNode(true));
+    function choose(repeatSection){
+      picker?.close();
+      if(repeatSection&&loopingSection(s)){toggleLoop();return}
+      if(repeatSection){
+        $('from').value=s.start+1;
+        $('to').value=s.stop;
+      }
+      setLoop(repeatSection);
+      jump(bars[s.start].start);
+      keepVisible(previousBar);
+    }
+    go.onclick=()=>choose(false);
+    repeat.onclick=()=>choose(true);
+  }
+  syncSectionLoops();
+  // Keep short lists one tap away. If the buttons no longer fit, offer
+  // the same controls with full names and ranges in a scrollable dialog.
+  const fit=new ResizeObserver(()=>{
+    if(list.scrollWidth<=list.clientWidth+1&&!sections.some(s=>s.go.scrollWidth>s.go.clientWidth+1))return;
+    fit.disconnect();
+    const open=element(row,'button','section-picker','Sections · '+sections.length);
+    open.setAttribute('aria-haspopup','dialog');
+    picker=element(document.body,'dialog','sections-dialog');
+    picker.setAttribute('aria-labelledby','sections-heading');
+    const head=element(picker,'div','sections-head');
+    element(head,'h2','','Practice sections').id='sections-heading';
+    const close=element(head,'button','','Close');
+    close.onclick=()=>picker.close();
+    element(picker,'p','','Select a name to jump or the repeat icon to loop.');
+    picker.append(list);
+    open.onclick=()=>picker.showModal();
+  });
+  fit.observe(list);
+}
+function loopingSection(s){
+  return loop&&+$('from').value===s.start+1&&+$('to').value===s.stop;
+}
+function syncSectionLoops(){
+  for(const s of sections)s.repeat.setAttribute('aria-pressed',loopingSection(s));
+}
+function markSection(index){
+  for(const s of sections)s.go.setAttribute('aria-current',index>=s.start&&index<s.stop);
+}
 function setLoop(on){
   loop=on;
   $('range').hidden=!on;
   $('loop').setAttribute('aria-pressed',on);
+  syncSectionLoops();
 }
 function toggleLoop(){
   pos=clock();setLoop(!loop);
@@ -249,6 +332,7 @@ $('speed').onchange=e=>{pos=clock();speed=+e.target.value;if(playing)start()};
 $('loop').onclick=$('clear').onclick=toggleLoop;
 for(const id of ['from','to'])$(id).onchange=()=>{
   if(+$('from').value>+$('to').value)$(id==='from'?'to':'from').value=$(id).value;
+  syncSectionLoops();
   jump(bounds()[0]);
 };
 let resumeAfterSeek=false;
@@ -258,7 +342,7 @@ function finishSeek(){if(resumeAfterSeek){resumeAfterSeek=false;start()}}
 window.addEventListener('pointerup',finishSeek);
 window.addEventListener('pointercancel',finishSeek);
 window.addEventListener('keydown',e=>{
-  if(e.ctrlKey||e.metaKey||e.altKey||e.target.tagName==='SELECT')return;
+  if(e.ctrlKey||e.metaKey||e.altKey||e.target.tagName==='SELECT'||e.target.closest?.('dialog'))return;
   if(e.code==='Space'){
     if(e.target.matches('button:focus-visible')&&e.target.id!=='play'&&e.target.id!=='restart')return;
     e.preventDefault();if(!e.repeat)toggle();

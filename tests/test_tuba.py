@@ -117,7 +117,8 @@ class Tuba(unittest.TestCase):
             self.assertNotRegex(page,r'@[A-Z_]+@')
             self.assertIn(tuning[0]+'♭ treble',page)
             self.assertIn('drawValves(true)',page)
-            self.assertIn('Loop the cadenza',page)
+            self.assertIn('"name": "Cadenza", "start": 1, "stop": 2',page)
+            self.assertIn('initSections();',page)
             for suffix in (f'-{tuning}-Treble.pdf','-Concert-Bass.pdf','.mid'):
                 self.assertTrue((self.root/(d['id']+'-Tuba'+suffix)).is_file())
             home=render((ROOT/'src/library.html.in').read_text('utf8'),[d],'')

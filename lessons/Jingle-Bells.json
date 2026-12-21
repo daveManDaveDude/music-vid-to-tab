@@ -4,6 +4,7 @@
   "instrument": "piano",
   "song": "Jingle Bells",
   "title_note": "Very Out of Tune Piano",
+  "badly_tuned": true,
   "artist": "",
   "performer": "Sue",
   "style": "Two hands",
@@ -18,6 +19,10 @@
   "flats": 1,
   "gain_db": 1,
   "end_ms": 44620,
+  "sections": [
+    {"name": "Verse", "start_bar": 1, "end_bar": 8},
+    {"name": "Chorus", "start_bar": 9, "end_bar": 16}
+  ],
   "bars": [
     {
       "start_ms": 590,
