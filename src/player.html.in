@@ -499,17 +499,34 @@ main[data-view="both"] .loop-on{padding-block:4px}
 </main>
 <script>
 "use strict";
+// Set the layout before the browser reads the embedded recordings.
+const stage=document.querySelector('main');
+const playingViews={
+  video:document.getElementById('showVideo'),
+  neck:document.getElementById('showNeck'),
+  both:document.getElementById('showBoth')
+};
+const roomForBoth=matchMedia('(min-width: 768px) and (min-height: 600px)');
+function displayView(view){
+  stage.dataset.view=view;
+  for(const [name,button] of Object.entries(playingViews))button.setAttribute('aria-pressed',name===view);
+}
+function defaultView(){displayView(roomForBoth.matches?'both':'video')}
+defaultView();
+roomForBoth.addEventListener('change',defaultView);
+</script>
+<script>
+"use strict";
 @PLAYBACK@
 $('pdf').href=url(decode64('@PDF@'),'application/pdf');
 $('scorePdf').href=url(decode64('@SCORE@'),'application/pdf');
 $('bothPdf').href=url(decode64('@COMBINED@'),'application/pdf');
-const stage=document.querySelector('main');
-const playingViews={video:$('showVideo'),neck:$('showNeck'),both:$('showBoth')};
 function videoVisible(){return stage.dataset.view!=='neck'}
 function setPlayingView(view){
+  // Keep an explicit choice or the no-video fallback through resize and rotation.
+  roomForBoth.removeEventListener('change',defaultView);
   const wasVisible=videoVisible();
-  stage.dataset.view=view;
-  for(const [name,button] of Object.entries(playingViews))button.setAttribute('aria-pressed',name===view);
+  displayView(view);
   if(!videoVisible())hands.pause();
   else if(!wasVisible)syncVideo(clock(),true);
 }

@@ -46,6 +46,10 @@ class Guitar(unittest.TestCase):
                 self.assertIn('id="showVideo" aria-pressed="true"',controls)
                 self.assertIn('id="showNeck" aria-pressed="false"',controls)
                 self.assertIn('id="showBoth" aria-pressed="false"',controls)
+                initial=page.split('<script>',1)[1].split('</script>',1)[0]
+                self.assertIn("matchMedia('(min-width: 768px) and (min-height: 600px)')",initial)
+                self.assertIn("displayView(roomForBoth.matches?'both':'video')",initial)
+                self.assertIn("roomForBoth.removeEventListener('change',defaultView)",page)
                 self.assertIn('aria-label="Both video and fretboard"',controls)
                 self.assertEqual(page.count('<video id="hands"'),1)
                 self.assertEqual(page.count('<canvas id="neck"'),1)

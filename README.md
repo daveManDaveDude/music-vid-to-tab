@@ -12,7 +12,7 @@ Brychan plays [Silent Night](lessons/Silent-Night.json) on trombone. Janet plays
 
 - Hear the recording by default. A lesson marked `badly_tuned` starts with MIDI selected. You can switch between the two at any time.
 - For piano, follow both hands on an animated keyboard and a grand staff. Teal indicates the left hand and orange indicates the right. Choose **Keys** for a larger view. [Sue’s Jingle Bells](lessons/Jingle-Bells.json) demonstrates standard-tuned MIDI for an out-of-tune recording.
-- For guitar and bass, select **Both** beside **Fretboard** to watch the hands and animated fretboard together. Choose **Combined**, **Tab** or **Sheet music** separately for the notation.
+- Guitar and bass open in **Both** view when the browser window is at least 768 pixels wide and 600 pixels tall. Smaller windows start with the hands video. Select any view to keep it as you resize or rotate the screen. Choose **Combined**, **Tab** or **Sheet music** separately for the notation.
 - For guitar, follow all six strings in the tuning shown above the video. [Jack’s Out Getting Ribs](lessons/Out-Getting-Ribs.json) by King Krule uses D A D F♯ B E. The fretboard shows which notes ring together during rolled chords and slides.
 - For euphonium, follow the animated valves beside the portrait video.
 - For trombone, match the moving hand brace to the numbered positions. Follow the partial and F trigger, then look ahead to the next note and position.
