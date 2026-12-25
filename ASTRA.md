@@ -10,6 +10,12 @@ Use [named sections](README.md#practice-sections) for identifiable passages such
 
 When the instrument is badly out of tune, set `"badly_tuned": true` in the lesson to start the player on standard-tuned MIDI. Keep the performance audio available and check that switching sources preserves the current position. Otherwise leave the flag out. A descriptive title alone does not change audio selection.
 
+## Guitar
+
+Use the [six-string guitar guide](docs/adding-guitar.md). Confirm the open pitches from low to high. Inspect both hands and the audio at the start, middle and end, then compare each chord, slide and release with close frames. If the background needs privacy protection, mask the local copy first and use it for video review, the cover and both player encodings. Keep the source clock intact.
+
+Check both open and fretted notes, strings ringing across attacks, the ends of slides and the last release. Record unresolved questions with timestamps in `review`. Build locally with `--player-only`, practise a section at half speed with both audio sources, and verify the MIDI and all pages of the three PDFs.
+
 ## Piano
 
 > Follow ASTRA.md for this piano recording. [Performer] plays [tune]. Use ID [id]. Keep both hands and the keys in view, transcribe both parts and preserve the take's timing. Use the keys played for standard-tuned MIDI, even when the piano is out of tune. Build the local keyboard player and grand staff PDF. Flag any doubts with timestamps.

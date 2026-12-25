@@ -1,0 +1,472 @@
+{
+  "version": 1,
+  "id": "Out-Getting-Ribs",
+  "instrument": "guitar",
+  "song": "Out Getting Ribs",
+  "artist": "King Krule",
+  "performer": "Jack",
+  "style": "Electric guitar",
+  "video": "../recordings/Out-Getting-Ribs-Hands.mp4",
+  "crop": [
+    0,
+    0,
+    1168,
+    424
+  ],
+  "meter": "4/4",
+  "tuning": [
+    "D2",
+    "A2",
+    "D3",
+    "F#3",
+    "B3",
+    "E4"
+  ],
+  "sharps": 2,
+  "gain_db": 0,
+  "end_ms": 67600,
+  "sections": [
+    {
+      "name": "Opening",
+      "start_bar": 1
+    },
+    {
+      "name": "Chords",
+      "start_bar": 3
+    },
+    {
+      "name": "Melody",
+      "start_bar": 9
+    },
+    {
+      "name": "Bass run",
+      "start_bar": 17
+    }
+  ],
+  "bars": [
+    {"start_ms": 6285, "notes": [
+      {"slot": 0, "units": 4, "strings": [
+        {"string": 5, "fret": 10, "at_ms": 6285, "length_ms": 1375, "velocity": 70},
+        {"string": 4, "fret": 9, "at_ms": 6360, "length_ms": 1410, "velocity": 74},
+        {"string": 3, "fret": 10, "at_ms": 6458, "length_ms": 1387, "velocity": 88}
+      ]},
+      {"slot": 4, "units": 4, "strings": [
+        {"string": 5, "fret": 10, "at_ms": 7714, "length_ms": 1186, "velocity": 80},
+        {"string": 4, "fret": 9, "at_ms": 7796, "length_ms": 1239, "velocity": 91},
+        {"string": 3, "fret": 10, "at_ms": 7870, "length_ms": 1100, "velocity": 84}
+      ]}
+    ]},
+    {"start_ms": 8994, "notes": [
+      {"slot": 0, "units": 4, "strings": [
+        {"string": 5, "fret": 10, "at_ms": 8994, "length_ms": 1786, "velocity": 92},
+        {"string": 4, "fret": 9, "at_ms": 9068, "length_ms": 1872, "velocity": 85},
+        {"string": 3, "fret": 12, "at_ms": 9180, "length_ms": 1470, "velocity": 69}
+      ]},
+      {"slot": 4, "units": 3, "strings": [
+        {"string": 5, "fret": 10, "at_ms": 10914, "length_ms": 966, "velocity": 97},
+        {"string": 4, "fret": 9, "at_ms": 10982, "length_ms": 888, "velocity": 70},
+        {"string": 3, "fret": 12, "at_ms": 11046, "length_ms": 836, "velocity": 84}
+      ]}
+    ]},
+    {"start_ms": 12414, "notes": [
+      {"slot": 0, "units": 4, "strings": [
+        {"string": 6, "fret": 9, "at_ms": 12414, "length_ms": 2232, "velocity": 87},
+        {"string": 4, "fret": 7, "at_ms": 12572, "length_ms": 2036, "velocity": 76},
+        {"string": 3, "fret": 7, "at_ms": 12648, "length_ms": 1987, "velocity": 85},
+        {"string": 2, "fret": 7, "at_ms": 12724, "length_ms": 1908, "velocity": 75}
+      ]},
+      {"slot": 5, "units": 2, "strings": [
+        {"string": 5, "fret": 7, "at_ms": 15104, "length_ms": 866, "velocity": 84},
+        {"string": 4, "fret": 8, "at_ms": 15193, "length_ms": 770, "velocity": 73},
+        {"string": 3, "fret": 8, "at_ms": 15262, "length_ms": 703, "velocity": 87},
+        {"string": 2, "fret": 8, "at_ms": 15348, "length_ms": 606, "velocity": 89}
+      ]}
+    ]},
+    {"start_ms": 16428, "notes": [
+      {"slot": 0, "units": 6, "strings": [
+        {"string": 5, "fret": 5, "at_ms": 16428, "length_ms": 2362, "velocity": 93},
+        {"string": 4, "fret": 7, "at_ms": 16503, "length_ms": 2329, "velocity": 82},
+        {"string": 3, "fret": 7, "at_ms": 16605, "length_ms": 2246, "velocity": 85},
+        {"string": 2, "fret": 7, "at_ms": 16726, "length_ms": 2137, "velocity": 87}
+      ]}
+    ]},
+    {"start_ms": 20248, "notes": [
+      {"slot": 0, "units": 6, "strings": [
+        {"string": 6, "fret": 9, "at_ms": 20248, "length_ms": 2820, "velocity": 89},
+        {"string": 4, "fret": 7, "at_ms": 20415, "length_ms": 2485, "velocity": 80},
+        {"string": 3, "fret": 7, "at_ms": 20510, "length_ms": 2500, "velocity": 88},
+        {"string": 2, "fret": 7, "at_ms": 20610, "length_ms": 2525, "velocity": 90}
+      ]},
+      {"slot": 6, "units": 2, "strings": [
+        {"string": 5, "fret": 7, "at_ms": 23510, "length_ms": 979, "velocity": 95},
+        {"string": 4, "fret": 8, "at_ms": 23580, "length_ms": 930, "velocity": 78},
+        {"string": 3, "fret": 8, "at_ms": 23663, "length_ms": 863, "velocity": 93},
+        {"string": 2, "fret": 8, "at_ms": 23743, "length_ms": 752, "velocity": 89}
+      ]}
+    ]},
+    {"start_ms": 24629, "notes": [
+      {"slot": 0, "units": 4, "strings": [
+        {"string": 5, "fret": 5, "at_ms": 24629, "length_ms": 2756, "velocity": 72},
+        {"string": 4, "fret": 7, "at_ms": 24768, "length_ms": 2724, "velocity": 85},
+        {"string": 3, "fret": 7, "at_ms": 24861, "length_ms": 2759, "velocity": 89},
+        {"string": 2, "fret": 7, "at_ms": 24993, "length_ms": 2747, "velocity": 80}
+      ]},
+      {"slot": 5, "units": 2, "strings": [
+        {"string": 4, "fret": 7, "at_ms": 27615, "length_ms": 205, "velocity": 70},
+        {"string": 3, "fret": 7, "at_ms": 27687, "length_ms": 983, "velocity": 79},
+        {"string": 2, "fret": 7, "at_ms": 27777, "length_ms": 886, "velocity": 81}
+      ]}
+    ]},
+    {"start_ms": 29074, "notes": [
+      {"slot": 0, "units": 4, "strings": [
+        {"string": 6, "fret": 9, "at_ms": 29074, "length_ms": 2220, "velocity": 92},
+        {"string": 4, "fret": 7, "at_ms": 29190, "length_ms": 2145, "velocity": 83},
+        {"string": 3, "fret": 7, "at_ms": 29273, "length_ms": 2134, "velocity": 85},
+        {"string": 2, "fret": 7, "at_ms": 29400, "length_ms": 2026, "velocity": 81}
+      ]},
+      {"slot": 5, "units": 2, "strings": [
+        {"string": 5, "fret": 7, "at_ms": 31629, "length_ms": 513, "velocity": 96},
+        {"string": 4, "fret": 7, "at_ms": 31686, "length_ms": 804, "velocity": 86, "slide": {"to": 8, "start_ms": 32023, "end_ms": 32087}},
+        {"string": 3, "fret": 7, "at_ms": 31761, "length_ms": 739, "velocity": 103, "slide": {"to": 8, "start_ms": 32030, "end_ms": 32093}},
+        {"string": 2, "fret": 7, "at_ms": 31845, "length_ms": 650, "velocity": 86, "slide": {"to": 8, "start_ms": 32027, "end_ms": 32091}}
+      ]}
+    ]},
+    {"start_ms": 32880, "notes": [
+      {"slot": 0, "units": 4, "strings": [
+        {"string": 6, "fret": 5, "at_ms": 32880, "length_ms": 2233, "velocity": 84},
+        {"string": 4, "fret": 0, "at_ms": 33073, "length_ms": 2292, "velocity": 70},
+        {"string": 3, "fret": 0, "at_ms": 33149, "length_ms": 2541, "velocity": 67},
+        {"string": 2, "fret": 0, "at_ms": 33255, "length_ms": 2141, "velocity": 77}
+      ]},
+      {"slot": 5, "units": 2, "strings": [
+        {"string": 6, "fret": 5, "at_ms": 35418, "length_ms": 565, "velocity": 72, "slide": {"to": 11, "start_ms": 35606, "end_ms": 35960}}
+      ]},
+      {"slot": 7, "units": 1, "strings": [
+        {"string": 6, "fret": 12, "at_ms": 36013, "length_ms": 593, "velocity": 80}
+      ]}
+    ]},
+    {"start_ms": 36945, "notes": [
+      {"slot": 0, "units": 1, "strings": [
+        {"string": 6, "fret": 0, "at_ms": 36945, "length_ms": 1918, "velocity": 76}
+      ]},
+      {"slot": 1, "units": 0.5, "strings": [
+        {"string": 4, "fret": 7, "at_ms": 37217, "length_ms": 583, "velocity": 84}
+      ]},
+      {"slot": 1.5, "units": 0.5, "strings": [
+        {"string": 3, "fret": 7, "at_ms": 37332, "length_ms": 610, "velocity": 71}
+      ]},
+      {"slot": 2, "units": 0.5, "strings": [
+        {"string": 2, "fret": 7, "at_ms": 37488, "length_ms": 110, "velocity": 91}
+      ]},
+      {"slot": 2.5, "units": 0.5, "tech": "H", "strings": [
+        {"string": 2, "fret": 10, "at_ms": 37602, "length_ms": 108, "velocity": 82}
+      ]},
+      {"slot": 3, "units": 1, "tech": "R", "strings": [
+        {"string": 2, "fret": 7, "at_ms": 37711, "length_ms": 217, "velocity": 67}
+      ]},
+      {"slot": 4, "units": 0.5, "strings": [
+        {"string": 3, "fret": 7, "at_ms": 37954, "length_ms": 114, "velocity": 101}
+      ]},
+      {"slot": 4.5, "units": 0.5, "tech": "H", "strings": [
+        {"string": 3, "fret": 8, "at_ms": 38069, "length_ms": 115, "velocity": 102}
+      ]},
+      {"slot": 5, "units": 2, "tech": "R", "strings": [
+        {"string": 3, "fret": 7, "at_ms": 38185, "length_ms": 618, "velocity": 91}
+      ]}
+    ]},
+    {"start_ms": 38979, "notes": [
+      {"slot": 0, "units": 1, "strings": [
+        {"string": 6, "fret": 5, "at_ms": 38979, "length_ms": 690, "velocity": 81}
+      ]},
+      {"slot": 1, "units": 1, "strings": [
+        {"string": 4, "fret": 0, "at_ms": 39247, "length_ms": 691, "velocity": 56}
+      ]},
+      {"slot": 2, "units": 1, "strings": [
+        {"string": 3, "fret": 0, "at_ms": 39476, "length_ms": 794, "velocity": 60}
+      ]},
+      {"slot": 3, "units": 1, "strings": [
+        {"string": 6, "fret": 5, "at_ms": 39705, "length_ms": 198, "velocity": 77}
+      ]},
+      {"slot": 4, "units": 1, "strings": [
+        {"string": 6, "fret": 4, "at_ms": 39904, "length_ms": 734, "velocity": 86}
+      ]},
+      {"slot": 5, "units": 1, "strings": [
+        {"string": 4, "fret": 0, "at_ms": 40234, "length_ms": 746, "velocity": 70}
+      ]},
+      {"slot": 6, "units": 1, "strings": [
+        {"string": 3, "fret": 0, "at_ms": 40459, "length_ms": 757, "velocity": 67}
+      ]},
+      {"slot": 7, "units": 1, "strings": [
+        {"string": 6, "fret": 4, "at_ms": 40656, "length_ms": 329, "velocity": 72}
+      ]}
+    ]},
+    {"start_ms": 41034, "notes": [
+      {"slot": 0, "units": 1, "strings": [
+        {"string": 6, "fret": 0, "at_ms": 41034, "length_ms": 171, "velocity": 81}
+      ]},
+      {"slot": 1, "units": 1, "strings": [
+        {"string": 6, "fret": 0, "at_ms": 41262, "length_ms": 1778, "velocity": 65}
+      ]},
+      {"slot": 2, "units": 2, "strings": [
+        {"string": 2, "fret": 10, "at_ms": 41555, "length_ms": 357, "velocity": 99}
+      ]},
+      {"slot": 4, "units": 0.5, "strings": [
+        {"string": 3, "fret": 7, "at_ms": 42055, "length_ms": 102, "velocity": 111}
+      ]},
+      {"slot": 4.5, "units": 0.5, "tech": "H", "strings": [
+        {"string": 3, "fret": 8, "at_ms": 42158, "length_ms": 129, "velocity": 105}
+      ]},
+      {"slot": 5, "units": 0.5, "tech": "R", "strings": [
+        {"string": 3, "fret": 7, "at_ms": 42288, "length_ms": 113, "velocity": 92}
+      ]},
+      {"slot": 5.5, "units": 0.5, "tech": "H", "strings": [
+        {"string": 3, "fret": 8, "at_ms": 42402, "length_ms": 221, "velocity": 87}
+      ]},
+      {"slot": 6, "units": 1, "strings": [
+        {"string": 4, "fret": 9, "at_ms": 42625, "length_ms": 212, "velocity": 104},
+        {"string": 3, "fret": 8, "at_ms": 42628, "length_ms": 209, "velocity": 105}
+      ]},
+      {"slot": 7, "units": 1, "tech": "R", "strings": [
+        {"string": 4, "fret": 7, "at_ms": 42838, "length_ms": 194, "velocity": 84},
+        {"string": 3, "fret": 7, "at_ms": 42838, "length_ms": 194, "velocity": 93}
+      ]}
+    ]},
+    {"start_ms": 43148, "notes": [
+      {"slot": 0, "units": 1, "strings": [
+        {"string": 6, "fret": 5, "at_ms": 43148, "length_ms": 704, "velocity": 77}
+      ]},
+      {"slot": 1, "units": 1, "strings": [
+        {"string": 4, "fret": 0, "at_ms": 43396, "length_ms": 705, "velocity": 68}
+      ]},
+      {"slot": 2, "units": 1, "strings": [
+        {"string": 3, "fret": 0, "at_ms": 43629, "length_ms": 519, "velocity": 70}
+      ]},
+      {"slot": 3, "units": 1, "strings": [
+        {"string": 6, "fret": 5, "at_ms": 43881, "length_ms": 260, "velocity": 89}
+      ]},
+      {"slot": 4, "units": 1, "strings": [
+        {"string": 6, "fret": 4, "at_ms": 44158, "length_ms": 652, "velocity": 85}
+      ]},
+      {"slot": 5, "units": 1, "strings": [
+        {"string": 4, "fret": 0, "at_ms": 44420, "length_ms": 667, "velocity": 65}
+      ]},
+      {"slot": 6, "units": 1, "strings": [
+        {"string": 3, "fret": 0, "at_ms": 44648, "length_ms": 489, "velocity": 73}
+      ]},
+      {"slot": 7, "units": 1, "strings": [
+        {"string": 6, "fret": 4, "at_ms": 44844, "length_ms": 304, "velocity": 76}
+      ]}
+    ]},
+    {"start_ms": 45180, "notes": [
+      {"slot": 0, "units": 1, "strings": [
+        {"string": 6, "fret": 0, "at_ms": 45180, "length_ms": 1740, "velocity": 94}
+      ]},
+      {"slot": 1, "units": 1, "strings": [
+        {"string": 4, "fret": 7, "at_ms": 45448, "length_ms": 447, "velocity": 81}
+      ]},
+      {"slot": 2, "units": 1, "strings": [
+        {"string": 3, "fret": 7, "at_ms": 45692, "length_ms": 421, "velocity": 90}
+      ]},
+      {"slot": 3, "units": 1, "strings": [
+        {"string": 4, "fret": 9, "at_ms": 45901, "length_ms": 249, "velocity": 87}
+      ]},
+      {"slot": 4, "units": 1, "strings": [
+        {"string": 4, "fret": 7, "at_ms": 46183, "length_ms": 296, "velocity": 87}
+      ]},
+      {"slot": 5, "units": 0.5, "strings": [
+        {"string": 5, "fret": 9, "at_ms": 46381, "length_ms": 270, "velocity": 76}
+      ]},
+      {"slot": 5.5, "units": 0.5, "strings": [
+        {"string": 4, "fret": 0, "at_ms": 46503, "length_ms": 417, "velocity": 70}
+      ]},
+      {"slot": 6, "units": 1, "strings": [
+        {"string": 5, "fret": 7, "at_ms": 46670, "length_ms": 293, "velocity": 90}
+      ]},
+      {"slot": 7, "units": 1, "strings": [
+        {"string": 6, "fret": 0, "at_ms": 46965, "length_ms": 167, "velocity": 66}
+      ]}
+    ]},
+    {"start_ms": 47138, "notes": [
+      {"slot": 0, "units": 1, "strings": [
+        {"string": 6, "fret": 5, "at_ms": 47138, "length_ms": 734, "velocity": 99}
+      ]},
+      {"slot": 1, "units": 1, "strings": [
+        {"string": 4, "fret": 0, "at_ms": 47449, "length_ms": 725, "velocity": 72}
+      ]},
+      {"slot": 2, "units": 1, "strings": [
+        {"string": 3, "fret": 0, "at_ms": 47691, "length_ms": 621, "velocity": 74}
+      ]},
+      {"slot": 3, "units": 1, "strings": [
+        {"string": 6, "fret": 5, "at_ms": 47938, "length_ms": 247, "velocity": 87}
+      ]},
+      {"slot": 4, "units": 1, "strings": [
+        {"string": 6, "fret": 4, "at_ms": 48204, "length_ms": 667, "velocity": 80}
+      ]},
+      {"slot": 5, "units": 1, "strings": [
+        {"string": 4, "fret": 0, "at_ms": 48455, "length_ms": 496, "velocity": 61}
+      ]},
+      {"slot": 6, "units": 1, "strings": [
+        {"string": 3, "fret": 0, "at_ms": 48689, "length_ms": 641, "velocity": 74}
+      ]},
+      {"slot": 7, "units": 1, "strings": [
+        {"string": 6, "fret": 4, "at_ms": 48908, "length_ms": 233, "velocity": 78}
+      ]}
+    ]},
+    {"start_ms": 49178, "notes": [
+      {"slot": 0, "units": 1, "strings": [
+        {"string": 6, "fret": 0, "at_ms": 49178, "length_ms": 2063, "velocity": 81}
+      ]},
+      {"slot": 1, "units": 1, "strings": [
+        {"string": 5, "fret": 7, "at_ms": 49424, "length_ms": 1307, "velocity": 64}
+      ]},
+      {"slot": 2, "units": 1, "strings": [
+        {"string": 4, "fret": 7, "at_ms": 49643, "length_ms": 355, "velocity": 74}
+      ]},
+      {"slot": 3, "units": 1, "strings": [
+        {"string": 3, "fret": 7, "at_ms": 50020, "length_ms": 691, "velocity": 94}
+      ]},
+      {"slot": 4, "units": 1, "strings": [
+        {"string": 4, "fret": 9, "at_ms": 50285, "length_ms": 229, "velocity": 99}
+      ]},
+      {"slot": 5, "units": 1, "tech": "R", "strings": [
+        {"string": 4, "fret": 7, "at_ms": 50515, "length_ms": 521, "velocity": 82}
+      ]},
+      {"slot": 6, "units": 1, "strings": [
+        {"string": 5, "fret": 9, "at_ms": 50737, "length_ms": 278, "velocity": 78}
+      ]},
+      {"slot": 7, "units": 0.5, "strings": [
+        {"string": 5, "fret": 7, "at_ms": 51020, "length_ms": 248, "velocity": 92}
+      ]},
+      {"slot": 7.5, "units": 0.5, "strings": [
+        {"string": 6, "fret": 0, "at_ms": 51272, "length_ms": 204, "velocity": 68}
+      ]}
+    ]},
+    {"start_ms": 51500, "notes": [
+      {"slot": 0, "units": 1, "strings": [
+        {"string": 6, "fret": 5, "at_ms": 51500, "length_ms": 694, "velocity": 84}
+      ]},
+      {"slot": 1, "units": 1, "strings": [
+        {"string": 4, "fret": 0, "at_ms": 51769, "length_ms": 678, "velocity": 65}
+      ]},
+      {"slot": 2, "units": 1, "strings": [
+        {"string": 3, "fret": 0, "at_ms": 51994, "length_ms": 704, "velocity": 65}
+      ]},
+      {"slot": 3, "units": 1, "strings": [
+        {"string": 6, "fret": 5, "at_ms": 52213, "length_ms": 243, "velocity": 82}
+      ]},
+      {"slot": 4, "units": 1, "strings": [
+        {"string": 6, "fret": 4, "at_ms": 52478, "length_ms": 768, "velocity": 83}
+      ]},
+      {"slot": 6, "units": 1, "strings": [
+        {"string": 3, "fret": 0, "at_ms": 53002, "length_ms": 689, "velocity": 68}
+      ]},
+      {"slot": 7, "units": 1, "strings": [
+        {"string": 6, "fret": 4, "at_ms": 53305, "length_ms": 248, "velocity": 76}
+      ]}
+    ]},
+    {"start_ms": 53569, "notes": [
+      {"slot": 0, "units": 1, "strings": [
+        {"string": 6, "fret": 0, "at_ms": 53569, "length_ms": 696, "velocity": 84}
+      ]},
+      {"slot": 1, "units": 1, "strings": [
+        {"string": 4, "fret": 0, "at_ms": 53838, "length_ms": 686, "velocity": 64}
+      ]},
+      {"slot": 2, "units": 1, "strings": [
+        {"string": 3, "fret": 0, "at_ms": 54046, "length_ms": 662, "velocity": 73}
+      ]},
+      {"slot": 3, "units": 1, "strings": [
+        {"string": 6, "fret": 0, "at_ms": 54289, "length_ms": 242, "velocity": 76}
+      ]},
+      {"slot": 4, "units": 1, "strings": [
+        {"string": 6, "fret": 0, "at_ms": 54554, "length_ms": 695, "velocity": 88}
+      ]},
+      {"slot": 5, "units": 1, "strings": [
+        {"string": 4, "fret": 0, "at_ms": 54782, "length_ms": 737, "velocity": 66}
+      ]},
+      {"slot": 6, "units": 1, "strings": [
+        {"string": 3, "fret": 0, "at_ms": 55028, "length_ms": 639, "velocity": 73}
+      ]},
+      {"slot": 7, "units": 1, "strings": [
+        {"string": 6, "fret": 0, "at_ms": 55264, "length_ms": 237, "velocity": 77}
+      ]}
+    ]},
+    {"start_ms": 55528, "notes": [
+      {"slot": 0, "units": 1, "strings": [
+        {"string": 6, "fret": 0, "at_ms": 55528, "length_ms": 745, "velocity": 84}
+      ]},
+      {"slot": 1, "units": 1, "strings": [
+        {"string": 4, "fret": 0, "at_ms": 55774, "length_ms": 666, "velocity": 65}
+      ]},
+      {"slot": 2, "units": 1, "strings": [
+        {"string": 3, "fret": 0, "at_ms": 56019, "length_ms": 700, "velocity": 75}
+      ]},
+      {"slot": 3, "units": 1, "strings": [
+        {"string": 6, "fret": 0, "at_ms": 56304, "length_ms": 181, "velocity": 68}
+      ]},
+      {"slot": 4, "units": 4, "strings": [
+        {"string": 6, "fret": 9, "at_ms": 56515, "length_ms": 743, "velocity": 100, "slide": {"to": 2, "start_ms": 56752, "end_ms": 57104}}
+      ]}
+    ]},
+    {"start_ms": 57565, "notes": [
+      {"slot": 0, "units": 1, "strings": [
+        {"string": 6, "fret": 5, "at_ms": 57565, "length_ms": 709, "velocity": 87}
+      ]},
+      {"slot": 1, "units": 1, "strings": [
+        {"string": 4, "fret": 0, "at_ms": 57830, "length_ms": 585, "velocity": 71}
+      ]},
+      {"slot": 2, "units": 1, "strings": [
+        {"string": 3, "fret": 0, "at_ms": 58039, "length_ms": 565, "velocity": 65}
+      ]},
+      {"slot": 3, "units": 1, "strings": [
+        {"string": 6, "fret": 5, "at_ms": 58295, "length_ms": 225, "velocity": 74}
+      ]},
+      {"slot": 4, "units": 1, "strings": [
+        {"string": 6, "fret": 5, "at_ms": 58539, "length_ms": 695, "velocity": 82}
+      ]},
+      {"slot": 5, "units": 1, "strings": [
+        {"string": 4, "fret": 0, "at_ms": 58775, "length_ms": 645, "velocity": 63}
+      ]},
+      {"slot": 6, "units": 1, "strings": [
+        {"string": 3, "fret": 0, "at_ms": 59006, "length_ms": 475, "velocity": 60}
+      ]},
+      {"slot": 7, "units": 1, "strings": [
+        {"string": 6, "fret": 5, "at_ms": 59275, "length_ms": 211, "velocity": 75}
+      ]}
+    ]},
+    {"start_ms": 59515, "notes": [
+      {"slot": 0, "units": 1, "strings": [
+        {"string": 6, "fret": 7, "at_ms": 59515, "length_ms": 716, "velocity": 87}
+      ]},
+      {"slot": 1, "units": 1, "strings": [
+        {"string": 4, "fret": 0, "at_ms": 59795, "length_ms": 794, "velocity": 67}
+      ]},
+      {"slot": 2, "units": 1, "strings": [
+        {"string": 3, "fret": 0, "at_ms": 59985, "length_ms": 672, "velocity": 72}
+      ]},
+      {"slot": 3, "units": 1, "strings": [
+        {"string": 6, "fret": 7, "at_ms": 60259, "length_ms": 235, "velocity": 74}
+      ]},
+      {"slot": 4, "units": 1, "strings": [
+        {"string": 6, "fret": 8, "at_ms": 60512, "length_ms": 700, "velocity": 95}
+      ]},
+      {"slot": 5, "units": 1, "strings": [
+        {"string": 4, "fret": 0, "at_ms": 60773, "length_ms": 697, "velocity": 70}
+      ]},
+      {"slot": 6, "units": 1, "strings": [
+        {"string": 3, "fret": 0, "at_ms": 60994, "length_ms": 599, "velocity": 65}
+      ]},
+      {"slot": 7, "units": 1, "strings": [
+        {"string": 6, "fret": 8, "at_ms": 61253, "length_ms": 195, "velocity": 72}
+      ]}
+    ]},
+    {"start_ms": 61525, "notes": [
+      {"slot": 0, "units": 4, "strings": [
+        {"string": 6, "fret": 9, "at_ms": 61525, "length_ms": 956, "velocity": 96, "slide": {"to": 2, "start_ms": 61758, "end_ms": 62080}}
+      ]},
+      {"slot": 4, "units": 4, "fermata": true, "strings": [
+        {"string": 6, "fret": 0, "at_ms": 62514, "length_ms": 5084, "velocity": 94},
+        {"string": 3, "fret": 0, "at_ms": 62778, "length_ms": 3682, "velocity": 73}
+      ]}
+    ]}
+  ]
+}

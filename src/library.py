@@ -7,7 +7,7 @@ from string import Template
 from lesson import ROOT, check, load_lesson, lesson_title
 from brass import PROGRAMS
 
-INSTRUMENT_NAMES = {'bass': 'Bass guitar', 'piano': 'Piano', **{name: name.title() for name in PROGRAMS}}
+INSTRUMENT_NAMES = {'bass': 'Bass guitar', 'guitar': 'Guitar', 'piano': 'Piano', **{name: name.title() for name in PROGRAMS}}
 
 
 def discover(directory, *, strict=False):
@@ -31,7 +31,8 @@ def discover(directory, *, strict=False):
 
 
 def note_count(lesson):
-    return sum(len(n['pitches']) if 'pitches' in n else 1 for bar in lesson['bars'] for n in bar['notes'])
+    collection={'guitar':'strings','piano':'pitches'}.get(lesson['instrument'])
+    return sum(len(n[collection]) if collection else 1 for bar in lesson['bars'] for n in bar['notes'])
 
 
 def duration(d):

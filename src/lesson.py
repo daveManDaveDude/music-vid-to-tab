@@ -7,6 +7,7 @@ import euphonium
 import trombone
 import tuba
 import piano
+import guitar
 from brass import PROGRAMS, ALL_PITCHES, number as concert_key, part
 
 TUNING = dict(E=28, A=33, D=38, G=43)
@@ -75,6 +76,57 @@ def validate_piano(bar,loc,end,finish,active):
             cursor=slot+size
         check(cursor%1==0,f'{loc} unpaired sixteenth in hand {hand}')
 
+def validate_guitar(bar,loc,end,finish,active):
+    """One written column can hold a rolled chord. Keep each string's own clock."""
+    start=bar['start_ms']
+    unit=(end-start)/bar['slots']
+    cursor=0
+    last=start
+    for i,n in enumerate(bar['notes']):
+        ref=f'{loc} stroke {i+1}'
+        fields(n,'slot units strings','tech fermata',ref)
+        slot,size=n['slot'],n['units']
+        check(number(slot) and slot>=cursor and slot%0.5==0 and number(size)
+              and size in (.5,1,1.5,2,3,4,6,8) and slot+size<=bar['slots'],
+              ref+' overlapping or invalid guitar rhythm')
+        check((slot%1==0 and cursor%1==0 and (size!=1.5 or slot%2==0)) or
+              (slot%1==.5 and slot==cursor and size==.5),ref+' unpaired sixteenth')
+        cursor=slot+size
+        strings=n['strings']
+        check(isinstance(strings,list) and 1<=len(strings)<=6,ref+' expected one to six strings')
+        check(type(n.get('fermata',False)) is bool,ref+' invalid fermata')
+        if n.get('fermata'):
+            check(i==len(bar['notes'])-1 and end==finish and cursor==bar['slots'] and slot>0,
+                  ref+' use a fermata on the final stroke after the downbeat')
+        check(isinstance(n.setdefault('tech','F'),str) and n['tech'] in guitar.TECH,ref+' invalid technique')
+        used=set()
+        for j,s in enumerate(strings):
+            fields(s,'string fret at_ms length_ms','velocity slide',ref)
+            num=s['string']
+            check(type(num) is int and 1<=num<=6 and num not in used,ref+' expected distinct strings 1–6')
+            used.add(num)
+            check(type(s['fret']) is int and 0<=s['fret']<=MAX_FRET,ref+' invalid guitar fret')
+            check(type(s.setdefault('velocity',85)) is int and 1<=s['velocity']<=127,ref+' invalid velocity')
+            at,length=s['at_ms'],s['length_ms']
+            check(number(at) and last<=at<end and (j or n.get('fermata') or abs(at-start-slot*unit)<unit*.85),
+                  ref+' invalid onset or out of order')
+            check(number(length) and length>=15 and at+length<=finish,ref+' invalid sounding length')
+            check(at>=active.get(num,0),ref+' same-string overlap')
+            if 'slide' in s:
+                slide=s['slide']
+                fields(slide,'to start_ms end_ms','',ref+' slide')
+                a,b=slide['start_ms'],slide['end_ms']
+                check(size>=2 and type(slide['to']) is int
+                      and 1<=slide['to']<=MAX_FRET and s['fret']>0 and 1<=abs(slide['to']-s['fret'])<=12
+                      and number(a) and number(b) and at<=a<b<=at+length,ref+' invalid guitar slide')
+            active[num]=at+length
+            last=at
+    if bar['notes'] and bar['notes'][-1].get('fermata'):
+        n=bar['notes'][-1]
+        a=n['strings'][0]['at_ms']
+        check(60<=(a-start)/n['slot']<=1500 and 60<=(end-a)/n['units']<=8000,loc+' invalid fermata duration')
+    check(cursor%1==0,loc+' unpaired sixteenth')
+
 def first_bar(d):
     """A pickup is bar 0. The first full bar is always bar 1."""
     return 0 if d['instrument']!='bass' and d['bars'][0]['slots']<2*int(d['meter'][0]) else 1
@@ -118,9 +170,9 @@ def load_lesson(path):
     d=json.loads(Path(path).read_text('utf-8-sig'))
     check(isinstance(d,dict),'lesson must be an object')
     instrument=d.setdefault('instrument','bass')
-    check(instrument in ('bass','piano',*PROGRAMS),'Unknown instrument')
+    check(instrument in ('bass','guitar','piano',*PROGRAMS),'Unknown instrument')
     brass=instrument in PROGRAMS
-    extra={'bass':'','piano':'','euphonium':' valve_count notation','trombone':' notation',
+    extra={'bass':'','guitar':' tuning','piano':'','euphonium':' valve_count notation','trombone':' notation',
            'tuba':' valve_count notation tuba_key'}
     fields(d,'version instrument id song artist performer video crop meter end_ms bars'+(' bassist tuning' if instrument=='bass' else ''),
            'gain_db style sharps flats review download_stem previous_id title_note sections badly_tuned'+extra[instrument],'lesson')
@@ -136,6 +188,8 @@ def load_lesson(path):
             check(d.setdefault('valve_count',4) in (3,4) and type(d['valve_count']) is int,'Choose 3 or 4 valves')
     elif instrument=='bass':
         check(d['meter']=='4/4' and d['tuning']=='EADG','Bass requires 4/4 and four-string EADG tuning')
+    elif instrument=='guitar':
+        guitar.open_keys(d.setdefault('tuning',guitar.STANDARD.copy()))
     full_slots=int(d['meter'][0])*2
     d.setdefault('style','Electric bass' if instrument=='bass' else instrument.title())
     d.setdefault('gain_db',1)
@@ -182,6 +236,9 @@ def load_lesson(path):
         check(60<=unit<=1500,f'{loc} invalid timing, check bar boundaries in ms')
         if instrument=='piano':
             validate_piano(b,loc,end,d['end_ms'],active)
+            continue
+        if instrument=='guitar':
+            validate_guitar(b,loc,end,d['end_ms'],active)
             continue
         prev=bars[i-1]['notes'] if i else []
         next_slot=prev[-1].get('tie_units',0) if prev else 0

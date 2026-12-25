@@ -11,6 +11,7 @@ import brass
 import trombone
 import tuba
 import piano
+import guitar
 
 def probe(path):
     check(path.is_file(),f'No local media at {path}')
@@ -81,7 +82,7 @@ def brass_candidates(x, sr, count=4, instrument='euphonium', tuba_key='Eb'):
                suggestion,round(float(np.median(db[a:b])),1),*([harmonic] if bass else [])]
 
 
-def analyse(path,slug,instrument='bass',valve_count=4,reference_hz=440,tuba_key='Eb'):
+def analyse(path,slug,instrument='bass',valve_count=4,reference_hz=440,tuba_key='Eb',tuning=None):
     import numpy as np
     check(re.fullmatch('[a-zA-Z0-9_-]+',slug),'Invalid identifier')
     w,h,duration=probe(path)
@@ -93,6 +94,16 @@ def analyse(path,slug,instrument='bass',valve_count=4,reference_hz=440,tuba_key=
     pcm=subprocess.check_output(source+['-map','0:a:0','-vn','-ac','1','-ar',str(sr),'-f','s16le','-'])
     x=np.frombuffer(pcm,dtype='<i2').astype(float)/32768
     check(len(x)>sr//2 and np.max(np.abs(x))>.0001,'No usable audio')
+    if instrument=='guitar':
+        tuning=tuning or guitar.STANDARD
+        guitar.open_keys(tuning)
+        with (folder/'attacks.csv').open('w',newline='',encoding='utf8') as f:
+            writer=csv.writer(f)
+            writer.writerow(['source_ms','rms_db','pitch_and_string/fret','strong_peaks_hz'])
+            writer.writerows(guitar.candidates(x,sr,tuning))
+        print(f'{w} x {h} displayed pixels, {duration} ms. {folder}/attacks.csv')
+        print('Guitar tuning:',*tuning,'· Check slides, ringing strings and rolled chords against the video.')
+        return
     if instrument=='piano':
         check(350<=reference_hz<=500,'Use the measured A4 equivalent in Hz')
         with (folder/'attacks.csv').open('w',newline='',encoding='utf8') as f:
@@ -148,10 +159,11 @@ if __name__=='__main__':
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('video',type=Path)
     parser.add_argument('id')
-    parser.add_argument('--instrument',choices=['bass','piano',*brass.PROGRAMS],default='bass')
+    parser.add_argument('--instrument',choices=['bass','guitar','piano',*brass.PROGRAMS],default='bass')
+    parser.add_argument('--tuning',nargs=6,help='Guitar pitches, low to high, e.g. E2 A2 D3 G3 B3 E4')
     parser.add_argument('--reference-hz',type=float,default=440,help='Measured A4 for piano analysis only')
     parser.add_argument('--valve-count',choices=[3,4],type=int,default=4)
     parser.add_argument('--tuba-key',choices=list(tuba.FUNDAMENTALS),default='Eb')
     args=parser.parse_args()
-    analyse(args.video.expanduser(),args.id,args.instrument,args.valve_count,args.reference_hz,args.tuba_key)
+    analyse(args.video.expanduser(),args.id,args.instrument,args.valve_count,args.reference_hz,args.tuba_key,args.tuning)
 

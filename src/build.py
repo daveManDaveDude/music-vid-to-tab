@@ -25,9 +25,10 @@ from reportlab.graphics.shapes import Drawing, Group, Ellipse, Line, String, Pat
 import trombone
 import tuba
 import piano
+import guitar
 from brass import PROGRAMS, PITCHES as BRASS_PITCHES, TUBA_PITCHES, part as written_part
-from lesson import EXAMPLE, ROOT, TECH, PITCHES, check, load_lesson, pitch, note_key, lesson_title
-from lesson import first_bar, section_ranges
+from lesson import EXAMPLE, ROOT, TECH, check, load_lesson, pitch, note_key, lesson_title
+from lesson import first_bar, section_ranges, TUNING
 from analyse import probe
 from library import discover, refresh_library, tempo, note_count
 
@@ -40,8 +41,16 @@ def midi_bytes(d,title):
     tempos=[round((starts[i+1]-starts[i])*2000/b['slots']) for i,b in enumerate(bars)]
     ticks=[0]
     for b in bars:ticks.append(ticks[-1]+b['slots']*PPQ//2)
+    # A final fermata lengthens only the last chord, leaving the lead-in in time.
+    final=bars[-1]['notes'][-1] if bars[-1]['notes'] else {}
+    if final.get('fermata'):
+        hold=final['strings'][0]['at_ms']
+        starts.insert(-1,hold)
+        ticks.insert(-1,ticks[-2]+int(final['slot']*PPQ/2))
+        tempos[-1]=round((hold-starts[-3])*2000/final['slot'])
+        tempos.append(round((starts[-1]-hold)*2000/final['units']))
     def tick(ms):
-        i=min(len(bars)-1,bisect_right(starts,ms)-1)
+        i=min(len(tempos)-1,bisect_right(starts,ms)-1)
         return ticks[i]+round((ms-starts[i])*1000*PPQ/tempos[i])
     midi=MidiFile(type=0,ticks_per_beat=PPQ,charset='utf-8')
     track=MidiTrack()
@@ -58,7 +67,15 @@ def midi_bytes(d,title):
     if instrument!='bass':
         add(0,'key_signature',key=['Ab','Eb','Bb','F','C','G','D','A','E'][4+d['sharps']-d['flats']])
     programs={**PROGRAMS,'piano':piano.PROGRAM,'bass':36 if techniques&{'T','P'} else 34 if 'K' in techniques else 33}
-    add(0,'program_change',program=programs[instrument])
+    if instrument=='guitar':
+        opens=guitar.open_keys(d['tuning'])
+        # String channels allow unisons and slides against ringing open strings.
+        for channel in range(6):
+            add(0,'program_change',program=guitar.PROGRAM,channel=channel)
+            for cc,v in [(101,0),(100,0),(6,12),(38,0),(101,127),(100,127)]:
+                add(0,'control_change',control=cc,value=v,channel=channel)
+    else:
+        add(0,'program_change',program=programs[instrument])
     bend_range=max([2]+[int(n['play'][1:]) for b in bars for n in b['notes'] if 'fall_ms' in n])
     if instrument=='bass':
         for cc,v in [(101,0),(100,0),(6,bend_range),(38,0),(101,127),(100,127)]:
@@ -70,6 +87,23 @@ def midi_bytes(d,title):
         add(ticks[i],'marker',text='Pickup' if pickup and i==0 else f'Bar {i+1-pickup}')
         if i in markers:add(ticks[i],'marker',text=markers[i])
         for n in b['notes']:
+            if instrument=='guitar':
+                for s in n['strings']:
+                    channel=s['string']-1
+                    key=guitar.key(opens,s)
+                    on=tick(s['at_ms'])
+                    off=tick(s['at_ms']+s['length_ms'])
+                    add(on,'note_on',channel=channel,note=key,velocity=s['velocity'])
+                    if 'slide' in s:
+                        slide=s['slide']
+                        a,b=slide['start_ms'],slide['end_ms']
+                        steps=max(12,round((b-a)/6))
+                        for j in range(steps+1):
+                            amount=round(8192*(slide['to']-s['fret'])*j/(12*steps))
+                            add(tick(a+(b-a)*j/steps),'pitchwheel',channel=channel,pitch=min(8191,amount))
+                    add(off,'note_off',channel=channel,note=key,velocity=0)
+                    if 'slide' in s:add(off,'pitchwheel',channel=channel,pitch=0)
+                continue
             ms=n['at_ms']
             stop=ms+n['length_ms']
             keys=piano.keys(n) if instrument=='piano' else [note_key(n)]
@@ -84,6 +118,7 @@ def midi_bytes(d,title):
                     amount=round(8192*shift*step/(steps*bend_range))
                     add(tick(stop-span+(span-13)*step/steps),'pitchwheel',pitch=min(8191,amount))
                 add(tick(stop+1),'pitchwheel',pitch=0)
+    if final.get('fermata'):add(ticks[-2],'set_tempo',tempo=tempos[-1])
     add(tick(starts[-1]),'end_of_track')
     last=0
     for at,event in sorted(events,key=lambda e:e[0]):
@@ -111,6 +146,19 @@ def written_bars(d):
         columns=sorted(set(range(source['slots'])) | {n['slot'] for n in notes})
         bars.append(dict(source,notes=notes,columns=columns))
     for i,bar in enumerate(bars):
+        if d.get('instrument')=='guitar':
+            bar.update(treble=True,clef=-3 if i==0 else -4)
+            opens=guitar.open_keys(d['tuning'])
+            for n in bar['notes']:
+                keys=sorted(set(guitar.key(opens,s) for s in n['strings']))
+                ys=[staff_y(k,d['flats'])+60 for k in keys]
+                targets=[staff_y(opens[-s['string']]+s['slide']['to'],d['flats'])+60
+                         for s in n['strings'] if 'slide' in s]
+                check(min(ys+targets)>=-20 and max(ys+targets)<=90,
+                      f"Bar {i+1}, {n['strings'][0]['at_ms']} ms needs extended guitar ledger lines")
+                check(all(a-b>=10 for a,b in zip(ys,ys[1:])),
+                      f"Bar {i+1}, {n['strings'][0]['at_ms']} ms needs offset noteheads for adjacent pitches")
+            continue
         if d.get('instrument')=='piano':
             bar['clef']=-1 if i==0 else -2
             for n in bar['notes']:
@@ -145,7 +193,9 @@ def engraving(d,index,hand=None):
     treble=hand=='R' if hand else index in (-3,-4) if header else bars[index]['treble']
     width=(96 if first else 76) if header else 26*len(bars[index]['columns'])
     if hand and not header:width+=10
-    bottom_margin=90 if d.get('instrument')=='tuba' else 74
+    is_guitar=d.get('instrument')=='guitar'
+    if is_guitar:opens=guitar.open_keys(d['tuning'])
+    bottom_margin=102 if is_guitar else 90 if d.get('instrument')=='tuba' else 74
     drawing = Drawing(width, bottom_margin+30)
     ink = HexColor('#20211e')
     def line(x,y,u,v,weight=1):
@@ -232,20 +282,24 @@ def engraving(d,index,hand=None):
                 start=None
     altered={}
     stems={}
+    def accidental_for(key):
+        y=position(key)
+        accidental=-1 if key%12 in FLATS[:d['flats']] else int(key%12 in (1,3,6,8,10))
+        default=any((y-v)%35==0 for v in signature)-any((y-v)%35==0 for v in flat_signature)
+        return accidental if accidental!=altered.get(y,default) else None
     def head(x,key,size=1,whole=False):
         y=position(key)
         for ly in (range(-10,y-1,-10) if y<0 else range(50,y+1,10)):
             line(x-9,ly,x+9,ly,1.15)
-        accidental=-1 if key%12 in FLATS[:d['flats']] else int(key%12 in (1,3,6,8,10))
-        default=any((y-v)%35==0 for v in signature)-any((y-v)%35==0 for v in flat_signature)
-        if accidental!=altered.get(y,default):
+        accidental=accidental_for(key)
+        if accidental is not None:
             if accidental==1:sharp(x-10,y)
             elif accidental==-1:flat(x-10,y)
             else:
                 line(x-12,y-10,x-12,y+4)
                 line(x-8,y-4,x-8,y+10)
                 for delta in (-3,3):line(x-12,y+delta+1,x-8,y+delta-1,1.8)
-        altered[y]=accidental
+            altered[y]=accidental
         oval(x,y,6.4*size,4.45*size,21)
         if whole:
             drawing.add(Ellipse(x,bottom_margin-y,4.4,2.3,fillColor=HexColor('#ffffff'),strokeColor=None))
@@ -253,9 +307,18 @@ def engraving(d,index,hand=None):
     origin=18 if hand else 13
     for slot,n in notes.items():
         x=origin+26*bar['columns'].index(slot)
-        keys=[k-12 for k in piano.keys(n)] if hand else [note_key(n)+d.get('offset',0)]
+        if is_guitar:
+            keys=sorted(set(guitar.key(opens,s) for s in n['strings']))
+        else:
+            keys=[k-12 for k in piano.keys(n)] if hand else [note_key(n)+d.get('offset',0)]
         if slot in octave:keys=[keys[0]+12]
         top,bottom=position(keys[-1]),position(keys[0])
+        if is_guitar and len(keys)>1 and n['strings'][-1]['at_ms']-n['strings'][0]['at_ms']>=60:
+            # Arpeggio across the chord. Exact offsets stay in the MIDI.
+            wave=x-19 if any(accidental_for(k) is not None for k in keys) else x-11
+            for y in range(top-3,bottom+2,6):
+                line(wave,y,wave+2,y+2.5,1.25)
+                line(wave+2,y+2.5,wave,y+6,1.25)
         for key in keys:
             y=position(key)
             head(x,key,whole=n['units']>=4)
@@ -274,6 +337,22 @@ def engraving(d,index,hand=None):
             shape([(a,mid),(a,mid,b-4,mid,b,tip),(b-5,mid+sign*2,a,mid+sign*2,a,mid)]
                   if n.get('tied') else [(a,tip),(a+4,mid,b,mid,b,mid),(b,mid+sign*2,a+5,mid+sign*2,a,tip)])
         if 'fall_ms' in n:line(x+15,y+3,x+39,y+18,1.6)
+        if n.get('fermata'):
+            fy=min(-4,top-10)
+            oval(x,fy,1.9,1.9)
+            shape([(x-9,fy+1),(x-9,fy-12,x+9,fy-12,x+9,fy+1),
+                   (x+6,fy-9,x-6,fy-9,x-9,fy+1)])
+        if is_guitar:
+            for s in n['strings']:
+                if 'slide' not in s:continue
+                y=position(guitar.key(opens,s))
+                dest=opens[-s['string']]+s['slide']['to']
+                if accidental_for(dest) is None:
+                    line(x+8,y,x+20,position(dest),1.3)
+                else:
+                    sign=1 if dest>guitar.key(opens,s) else -1
+                    line(x+7,y+2*sign,x+11,y-2*sign,1.3)
+                head(x+26,dest,.67)
         if 'slide_to' in n:
             dest=key+n['slide_to']-int(n['play'][1:])
             target_y=position(dest)
@@ -306,7 +385,8 @@ def engraving(d,index,hand=None):
         eighth=notes[slot]['units']==1
         pair=notes[slot]['units']==.5
         dotted=notes[slot]['units']==1.5
-        mixed=hand and eighth and slot%2==0 and slot+1 in stems and notes[slot+1]['units']==.5
+        mixed=(hand or is_guitar) and eighth and slot%2==0 and slot+1 in stems and notes[slot+1]['units']==.5
+        if is_guitar and mixed and abs(top-stems[slot+1][1])>40:mixed=False
         if mixed or dotted or pair or (eighth and slot%2==0 and slot+1 in stems and notes[slot+1]['units']==1):
             u,high,low=stems.pop(slot+notes[slot]['units'])
             group=[(x,top,bottom),(u,high,low)]
@@ -327,11 +407,13 @@ def engraving(d,index,hand=None):
             sign=1 if top+bottom>40 else -1
             sx=x+sign*5.55
             y=bottom if sign>0 else top
-            tip=(top if sign>0 else bottom)-sign*(24 if bottom>top else 34)
+            extra=18 if is_guitar and bottom-top>=35 else 24 if bottom>top else 34
+            tip=(top if sign>0 else bottom)-sign*extra
             line(sx,y-sign,sx,tip,1.25)
             if eighth:
-                shape([(sx,tip),(sx+2,tip+sign*7,sx+14,tip+sign*9,sx+6,tip+sign*23),
-                       (sx+9,tip+sign*12,sx+3,tip+sign*9,sx,tip+sign*7)])
+                reach=min(1,(width-sx-2)/10) if is_guitar else 1
+                shape([(sx,tip),(sx+2,tip+sign*7,sx+14*reach,tip+sign*9,sx+6*reach,tip+sign*23),
+                       (sx+9*reach,tip+sign*12,sx+3*reach,tip+sign*9,sx,tip+sign*7)])
     return drawing
 
 PIANO_GAP=88
@@ -375,6 +457,18 @@ def systems(bars):
         rows[-1].append(i)
     return rows
 
+def tab_notes(d,bar):
+    """Use the same top-to-bottom row numbers for printed and interactive tab."""
+    for n in bar['notes']:
+        if d['instrument']=='guitar':
+            label=guitar.TECH[n['tech']] if len(n['strings'])==1 or n['tech']!='F' else 'Chord'
+            for s in n['strings']:
+                yield n['slot'],s['string']-1,s['fret'],label,n['units'],'',s.get('slide',{}).get('to')
+        else:
+            mark='tie' if n.get('tied') else 'fall' if 'fall_ms' in n else ''
+            yield (n['slot'],'GDAE'.index(n['play'][0]),int(n['play'][1:]),
+                   TECH.get(n.get('tech'),'Hold'),n['units'],mark,n.get('slide_to'))
+
 def pdf_bytes(d,title,art,kind,bpm):
     stream=BytesIO()
     w,h=A4
@@ -384,7 +478,9 @@ def pdf_bytes(d,title,art,kind,bpm):
     c.setTitle(title+' · '+d['part_label'] if brass else title)
     c.setAuthor(d['artist'] or d['performer'])
     credit='Video performance by '+d['performer'] if d['performer'] else 'Performer unknown'
-    instrument=d['instrument'].title() if brass or keyboard else 'Electric bass'
+    is_guitar=d['instrument']=='guitar'
+    strings=guitar.labels(d['tuning'])[::-1] if is_guitar else list('GDAE')
+    instrument=d['instrument'].title() if brass or keyboard or is_guitar else 'Electric bass'
     c.setSubject(f"{instrument} • {kind} • {credit}")
     ink='#1B1D21'; gray='#59626A'; rule='#D4D7D7'; accent='#C74019'
     def txt(x,y,s,sz=10,f='Text',color=ink,align='left',limit=515):
@@ -415,6 +511,7 @@ def pdf_bytes(d,title,art,kind,bpm):
     if kind!='Sheet music' and any(n.get('tied') for b in bars for n in b['notes']):legend+='      ( )  Hold previous note'
     if any('fall_ms' in n for b in bars for n in b['notes']):legend+='      \\  Slide off'
     per_page=min(6,max(4,len(rows))) if brass else 4
+    if is_guitar and kind=='Sheet music + tab':per_page=3
     if d['instrument']=='tuba':per_page=min(per_page,5)
     for page in range(0,len(rows),per_page):
         for j,a in enumerate([3,6,10,5,8,3]):
@@ -423,18 +520,23 @@ def pdf_bytes(d,title,art,kind,bpm):
         txt(w-39,45,d['style'].upper(),10,'Bold',gray,'right',150)
         txt(38,84,title,22,'Strong')
         txt(w-39,113,f"{d['meter']}     •     ≈ {bpm} BPM",10.5,'Bold',ink,'right')
-        txt(39,113,'Grand staff' if keyboard else d['part_label'] if brass else 'Standard tuning   E A D G',10.5,'Bold',gray)
+        tuning='Tuning   '+' '.join(strings[::-1]) if is_guitar else 'Standard tuning   E A D G'
+        txt(39,113,'Grand staff' if keyboard else d['part_label'] if brass else tuning,10.5,'Bold',gray)
         txt(w/2+12,113,credit,10.5,'Text',gray,'mid',190)
         line(39,129,w-39,129,ink,1.3)
         for row,group in enumerate(rows[page:page+per_page]):
             y=(184+row*600/per_page) if brass else (168+row*153)
             if d['instrument']=='tuba':y-=10
-            show_staff=kind!='Bass tab'
+            if is_guitar:y=177+row*580/per_page
+            show_staff=kind not in ('Bass tab','Guitar tab')
             show_tab=kind!='Sheet music'
+            combined_guitar=is_guitar and show_staff and show_tab
+            if combined_guitar:y=174+row*201
             prefix=bars[group[0]]['clef']
             lead=art[prefix].width if show_staff else 26
             row_width=lead+sum(art[i].width for i in group)
             scale=min(.85 if keyboard else 1.15,(w-78)/row_width)
+            if combined_guitar:scale=min(scale,.98)
             if d['instrument']=='tuba':scale=min(.94,scale)
             x=(w-scale*row_width)/2 if keyboard else 39
             def draw_art(i):
@@ -447,14 +549,18 @@ def pdf_bytes(d,title,art,kind,bpm):
             x+=lead*scale
             tab=y+(71 if show_staff else 10)
             gap=11 if show_staff else 15
+            if is_guitar:
+                tab=y+(96 if show_staff else 7)
+                gap=10 if show_staff else 13
             if show_tab:
-                for j,s in enumerate('GDAE'):
+                for j,s in enumerate(strings):
                     txt(x-12,tab+j*gap+3,s,9,'Bold',gray,'mid')
             for i in group:
                 width=art[i].width*scale
                 label='Pickup' if pickup and i==0 else str(i+1-pickup).zfill(2)
                 if i in sections:label+='   '+sections[i]
                 label_y=14 if keyboard else 25 if d['instrument'] in ('trombone','tuba') else 35 if brass else 23
+                if is_guitar and show_staff:label_y=30 if combined_guitar else 34
                 txt(x+3,y-label_y,label,9,'Bold',accent,limit=max(12,width-5))
                 if show_staff:draw_art(i)
                 if keyboard:
@@ -477,34 +583,44 @@ def pdf_bytes(d,title,art,kind,bpm):
                     x+=width
                     continue
                 if show_tab:
-                    for j in range(4):line(x,tab+j*gap,x+width,tab+j*gap,gray,.55)
-                    line(x,tab,x,tab+gap*3,ink,1)
+                    for j in range(len(strings)):line(x,tab+j*gap,x+width,tab+j*gap,gray,.55)
+                    line(x,tab,x,tab+gap*(len(strings)-1),ink,1)
                 def digit(cx,cy,num):
                     c.setFillColor(HexColor('#ffffff'))
                     c.rect(cx-7,h-cy-5,14,10,fill=1,stroke=0)
                     txt(cx,cy+3.5,str(num),11,'Mono',ink,'mid')
+                for slot,string,fret,tech,units,mark,target in tab_notes(d,bars[i]):
+                    cx=x+(13+26*bars[i]['columns'].index(slot))*scale
+                    if show_tab:
+                        cy=tab+gap*string
+                        digit(cx,cy,'('+str(fret)+')' if mark=='tie' else fret)
+                        if mark=='fall':line(cx+9,cy-3,cx+26*scale,cy+5,accent,1.2)
+                        if target is not None:
+                            digit(cx+26*scale,cy,target)
+                            slope=3 if target<fret else -3
+                            line(cx+7,cy-slope,cx+26*scale-7,cy+slope,accent,1)
                 for n in bars[i]['notes']:
                     cx=x+(13+26*bars[i]['columns'].index(n['slot']))*scale
-                    play=n['play']
-                    if show_tab:
-                        cy=tab+gap*'GDAE'.index(play[0])
-                        digit(cx,cy,'('+play[1:]+')' if n.get('tied') else play[1:])
-                        if 'fall_ms' in n:line(cx+9,cy-3,cx+26*scale,cy+5,accent,1.2)
-                        if 'slide_to' in n:
-                            digit(cx+26*scale,cy,n['slide_to'])
-                            slope=3 if n['slide_to']<int(play[1:]) else -3
-                            line(cx+7,cy-slope,cx+26*scale-7,cy+slope,accent,1)
-                    txt(cx,y+(117 if show_staff and show_tab else 82),n.get('tech',''),8,'Bold',accent,'mid')
+                    if is_guitar:
+                        if n['tech']!='F':
+                            txt(cx,tab+gap*5+12 if show_tab else y+100*scale,n['tech'],8,'Bold',accent,'mid')
+                    else:
+                        txt(cx,y+(117 if show_staff and show_tab else 82),n.get('tech',''),8,'Bold',accent,'mid')
                 if not show_staff:
                     for col,k in enumerate(bars[i]['columns']):
                         count=[str(int(k//2)+1),'e','&','a'][int(k*2)%4]
                         txt(x+(13+26*col)*scale,y+100,count,9,'Text',gray,'mid')
                 x+=width
             if show_tab:
-                line(x,tab,x,tab+gap*3,ink,2 if group[-1]==len(bars)-1 else 1)
-                if group[-1]==len(bars)-1:line(x-4,tab,x-4,tab+gap*3,ink,1)
+                line(x,tab,x,tab+gap*(len(strings)-1),ink,2 if group[-1]==len(bars)-1 else 1)
+                if group[-1]==len(bars)-1:line(x-4,tab,x-4,tab+gap*(len(strings)-1),ink,1)
         line(39,762,w-39,762,rule)
-        if keyboard:
+        if is_guitar:
+            txt(39,782,'0  Open string      H  Hammer-on      R  Pull-off      /  Slide up      \\  Slide down' if show_tab
+                else 'H  Hammer-on      R  Pull-off      A wavy line indicates a rolled chord.',10,'Bold')
+            txt(39,804,'Guitar sounds one octave below the written notes. Let the strings ring together.' if show_staff
+                else 'Read from the highest string at the top to the lowest at the bottom.',9,'Text',gray)
+        elif keyboard:
             txt(39,782,'Right hand   /   Treble clef        Left hand   /   Bass clef',10,'Bold')
             txt(39,804,'A dot above or below a chord means play it short.' if
                 any(n.get('staccato') for b in bars for n in b['notes']) else 'Notes sound as written.',9,'Text',gray)
@@ -591,22 +707,30 @@ def opening_staff(art,prefix,count):
         x+=item.width
     return renderSVG.drawToString(drawing)
 
-def bass_score(d,title,bpm,files):
+def fretted_score(d,title,bpm,files):
     first=d['bars'][0]['start_ms']
     bars=written_bars(d)
     d=dict(d,bars=bars)
     art={i:engraving(d,i) for i in range(-4,len(bars))}
-    for code,kind in [('PDF','Bass tab'),('SCORE','Sheet music'),('COMBINED','Sheet music + tab')]:
+    is_guitar=d['instrument']=='guitar'
+    name='Guitar' if is_guitar else 'Bass'
+    for code,kind in [('PDF',name+' tab'),('SCORE','Sheet music'),('COMBINED','Sheet music + tab')]:
         files[code]=pdf_bytes(d,title,art,kind,bpm)
-    stem=d.get('download_stem',d['id'])+'-Bass'
+    stem=d.get('download_stem',d['id'])+'-'+name
     names={key:stem+suffix for key,suffix in
            [('MID','.mid'),('PDF','-Tab.pdf'),('SCORE','-Sheet-Music.pdf'),('COMBINED','-Combined.pdf')]}
-    public=[dict(start=(b['start_ms']-first)/1000, slots=b['slots'],columns=b['columns'],clef=b['clef'],
-                 notes=[[n['slot'],n['play'],TECH.get(n.get('tech'),'Hold'),n['units'],
-                         'tie' if n.get('tied') else 'fall' if 'fall_ms' in n else ''] for n in b['notes']]) for b in bars]
+    public=[dict(start=(b['start_ms']-first)/1000,slots=b['slots'],columns=b['columns'],clef=b['clef'],
+                 notes=list(tab_notes(d,b))) for b in bars]
+    strings=guitar.labels(d['tuning']) if is_guitar else list(TUNING)
+    opens=guitar.open_keys(d['tuning']) if is_guitar else list(TUNING.values())
+    pitches=range(min(opens),max(opens)+25)
     return names,{'LESSON':json.dumps(public),'ART':json.dumps(svg_art(art)),
-                  'STAFF_Y':json.dumps({i:staff_y(i,d['flats']) for i in PITCHES}),
-                  'FLATS':json.dumps(FLATS[:d['flats']])},None
+                  'INSTRUMENT':d['instrument'],'STRING_COUNT':str(len(strings)),
+                  'TUNING':' '.join(strings),'METER':d['meter'],
+                  'STRINGS':json.dumps(strings[::-1]),'OPEN_KEYS':json.dumps(opens[::-1]),
+                  'FIRST_BAR':str(first_bar(d)),'HEIGHT':str(art[0].height),
+                  'STAFF_Y':json.dumps({i:staff_y(i,d['flats']) for i in pitches}),
+                  'FLATS':json.dumps(FLATS[:d['flats']])},opening_staff(art,-3,len(bars)) if is_guitar else None
 
 def brass_score(d,title,bpm,files):
     first=d['bars'][0]['start_ms']
@@ -674,12 +798,12 @@ def build(d,movie,out,assets_only):
     bpm=tempo(d)
     brass=d.get('instrument') in PROGRAMS
     keyboard=d.get('instrument')=='piano'
-    default_note=d['instrument'].title() if brass or keyboard else d['bassist']+'’s bass line' if d['bassist'] else 'Bass line'
+    default_note=d['instrument'].title() if d['instrument']!='bass' else d['bassist']+'’s bass line' if d['bassist'] else 'Bass line'
     title=lesson_title(d,default_note)
     for label,font in [('Text','segoeui'),('Bold','segoeuib'),('Strong','seguibl'),('Mono','consolab')]:
         pdfmetrics.registerFont(TTFont(label,'C:/Windows/Fonts/'+font+'.ttf'))
     files={'MID':midi_bytes(d,title)}
-    names,score,preview=(piano_score if keyboard else brass_score if brass else bass_score)(d,title,bpm,files)
+    names,score,preview=(piano_score if keyboard else brass_score if brass else fretted_score)(d,title,bpm,files)
     if not assets_only:
         wav,peaks,video,webm,cover=media(d,movie)
         player=html.escape(d['performer'])

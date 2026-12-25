@@ -1,8 +1,8 @@
 # Music Practice
 
-Turn recorded bass guitar, piano, euphonium, trombone and tuba performances into offline practice players, MIDI and printable scores. Each tune lives in a JSON file under [lessons/](lessons/). Add a new performance by writing its metadata and building it.
+Turn recorded guitar, bass guitar, piano, euphonium, trombone and tuba performances into offline practice players, MIDI and printable scores. Each tune lives in a JSON file under [lessons/](lessons/). Add a new performance by writing its metadata and building it.
 
-**[Add a bass tune](docs/adding-tunes.md)** · **[Add a piano tune](docs/adding-piano.md)** · **[Add a euphonium tune](docs/adding-euphonium.md)** · **[Add a trombone tune](docs/adding-trombone.md)** · **[Add a tuba tune](docs/adding-tuba.md)** · [Instructions for Astra](ASTRA.md)
+**[Add a guitar tune](docs/adding-guitar.md)** · **[Add a bass tune](docs/adding-tunes.md)** · **[Add a piano tune](docs/adding-piano.md)** · **[Add a euphonium tune](docs/adding-euphonium.md)** · **[Add a trombone tune](docs/adding-trombone.md)** · **[Add a tuba tune](docs/adding-tuba.md)** · [Instructions for Astra](ASTRA.md)
 
 ## Try the player
 
@@ -12,12 +12,13 @@ Brychan plays [Silent Night](lessons/Silent-Night.json) on trombone. Janet plays
 
 - Hear the recording by default. A lesson marked `badly_tuned` starts with MIDI selected. You can switch between the two at any time.
 - For piano, follow both hands on an animated keyboard and a grand staff. Teal indicates the left hand and orange indicates the right. Choose **Keys** for a larger view. [Sue’s Jingle Bells](lessons/Jingle-Bells.json) demonstrates standard-tuned MIDI for an out-of-tune recording.
-- For bass, watch the hands or animated fretboard. Read standard notation above matching fret numbers, or use either view alone.
+- For guitar and bass, select **Both** beside **Fretboard** to watch the hands and animated fretboard together. Choose **Combined**, **Tab** or **Sheet music** separately for the notation.
+- For guitar, follow all six strings in the tuning shown above the video. [Jack’s Out Getting Ribs](lessons/Out-Getting-Ribs.json) by King Krule uses D A D F♯ B E. The fretboard shows which notes ring together during rolled chords and slides.
 - For euphonium, follow the animated valves beside the portrait video.
 - For trombone, match the moving hand brace to the numbered positions. Follow the partial and F trigger, then look ahead to the next note and position.
 - For tuba, follow the valves and watch the partial change. In [Ceirion’s Troika](lessons/Troika.json), use the repeat icon beside **Cadenza** to loop the ending down to pedal B♭.
 - Click a note to jump to it, slow the recording down or loop selected bars.
-- Download the MIDI and the score. Brass players can switch between transposed treble and concert bass clef. The PDF follows the selected clef. Bass guitar also offers tab and combined PDFs.
+- Download the MIDI and the score. Brass players can switch between transposed treble and concert bass clef. The PDF follows the selected clef. Guitar and bass also offer tab and combined PDFs.
 
 Space plays or pauses, the arrow keys move between bars, and L toggles looping.
 
@@ -71,6 +72,7 @@ The MIDI follows measured attacks and changing bar lengths. Bass and brass use s
 | Instrument | Supported metadata |
 | --- | --- |
 | Bass, the default for existing JSON files | 4/4, four strings in E A D G tuning, frets 0–24. |
+| Guitar | Six strings, standard or alternate tuning, frets 0–24, 2/4, 3/4 or 4/4. Supports chords, separate releases, slides and a final fermata. |
 | Piano | Grand staff, 2/4, 3/4 or 4/4, simultaneous chords, short articulations and dotted eighths. See the [notation limits](docs/adding-piano.md#notation-limits). |
 | Euphonium | Three valves or three plus a side valve, concert E2–F4, 2/4, 3/4 or 4/4, optional pickup and partial ending. |
 | Tenor trombone | B-flat, positions 1–7, optional F trigger, concert E2–F4, 2/4, 3/4 or 4/4, optional pickup and partial ending. |
@@ -86,7 +88,8 @@ The MIDI follows measured attacks and changing bar lengths. Bass and brass use s
 | [src/lesson.py](src/lesson.py) | Validates the lesson format, timing, fret choices and review status. |
 | [src/build.py](src/build.py) | Builds MIDI, scores and the self-contained player. |
 | [src/playback.js.in](src/playback.js.in) and [src/controls.html.in](src/controls.html.in) | Shared recording and MIDI playback, waveform, looping, speed and navigation. |
-| [src/player.html.in](src/player.html.in) | Bass views, fretboard and synthesis. |
+| [src/player.html.in](src/player.html.in) | Guitar and bass views, fretboard and synthesis. |
+| [src/guitar.py](src/guitar.py) | Guitar tuning, string pitches and alternative fret positions. |
 | [src/score.html.in](src/score.html.in) | Shared player layout for piano and brass. |
 | [src/piano.py](src/piano.py), [src/piano.js.in](src/piano.js.in) and [src/piano.css](src/piano.css) | Piano analysis, chord validation, keyboard animation and tuned synthesis. |
 | [src/brass.py](src/brass.py), [src/brass.html.in](src/brass.html.in) and [src/brass.js.in](src/brass.js.in) | Shared transposition, score, clef controls and brass synthesis. |

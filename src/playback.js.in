@@ -44,16 +44,17 @@ function parseMidi(data){
       continue;
     }
     const op=status>>4,a=read(1),b=op===12||op===13?0:read(1);
+    const channel=status&15,voice=channel*128+a;
     if(op===9 && b){
-      const n={start:sec,key:a,velocity:b,bends:[],grid:Math.round(tick*2/ppq)};
-      held.set(a,n);notes.push(n);
+      const n={start:sec,key:a,channel,velocity:b,bends:[],grid:Math.round(tick*2/ppq)};
+      held.set(voice,n);notes.push(n);
     }else if(op===8||op===9){
-      held.get(a).stop=sec;held.delete(a);
+      held.get(voice).stop=sec;held.delete(voice);
     }else if(op===11 && a===6){
       bendRange=b;
     }else if(op===14){
       const shift=((a+b*128)-8192)*bendRange/8192;
-      for(const n of held.values()) n.bends.push({time:sec,shift});
+      for(const n of held.values())if(n.channel===channel)n.bends.push({time:sec,shift});
     }
   }
   return {notes,duration:sec}
