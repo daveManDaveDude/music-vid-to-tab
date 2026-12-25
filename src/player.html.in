@@ -9,6 +9,8 @@
 main{width:min(1152px,93%);margin:clamp(21px,4.2vh,58px) auto 18px}
 header,.panel-top,.hints{justify-content:space-between}
 header{margin-bottom:25px;gap:20px}
+/* Let the section list collapse into its picker before it crowds the downloads. */
+header>div{min-width:0}
 .title{gap:13px}
 .logo{color:var(--orange);stroke-width:3.4;width:35px;height:36px}
 h1,h2,p{margin:0}
